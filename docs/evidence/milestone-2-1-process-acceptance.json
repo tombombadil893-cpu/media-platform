@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-11-25T14:08:56.613545+00:00",
+  "application": "0.9.0",
+  "schema": "0010_telegram",
+  "status": "passed",
+  "work_directory": "/home/media-dev/media-platform-acceptance/telegram-c7062d744c462616",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "harness_sha256": "3f1147184c69befef241a1d4803cd5bc0d33510131af8a53a285bb64547ec671",
+  "shared_harness_sha256": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578",
+  "default_connections_disabled": true,
+  "separate_api_and_bot_processes": true,
+  "pairing_and_profile_reads": true,
+  "process_restart_preserves_cursor": true,
+  "duplicate_replies": 0,
+  "unlink_stops_replies": true,
+  "sent_receipts": 3,
+  "logs_redacted": true,
+  "real_telegram_or_gemini_contacted": false,
+  "temporary_processes_stopped": true,
+  "duration_seconds": 18.15
+}

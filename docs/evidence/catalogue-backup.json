@@ -1,0 +1,12 @@
+{
+  "backup_file": "/var/backups/media-platform/before-catalogue-20261123T132044Z.dump",
+  "sha256": "773c39ea638867c448834afbf8d0fde996a54f33b268a0487d32acfdc43bbc30",
+  "bytes": 38926,
+  "archive_list_readable": true,
+  "before_counts_users_jobs_profiles": [
+    0,
+    1,
+    0
+  ],
+  "note": "Pre-upgrade archive; archive listing checked, full restore acceptance remains milestone 1.9."
+}

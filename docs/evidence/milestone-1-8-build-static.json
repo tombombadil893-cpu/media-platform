@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-11-24T12:06:19.600734+00:00",
+  "checks": {
+    "lint": {
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    "format_application_and_tests": {
+      "exit_code": 0,
+      "output": "74 files already formatted\n"
+    },
+    "types": {
+      "exit_code": 0,
+      "output": "Success: no issues found in 45 source files\n"
+    }
+  },
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.7.2-py3-none-any.whl",
+  "wheel_sha256": "0a8763e1bc4f3fab1fa6614d5e0098e5ddd68ffcf3f65a2298a64c0957fb11e2",
+  "package_files_match_source": 57,
+  "format_scope_note": "Application and tests checked. Four unchanged legacy preflight/test-runner files are not formatted by the current formatter; no source was rewritten during the test run."
+}

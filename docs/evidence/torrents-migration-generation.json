@@ -1,0 +1,6 @@
+{
+  "timestamp": "2026-11-24T09:23:55.631096+00:00",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; isolated PostgreSQL 18 on WSL ext4",
+  "work_directory": "/home/media-dev/media-platform-tests/run-5bk8q0ca",
+  "temporary_postgres_stopped": true
+}

@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "Peer": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "maxLength": 45,
+          "minLength": 2,
+          "title": "Host",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "host",
+        "port"
+      ],
+      "title": "Peer",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "metainfo_base64": {
+      "format": "password",
+      "maxLength": 349528,
+      "minLength": 4,
+      "title": "Metainfo Base64",
+      "type": "string",
+      "writeOnly": true
+    },
+    "candidate_id": {
+      "format": "uuid",
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "candidate_version": {
+      "minimum": 1,
+      "title": "Candidate Version",
+      "type": "integer"
+    },
+    "peers": {
+      "items": {
+        "$ref": "#/$defs/Peer"
+      },
+      "maxItems": 100,
+      "title": "Peers",
+      "type": "array"
+    },
+    "use_trackers": {
+      "default": false,
+      "title": "Use Trackers",
+      "type": "boolean"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "metainfo_base64",
+    "candidate_id",
+    "candidate_version",
+    "expires_at"
+  ],
+  "title": "TorrentResourceCreate",
+  "type": "object"
+}

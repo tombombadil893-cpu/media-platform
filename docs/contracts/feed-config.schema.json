@@ -1,0 +1,172 @@
+{
+  "$defs": {
+    "AnimeSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "release_id": {
+          "exclusiveMinimum": 0,
+          "title": "Release Id",
+          "type": "integer"
+        },
+        "torrent_id": {
+          "exclusiveMinimum": 0,
+          "title": "Torrent Id",
+          "type": "integer"
+        },
+        "episode_id": {
+          "format": "uuid",
+          "title": "Episode Id",
+          "type": "string"
+        },
+        "ordinal": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Ordinal",
+          "type": "integer"
+        },
+        "info_hash": {
+          "pattern": "^[a-f0-9]{40}$",
+          "title": "Info Hash",
+          "type": "string"
+        },
+        "file_index": {
+          "maximum": 1023,
+          "minimum": 0,
+          "title": "File Index",
+          "type": "integer"
+        },
+        "file_name": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "File Name",
+          "type": "string"
+        },
+        "size_bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 1099511627776,
+          "title": "Size Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "release_id",
+        "torrent_id",
+        "episode_id",
+        "ordinal",
+        "info_hash",
+        "file_index",
+        "file_name",
+        "size_bytes"
+      ],
+      "title": "AnimeSelection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "adapter": {
+      "default": "manifest_v1",
+      "enum": [
+        "manifest_v1",
+        "aniliberty_v1"
+      ],
+      "title": "Adapter",
+      "type": "string"
+    },
+    "anime_selection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AnimeSelection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "record_id": {
+      "format": "uuid",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "endpoint": {
+      "format": "password",
+      "maxLength": 8192,
+      "minLength": 1,
+      "title": "Endpoint",
+      "type": "string",
+      "writeOnly": true
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "interval_seconds": {
+      "default": 900,
+      "maximum": 86400,
+      "minimum": 60,
+      "title": "Interval Seconds",
+      "type": "integer"
+    },
+    "permission_basis": {
+      "enum": [
+        "owned",
+        "licensed",
+        "provider_permission"
+      ],
+      "title": "Permission Basis",
+      "type": "string"
+    },
+    "permission_reason": {
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Permission Reason",
+      "type": "string"
+    },
+    "permission_reference": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Permission Reference"
+    },
+    "reviewed_at": {
+      "format": "date-time",
+      "title": "Reviewed At",
+      "type": "string"
+    },
+    "permission_expires_at": {
+      "format": "date-time",
+      "title": "Permission Expires At",
+      "type": "string"
+    },
+    "trust_release_metadata": {
+      "default": false,
+      "title": "Trust Release Metadata",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "record_id",
+    "endpoint",
+    "permission_basis",
+    "permission_reason",
+    "reviewed_at",
+    "permission_expires_at"
+  ],
+  "title": "FeedSet",
+  "type": "object"
+}

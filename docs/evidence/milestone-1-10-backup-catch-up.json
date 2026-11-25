@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-11-25T12:56:35.348749+00:00",
+  "status": "passed",
+  "environment": "MediaPlatform-Dev WSL",
+  "overnight_state": "WSL was stopped; persistent timer caught up after distro startup",
+  "backup": "/var/backups/media-platform/backup-20261125T125001Z-a9d7e899",
+  "created_at": "2026-11-25T12:50:01.416812+00:00",
+  "application": "0.8.0",
+  "schema": "0009_operations",
+  "files_verified": 10,
+  "media_included": false,
+  "resources_missing": 0,
+  "units": {
+    "media-platform-backup.timer": {
+      "ActiveState": "active",
+      "NextElapseUSecRealtime": "Thu 2026-11-26 03:15:26 GMT",
+      "LastTriggerUSec": "Wed 2026-11-25 12:49:59 GMT",
+      "Result": "success"
+    },
+    "media-platform-backup.service": {
+      "ActiveState": "inactive",
+      "Result": "success",
+      "ExecMainStartTimestamp": "Wed 2026-11-25 12:49:59 GMT"
+    },
+    "media-platform-api.service": {
+      "ActiveState": "active",
+      "Result": "success",
+      "ExecMainStartTimestamp": "Wed 2026-11-25 12:50:01 GMT"
+    },
+    "media-platform-worker.service": {
+      "ActiveState": "active",
+      "Result": "success",
+      "ExecMainStartTimestamp": "Wed 2026-11-25 12:50:01 GMT"
+    }
+  }
+}

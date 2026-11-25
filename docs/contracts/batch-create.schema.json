@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "profile_id": {
+      "format": "uuid",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "title_id": {
+      "format": "uuid",
+      "title": "Title Id",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "episodes",
+        "season",
+        "title"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "season": {
+      "anyOf": [
+        {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Season"
+    },
+    "episode_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Episode Ids",
+      "type": "array"
+    },
+    "mode": {
+      "default": "assisted",
+      "enum": [
+        "manual",
+        "assisted",
+        "automatic"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "candidates": {
+      "additionalProperties": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxProperties": 200,
+      "propertyNames": {
+        "format": "uuid"
+      },
+      "title": "Candidates",
+      "type": "object"
+    }
+  },
+  "required": [
+    "profile_id",
+    "title_id",
+    "scope"
+  ],
+  "title": "BatchCreate",
+  "type": "object"
+}

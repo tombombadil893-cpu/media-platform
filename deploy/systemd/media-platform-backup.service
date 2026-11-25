@@ -1,0 +1,28 @@
+[Unit]
+Description=Media Platform private configuration and database backup
+After=postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=MEDIA_CONFIG=/etc/media-platform/config.toml
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/media-platform/current/venv/bin/media-platform-backup create
+UMask=0077
+TimeoutStartSec=2400
+# Root orchestration deliberately drops UID/GID for peer-authenticated PostgreSQL.
+# The validated kernel rejects this transition when NNP and seccomp are combined.
+# The API/worker still run unprivileged with NoNewPrivileges=true.
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/media-platform
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX
+StandardOutput=journal
+StandardError=journal

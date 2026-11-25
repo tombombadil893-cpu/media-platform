@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "feed_id": {
+      "format": "uuid",
+      "title": "Feed Id",
+      "type": "string"
+    },
+    "title_id": {
+      "format": "uuid",
+      "title": "Title Id",
+      "type": "string"
+    },
+    "version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "automatic": {
+      "default": false,
+      "title": "Automatic",
+      "type": "boolean"
+    },
+    "notifications": {
+      "default": true,
+      "title": "Notifications",
+      "type": "boolean"
+    },
+    "monitoring_mode": {
+      "default": "existing_and_future",
+      "enum": [
+        "existing_only",
+        "future_only",
+        "existing_and_future"
+      ],
+      "title": "Monitoring Mode",
+      "type": "string"
+    }
+  },
+  "required": [
+    "feed_id",
+    "title_id"
+  ],
+  "title": "WatchSet",
+  "type": "object"
+}

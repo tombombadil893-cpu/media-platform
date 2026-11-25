@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-11-25T14:59:42.103265+00:00",
+  "application": "0.10.0",
+  "schema": "0010_telegram",
+  "status": "passed",
+  "work_directory": "/home/media-dev/media-platform-acceptance/acquisition-d3f04812563fd90c",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "harness_sha256": "232505a51a324427215d3817d7e80c884a599cd7d19c6185f94cfed2660bc09c",
+  "redaction": "passed",
+  "optional_connections_unconfigured_by_default": true,
+  "real_api_bot_and_download_worker": true,
+  "search_episode_and_candidate_selection": true,
+  "review_does_not_download": true,
+  "explicit_confirmation_imported_generated_media": true,
+  "duplicate_commands_and_restart_one_transfer": true,
+  "versioned_watch_controls": true,
+  "revoked_link_blocks_commands": true,
+  "library_sha256_verified": true,
+  "real_external_messages_or_media": false,
+  "synthetic_audio_is_not_speech_evidence": true,
+  "temporary_processes_stopped": true,
+  "duration_seconds": 50.31
+}

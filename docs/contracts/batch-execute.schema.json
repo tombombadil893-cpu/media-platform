@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "resources": {
+      "additionalProperties": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxProperties": 200,
+      "propertyNames": {
+        "format": "uuid"
+      },
+      "title": "Resources",
+      "type": "object"
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "title": "BatchExecute",
+  "type": "object"
+}

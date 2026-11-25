@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-11-24T12:08:19.528402+00:00",
+  "configuration_unchanged_from_backup": true,
+  "state": {
+    "users": 1,
+    "profiles": 1,
+    "titles": 1,
+    "assets": 1,
+    "completed_transfers": 1,
+    "watches": 0,
+    "feeds": 1,
+    "feed_interval_seconds": 3600,
+    "automatic_policies": 0,
+    "dub_groups": 1,
+    "root_identities": [
+      {
+        "id": "4ad7ee55-48ce-4968-a3cc-4d94297a6986",
+        "filesystem_id": "15811590182279109812",
+        "inode": 33559640
+      },
+      {
+        "id": "f2bdf452-fa47-4ccd-a6db-e1c3630b4da2",
+        "filesystem_id": "15811590182279109812",
+        "inode": 33559666
+      }
+    ]
+  },
+  "openapi_paths_offline": 77,
+  "public_openapi_disabled": true,
+  "four_dub_modes_exposed": true,
+  "automatic_upgrades_default": false,
+  "tmdb_configured": false
+}

@@ -1,0 +1,9 @@
+{
+  "source_matches_installed_package": true,
+  "matched_files": 19,
+  "runtime_lock_matches_installed_versions": true,
+  "openapi_paths": 19,
+  "dependency_check": "No broken requirements found.",
+  "ruff": "All checks passed",
+  "mypy": "Success: no issues found in 14 source files"
+}

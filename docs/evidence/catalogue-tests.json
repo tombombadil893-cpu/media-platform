@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-11-23T13:19:35.935623+00:00",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; isolated PostgreSQL 18 on WSL ext4",
+  "work_directory": "/home/media-dev/media-platform-tests/run-jeb7u_t4",
+  "foundation_data_preserved_on_upgrade": true,
+  "migration_roundtrip_and_schema_drift": "passed",
+  "pytest_output": "....................................................                     [100%]\n52 passed in 86.45s (0:01:26)\n",
+  "exit_code": 0,
+  "temporary_postgres_stopped": true
+}

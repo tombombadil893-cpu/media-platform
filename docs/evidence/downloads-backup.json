@@ -1,0 +1,15 @@
+{
+  "backup_file": "/var/backups/media-platform/before-downloads-20261123T145204Z.dump",
+  "sha256": "68e15a391844fc7f4649bbc86c2a04cc104d8039ad82984f58046eff93d0775c",
+  "bytes": 124264,
+  "archive_list_readable": true,
+  "before_counts_users_jobs_profiles_titles_plans": [
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "earlier_migrations_unchanged": true,
+  "note": "Private pre-upgrade archive; listing checked, full restore acceptance remains milestone 1.9."
+}

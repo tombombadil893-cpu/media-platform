@@ -1,0 +1,10 @@
+{
+  "application": "0.11.0",
+  "schema": "0011_assistant",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.11.0-py3-none-any.whl",
+  "wheel_sha256": "a165573f6e14053b64f0095b04c618c3114f9f394813316a94f17cc0818b8a42",
+  "source_package_files_match": 77,
+  "configuration_defaults": "both disabled; no endpoints, credential paths or Gemini model",
+  "ruff": "passed",
+  "mypy_modules": 62
+}

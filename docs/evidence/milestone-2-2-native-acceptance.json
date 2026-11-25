@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-11-25T14:59:37.590973+00:00",
+  "application": "0.10.0",
+  "schema": "0010_telegram",
+  "configuration_byte_for_byte_preserved": true,
+  "household_counts": {
+    "transfers": 1,
+    "library_assets": 1,
+    "watches": 0,
+    "telegram_states": 0,
+    "telegram_pairings": 0,
+    "telegram_bindings": 0,
+    "telegram_events": 0
+  },
+  "integration_status_api": {
+    "telegram": {
+      "enabled": false,
+      "implemented": true,
+      "state": "disabled",
+      "last_poll_at": null
+    },
+    "gemini": {
+      "enabled": false,
+      "implemented": false,
+      "state": "disabled"
+    }
+  },
+  "local_search_and_episode_browsing": true,
+  "live_aniliberty_search": {
+    "status": "passed",
+    "reviewed_release_found": true,
+    "exact_existing_title_link": true,
+    "new_acquisition_authorized": false,
+    "catalogue_dump_stored": false
+  },
+  "no_new_downloads_watches_or_chat_rows": true,
+  "telegram_unit_disabled_with_private_state_directory": true,
+  "status": "passed"
+}

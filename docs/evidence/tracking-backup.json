@@ -1,0 +1,30 @@
+{
+  "backup_path": "/var/backups/media-platform/before-tracking-20261123T154020Z.dump",
+  "sha256": "b750b01f31b5414fb71a76da499c9f23173879114d29eb65e4ebc6e3b42b2c8a",
+  "size_bytes": 153173,
+  "archive_listing_readable": true,
+  "full_restore_tested": false,
+  "previous_release": "/opt/media-platform/releases/263610847c9249fd",
+  "schema_before": "0004_downloads",
+  "counts_before": {
+    "users": 0,
+    "jobs": 1,
+    "profiles": 0,
+    "catalogue_titles": 0,
+    "download_plans": 0,
+    "storage_roots": 2,
+    "acquisition_sources": 0,
+    "http_resources": 0,
+    "transfers": 0,
+    "library_assets": 0
+  },
+  "previous_migrations": {
+    "0004_downloads_downloads.py": "a1476c7d0ca54cbcf3828bd95dba8c095e48b46d72cd909f0ea9ffe9b8a4e3f8",
+    "__init__.py": "5c996c6d0c27df47e201eb3ed5687a9f7b530f1aa92300cf2ad49eb7ec87b657",
+    "0003_planning_planning.py": "5049981b8b10b07342d87eb1ff6f06eb4ef3d8e7a8efae9a263c205ed54967f7",
+    "0002_catalogue_catalogue.py": "0e50be2a657433bc173bd830b9ff29edccbbaa8942ac53261f8aa1b14cbc08fd",
+    "0001_foundation_foundation.py": "caecfb06bd14f8c131d48abce97b22e70dc9de5f8c9cccfd61a707a855790986"
+  },
+  "config_sha256": "b9f563e546110b42e81f6b93771be662aa337343fe22b2ee2bc33a3b190e2aed",
+  "storage_identity": "[{\"id\":\"f2bdf452-fa47-4ccd-a6db-e1c3630b4da2\",\"kind\":\"library\",\"path\":\"/var/lib/media-platform/library\",\"filesystem_id\":\"15811590182279109812\",\"inode\":33559666,\"marker\":\"003ac23c-7642-45f8-b99d-e99e8d9e347c\"}, {\"id\":\"4ad7ee55-48ce-4968-a3cc-4d94297a6986\",\"kind\":\"staging\",\"path\":\"/var/lib/media-platform/staging\",\"filesystem_id\":\"15811590182279109812\",\"inode\":33559640,\"marker\":\"2c403698-66b7-4000-9fc4-a20e319f2178\"}]"
+}

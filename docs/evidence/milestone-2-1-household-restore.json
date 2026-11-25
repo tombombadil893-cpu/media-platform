@@ -1,0 +1,23 @@
+{
+  "schema": "0010_telegram",
+  "counts": {
+    "users": 1,
+    "profiles": 1,
+    "policies": 2,
+    "watches": 0,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "status": "passed",
+  "isolated_cluster": true,
+  "source_counts_preserved": true,
+  "all_constraints_valid": true,
+  "source_database_untouched": true,
+  "work_directory": "/home/media-dev/media-platform-restores/run-86fed73f8d5a4961b0a242495d088812",
+  "backup": "/var/backups/media-platform/backup-20261125T141006Z-c7ab34fe",
+  "temporary_postgres_stopped": true
+}

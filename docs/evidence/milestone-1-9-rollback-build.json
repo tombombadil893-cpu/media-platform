@@ -1,0 +1,6 @@
+{
+  "purpose": "Native same-schema rollback acceptance; identical package contents, different ZIP timestamps",
+  "wheel": "/home/media-dev/media-platform-builds/rollback-validation/media_platform-0.8.0-py3-none-any.whl",
+  "sha256": "b4c2521268778d9e7e842570c5a9c3b2ebba59da0487072c34b686e97957750b",
+  "all_package_members_identical": true
+}

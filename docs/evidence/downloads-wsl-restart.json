@@ -1,0 +1,9 @@
+{
+  "distribution": "MediaPlatform-Dev",
+  "distribution_restart": "passed",
+  "services_restarted_automatically": true,
+  "storage_identities_preserved": true,
+  "roots_still_contain_only_markers": true,
+  "api_invocation_after": "96bac961203a46259e58b912dd0308a2",
+  "note": "Named WSL distribution restart only; no claim of physical-server or Windows reboot validation."
+}

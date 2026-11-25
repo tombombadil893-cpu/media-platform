@@ -1,0 +1,78 @@
+{
+  "observed_at_utc": "2026-11-23T11:54:41.501803+00:00",
+  "workdir": "/home/media-dev/media-platform-preflight/run-o_0d9nnp",
+  "python": "3.14.4",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "os_release": {
+    "NAME": "Ubuntu",
+    "ID": "ubuntu",
+    "PRETTY_NAME": "Ubuntu 26.04.1 LTS",
+    "VERSION_ID": "26.04",
+    "VERSION": "26.04.1 LTS (Resolute Raccoon)",
+    "VERSION_CODENAME": "resolute",
+    "ID_LIKE": "debian",
+    "HOME_URL": "https://www.ubuntu.com/",
+    "SUPPORT_URL": "https://help.ubuntu.com/",
+    "BUG_REPORT_URL": "https://bugs.launchpad.net/ubuntu/",
+    "PRIVACY_POLICY_URL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy",
+    "UBUNTU_CODENAME": "resolute",
+    "LOGO": "ubuntu-logo"
+  },
+  "checks": {
+    "api_library_compatibility": "passed; in-process only, no listener",
+    "media_generation_probe_decode": "passed",
+    "torrent_metadata": "passed; private fixture, no trackers, no session or peers",
+    "postgresql_locking": "passed; independent connections claim distinct rows",
+    "sqlalchemy_async_psycopg": "passed",
+    "temporary_database_shutdown": "passed"
+  },
+  "packages": {
+    "fastapi": "0.165.0",
+    "uvicorn": "0.54.0",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "SQLAlchemy": "2.1.9",
+    "alembic": "1.20.1",
+    "psycopg": "3.3.9",
+    "httpx": "0.28.1",
+    "typer": "0.29.2",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6",
+    "mypy": "2.4.1"
+  },
+  "fixture": {
+    "filename": "synthetic.mkv",
+    "sha256": "be570a44f3bf6fa49e0731f5bccb518db66f71292455d747cb08fa6b7d795dca",
+    "bytes": 194826,
+    "duration": "3.023000",
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "language": null
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "language": "rus"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "language": "eng"
+      },
+      {
+        "type": "subtitle",
+        "codec": "subrip",
+        "language": "rus"
+      }
+    ],
+    "rights": "Generated original pattern, tones and subtitle; no third-party media",
+    "limitation": "Tone tracks are not speech; tags do not prove DUB identity or language"
+  },
+  "libtorrent": "2.0.12.0",
+  "postgresql": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+  "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+  "systemd_pid1": "systemd",
+  "status": "passed"
+}

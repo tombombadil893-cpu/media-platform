@@ -1,0 +1,13 @@
+# Compatibility probe dependencies. These are not the production application lock.
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+SQLAlchemy[asyncio]
+alembic
+psycopg[binary]
+httpx
+typer
+pytest
+ruff
+mypy

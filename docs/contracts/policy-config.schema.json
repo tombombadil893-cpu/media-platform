@@ -1,0 +1,279 @@
+{
+  "$defs": {
+    "DubTier": {
+      "additionalProperties": false,
+      "properties": {
+        "group_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Id"
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "enum": [
+                "any_voice",
+                "multi_voice"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback"
+        },
+        "wait_seconds": {
+          "default": 0,
+          "maximum": 2592000,
+          "minimum": 0,
+          "title": "Wait Seconds",
+          "type": "integer"
+        }
+      },
+      "title": "DubTier",
+      "type": "object"
+    },
+    "PolicyRules": {
+      "additionalProperties": false,
+      "properties": {
+        "audio_mode": {
+          "enum": [
+            "any_voice",
+            "preferred_only",
+            "upgrade_later",
+            "custom_priority",
+            "original_audio",
+            "any_audio"
+          ],
+          "title": "Audio Mode",
+          "type": "string"
+        },
+        "audio_language": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Language"
+        },
+        "preferred_group_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Group Id"
+        },
+        "dub_tiers": {
+          "items": {
+            "$ref": "#/$defs/DubTier"
+          },
+          "maxItems": 16,
+          "title": "Dub Tiers",
+          "type": "array"
+        },
+        "automatic_upgrades": {
+          "default": false,
+          "title": "Automatic Upgrades",
+          "type": "boolean"
+        },
+        "download_priority": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Download Priority",
+          "type": "integer"
+        },
+        "resolutions": {
+          "default": [
+            1080
+          ],
+          "items": {
+            "enum": [
+              720,
+              1080,
+              2160
+            ],
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Resolutions",
+          "type": "array"
+        },
+        "video_codecs": {
+          "default": [
+            "h264",
+            "hevc",
+            "av1"
+          ],
+          "items": {
+            "enum": [
+              "h264",
+              "hevc",
+              "av1"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Video Codecs",
+          "type": "array"
+        },
+        "hdr": {
+          "default": "sdr_only",
+          "enum": [
+            "sdr_only",
+            "allow",
+            "require"
+          ],
+          "title": "Hdr",
+          "type": "string"
+        },
+        "audio_codecs": {
+          "default": [
+            "aac",
+            "ac3",
+            "eac3",
+            "flac",
+            "opus"
+          ],
+          "items": {
+            "enum": [
+              "aac",
+              "ac3",
+              "eac3",
+              "dts",
+              "truehd",
+              "flac",
+              "opus",
+              "mp3"
+            ],
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Audio Codecs",
+          "type": "array"
+        },
+        "max_size_bytes": {
+          "default": 10737418240,
+          "exclusiveMinimum": 0,
+          "maximum": 1099511627776,
+          "title": "Max Size Bytes",
+          "type": "integer"
+        },
+        "subtitle_requirement": {
+          "default": "optional",
+          "enum": [
+            "optional",
+            "required"
+          ],
+          "title": "Subtitle Requirement",
+          "type": "string"
+        },
+        "subtitle_language": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle Language"
+        },
+        "protocols": {
+          "default": [
+            "http"
+          ],
+          "items": {
+            "enum": [
+              "http",
+              "torrent"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Protocols",
+          "type": "array"
+        },
+        "allowed_providers": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Allowed Providers",
+          "type": "array"
+        },
+        "preferred_providers": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Preferred Providers",
+          "type": "array"
+        },
+        "automatic_enabled": {
+          "default": false,
+          "title": "Automatic Enabled",
+          "type": "boolean"
+        },
+        "allow_deferred_probe": {
+          "default": false,
+          "title": "Allow Deferred Probe",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "audio_mode"
+      ],
+      "title": "PolicyRules",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "rules": {
+      "$ref": "#/$defs/PolicyRules"
+    }
+  },
+  "required": [
+    "rules"
+  ],
+  "title": "PolicySet",
+  "type": "object"
+}

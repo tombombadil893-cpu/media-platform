@@ -1,0 +1,91 @@
+{
+  "timestamp": "2026-11-25T13:05:41.168992+00:00",
+  "application": "0.8.0",
+  "schema": "0009_operations",
+  "work_directory": "/home/media-dev/media-platform-acceptance/run-bbe0193c66ec6d1a",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL 18",
+  "harness_sha256": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578",
+  "status": "passed",
+  "announcement_does_not_download": true,
+  "download_recovery": {
+    "parent_sigkill": true,
+    "children_stopped": true,
+    "checkpoint_bytes": 524288,
+    "attempt_outcomes": [
+      "expired",
+      "succeeded"
+    ],
+    "range_resume": true,
+    "complete_decode_checked": true,
+    "size_bytes": 7964730,
+    "sha256": "60350dca9fe97b0a46c396a1ef339f88cae58e81e0e612c619d191fbd0c6d847",
+    "generated_tones_are_not_speech_evidence": true
+  },
+  "profile_isolation": {
+    "accounts": 2,
+    "profiles": 2,
+    "strict_preferred_dub_blocks_fallback": true,
+    "cross_profile_reads_and_notification_mutation_rejected": true
+  },
+  "unattended": {
+    "seconds": 600.0,
+    "health_and_duplicate_checks": 44,
+    "provider_requests": 11,
+    "conditional_304": 8,
+    "provider_outage_code": "provider_backoff",
+    "provider_recovered": true,
+    "outage_notifications_per_profile": 1,
+    "counts": {
+      "transfers": 1,
+      "library_assets": 1,
+      "notifications": 9
+    },
+    "household_services_not_used": true
+  },
+  "restart_and_scan": {
+    "sessions_preserved": true,
+    "scan": {
+      "counts": {
+        "healthy": 1
+      },
+      "findings": [
+        {
+          "name": "60350dca9fe97b0a46c396a1ef339f88cae58e81e0e612c619d191fbd0c6d847.mkv",
+          "state": "healthy",
+          "asset_id": "bd25b2c5-da30-47b3-86a2-74c8bb0d9492"
+        }
+      ],
+      "files_deleted": 0,
+      "findings_truncated": false
+    }
+  },
+  "metadata_restore": {
+    "schema": "0009_operations",
+    "counts": {
+      "users": 2,
+      "profiles": 2,
+      "policies": 2,
+      "watches": 2,
+      "assets": 1,
+      "runnable_jobs": 0
+    },
+    "automatic_work_disabled": true,
+    "sessions_revoked": true,
+    "storage_reattachment_required": true,
+    "media_restored": false,
+    "exact_preservation": [
+      "profiles",
+      "policies",
+      "notifications",
+      "read_markers",
+      "history"
+    ],
+    "old_session_rejected": true,
+    "fresh_login_and_policy_read": true,
+    "bundle_files": 8,
+    "source_media_untouched": true
+  },
+  "redaction": "passed",
+  "temporary_processes_stopped": true,
+  "duration_seconds": 772.96
+}

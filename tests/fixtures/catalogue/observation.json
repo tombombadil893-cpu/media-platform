@@ -1,0 +1,19 @@
+{
+  "provider": "fixture-release",
+  "source_id": "quiet-sea-second-cour",
+  "observed_at": "2026-11-23T00:00:00Z",
+  "titles": [{"text": "Огни тихого моря", "language": "ru"}],
+  "kind": "anime",
+  "format": "series",
+  "year": 2025,
+  "part": {"kind": "cour", "season": 1, "number": 2},
+  "identities": [{"namespace": "fixture-anime", "external_id": "quiet-sea"}],
+  "episodes": [
+    {"source_episode_id": "release-13", "number": "13", "kind": "regular", "numbering": "absolute"},
+    {"source_episode_id": "bonus-a", "number": "12.5", "kind": "special", "numbering": "unknown"}
+  ],
+  "synopses": [
+    {"language": "en", "attribution": "Original fictional fixture written for this project.", "text": "A young lighthouse keeper discovers that the lights across a quiet sea carry messages between distant islands. Together with a travelling cartographer, she follows the messages to restore a forgotten route before the winter fog arrives. This is original fictional test material, not metadata copied from a real production."},
+    {"language": "ru", "attribution": "Original fictional language-filter fixture.", "text": "Молодая смотрительница маяка замечает таинственные огни на далёких островах. Это вымышленный текст для проверки языкового фильтра."}
+  ]
+}

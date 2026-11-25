@@ -1,0 +1,12 @@
+{
+  "name": "Lanterns of the Quiet Sea",
+  "kind": "anime",
+  "format": "series",
+  "year": 2025,
+  "aliases": [
+    {"text": "静かな海の灯", "language": "ja"},
+    {"text": "Shizuka na Umi no Akari", "language": "ja-Latn"},
+    {"text": "Огни тихого моря", "language": "ru"}
+  ],
+  "identities": [{"namespace": "fixture-anime", "external_id": "quiet-sea"}]
+}

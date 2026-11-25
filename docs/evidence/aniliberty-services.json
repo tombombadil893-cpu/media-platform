@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-11-24T11:07:20.443754+00:00",
+  "api": {
+    "status": "ready",
+    "version": "0.7.0"
+  },
+  "unauthenticated_admin_route": 401,
+  "services": {
+    "media-platform-api.service": {
+      "active": "active",
+      "enabled": "enabled",
+      "user": "media-platform",
+      "protect_system": "strict",
+      "no_new_privileges": "yes"
+    },
+    "media-platform-worker.service": {
+      "active": "active",
+      "enabled": "enabled",
+      "user": "media-platform",
+      "protect_system": "strict",
+      "no_new_privileges": "yes"
+    }
+  },
+  "database_role_unprivileged": true,
+  "schema_revision": "0007_aniliberty",
+  "users": 1,
+  "api_listener": [
+    "127.0.0.1:8765"
+  ],
+  "completed_diagnostics": 1,
+  "status": "passed"
+}

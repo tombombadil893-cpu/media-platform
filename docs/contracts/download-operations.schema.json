@@ -1,0 +1,140 @@
+{
+  "$defs": {
+    "BandwidthWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "weekdays": {
+          "default": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "title": "Weekdays",
+          "type": "array"
+        },
+        "start": {
+          "default": "00:00",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "default": "24:00",
+          "title": "End",
+          "type": "string"
+        },
+        "download_bytes_per_second": {
+          "default": 0,
+          "maximum": 1073741824,
+          "minimum": 0,
+          "title": "Download Bytes Per Second",
+          "type": "integer"
+        },
+        "upload_bytes_per_second": {
+          "default": 0,
+          "maximum": 1073741824,
+          "minimum": 0,
+          "title": "Upload Bytes Per Second",
+          "type": "integer"
+        }
+      },
+      "title": "BandwidthWindow",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "weekdays": {
+          "default": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "title": "Weekdays",
+          "type": "array"
+        },
+        "start": {
+          "default": "00:00",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "default": "24:00",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "timezone": {
+      "default": "UTC",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "paused": {
+      "default": false,
+      "title": "Paused",
+      "type": "boolean"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/Window"
+      },
+      "maxItems": 32,
+      "title": "Windows",
+      "type": "array"
+    },
+    "bandwidth_windows": {
+      "items": {
+        "$ref": "#/$defs/BandwidthWindow"
+      },
+      "maxItems": 32,
+      "title": "Bandwidth Windows",
+      "type": "array"
+    },
+    "max_concurrent": {
+      "default": 2,
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Max Concurrent",
+      "type": "integer"
+    },
+    "download_bytes_per_second": {
+      "default": 0,
+      "maximum": 1073741824,
+      "minimum": 0,
+      "title": "Download Bytes Per Second",
+      "type": "integer"
+    },
+    "upload_bytes_per_second": {
+      "default": 0,
+      "maximum": 1073741824,
+      "minimum": 0,
+      "title": "Upload Bytes Per Second",
+      "type": "integer"
+    }
+  },
+  "title": "DownloadOperations",
+  "type": "object"
+}

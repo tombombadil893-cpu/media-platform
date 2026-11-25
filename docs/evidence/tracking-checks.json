@@ -1,0 +1,47 @@
+{
+  "version": "0.5.0",
+  "schema": "0005_tracking",
+  "openapi_paths": 67,
+  "provider_origins": [],
+  "download_origins": [],
+  "provider_allow_loopback_http": false,
+  "download_allow_loopback_http": false,
+  "release": "/opt/media-platform/releases/1eb3c372cb268109",
+  "ready": {
+    "status": "ready",
+    "version": "0.5.0"
+  },
+  "source_matches_installed_files": 43,
+  "earlier_four_migrations_unchanged": true,
+  "configuration_preserved": true,
+  "data_counts_preserved": {
+    "users": 0,
+    "jobs": 1,
+    "profiles": 0,
+    "catalogue_titles": 0,
+    "download_plans": 0,
+    "storage_roots": 2,
+    "acquisition_sources": 0,
+    "http_resources": 0,
+    "transfers": 0,
+    "library_assets": 0
+  },
+  "storage_identity_preserved": true,
+  "storage_marker_only": true,
+  "new_tables_empty": [
+    "provider_budgets",
+    "provider_feeds",
+    "watches",
+    "tracking_episodes",
+    "notifications",
+    "notification_reads"
+  ],
+  "runtime_lock_matches": true,
+  "cli_status_and_tracking_help": "passed",
+  "unauthenticated_routes": {
+    "/api/v1/tracking/capabilities": 401,
+    "/api/v1/tracking/feeds": 401,
+    "/api/v1/tracking/profiles/00000000-0000-0000-0000-000000000001/notifications": 401
+  },
+  "pip_check": "No broken requirements found."
+}

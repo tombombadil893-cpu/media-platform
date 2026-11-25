@@ -1,0 +1,55 @@
+{
+  "version": "0.6.0",
+  "schema": "0006_torrents_batches",
+  "openapi_paths": 77,
+  "native_libtorrent": "2.0.12.0",
+  "torrent_enabled": false,
+  "torrent_allow_public_peers": false,
+  "torrent_allow_loopback_peers": false,
+  "torrent_tracker_origins": [],
+  "provider_origins": [],
+  "download_origins": [],
+  "provider_allow_loopback_http": false,
+  "download_allow_loopback_http": false,
+  "release": "/opt/media-platform/releases/1200ddae3bac727a",
+  "ready": {
+    "status": "ready",
+    "version": "0.6.0"
+  },
+  "source_matches_installed_files": 54,
+  "earlier_five_migrations_unchanged": true,
+  "configuration_preserved": true,
+  "data_counts_preserved": {
+    "users": 0,
+    "jobs": 1,
+    "profiles": 0,
+    "catalogue_titles": 0,
+    "download_plans": 0,
+    "storage_roots": 2,
+    "acquisition_sources": 0,
+    "http_resources": 0,
+    "transfers": 0,
+    "library_assets": 0,
+    "provider_budgets": 0,
+    "provider_feeds": 0,
+    "watches": 0,
+    "tracking_episodes": 0,
+    "notifications": 0,
+    "notification_reads": 0
+  },
+  "storage_identity_preserved": true,
+  "storage_marker_only": true,
+  "new_tables_empty": [
+    "torrent_resources",
+    "torrent_tasks",
+    "download_batches",
+    "batch_items"
+  ],
+  "runtime_lock_matches": true,
+  "cli_status_and_torrent_help": "passed",
+  "unauthenticated_routes": {
+    "/api/v1/batches/profiles/00000000-0000-0000-0000-000000000001": 401,
+    "/api/v1/downloads/00000000-0000-0000-0000-000000000001/torrent": 401
+  },
+  "pip_check": "No broken requirements found."
+}

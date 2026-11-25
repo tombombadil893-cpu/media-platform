@@ -1,0 +1,73 @@
+# Native PostgreSQL peer authentication: no database password is needed.
+database_url = "postgresql+psycopg://media-platform@/media_platform?host=/var/run/postgresql"
+api_host = "127.0.0.1"
+api_port = 8765
+allowed_hosts = ["localhost", "127.0.0.1", "media.home.arpa"]
+docs_enabled = false
+session_hours = 24
+worker_concurrency = 2
+worker_poll_seconds = 1
+worker_lease_seconds = 30
+worker_shutdown_seconds = 10
+state_dir = "/var/lib/media-platform"
+log_level = "INFO"
+
+# HTTP execution requires explicit storage enrollment and permitted origins.
+# Provider acquisition permission remains a separate default-deny registry.
+download_staging_dir = "/var/lib/media-platform/staging"
+download_library_dir = "/var/lib/media-platform/library"
+download_origins = []
+download_allow_loopback_http = false
+download_free_margin_bytes = 1073741824
+download_socket_timeout = 10
+download_attempt_timeout = 21600
+download_verify_timeout = 21600
+# Manifest metadata access is independently allowlisted and permission-reviewed.
+provider_origins = []
+provider_allow_loopback_http = false
+provider_timeout_seconds = 20
+provider_max_bytes = 1048576
+# Torrent support requires separate source/profile approval and reviewed file integrity evidence.
+torrent_enabled = false
+torrent_allow_public_peers = false
+torrent_allow_loopback_peers = false
+torrent_tracker_origins = []
+torrent_allow_http_trackers = false
+torrent_attempt_timeout = 21600
+torrent_stall_timeout = 300
+torrent_download_limit = 0
+
+# Global payload bandwidth is divided into fixed shares across max_concurrent.
+# Zero means unlimited. Restart the API and worker after editing configuration.
+[download_operations]
+timezone = "Europe/London"
+paused = false
+max_concurrent = 2
+download_bytes_per_second = 0
+upload_bytes_per_second = 0
+windows = []
+bandwidth_windows = []
+# Example replacement for windows (Monday=0; overnight belongs to the starting day):
+# windows = [{ weekdays = [0,1,2,3,4,5,6], start = "23:00", end = "07:00" }]
+# Example replacement for bandwidth_windows (4 MiB/s download, 512 KiB/s upload):
+# bandwidth_windows = [{ weekdays = [0,1,2,3,4,5,6], start = "08:00", end = "23:00", download_bytes_per_second = 4194304, upload_bytes_per_second = 524288 }]
+
+# Optional integrations: supply your own connection URL and private credential file later.
+# No URL, bot token, chat destination or Gemini model is built into the defaults.
+[telegram]
+enabled = false
+poll_seconds = 20
+binding_days = 30
+# base_url = "YOUR_BOT_API_HTTPS_ENDPOINT"
+# credential_file = "/var/lib/media-platform/integrations/telegram.token"
+
+[gemini]
+enabled = false
+timeout_seconds = 20
+max_output_tokens = 512
+requests_per_hour = 20
+min_interval_seconds = 10
+# Base URL must include the API version path supported by your chosen model.
+# base_url = "YOUR_GEMINI_HTTPS_API_BASE"
+# credential_file = "/var/lib/media-platform/integrations/gemini.key"
+# model = "YOUR_CHOSEN_MODEL"

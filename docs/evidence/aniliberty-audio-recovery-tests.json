@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-24T11:24:38.634054+00:00",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; isolated PostgreSQL 18 on WSL ext4",
+  "work_directory": "/home/media-dev/media-platform-tests/run-taz55ry0",
+  "download_storage_data_preserved_on_upgrade": true,
+  "foundation_data_preserved_on_upgrade": true,
+  "catalogue_data_preserved_on_upgrade": true,
+  "planning_data_preserved_on_upgrade": true,
+  "migration_roundtrip_and_schema_drift": "passed",
+  "pytest_output": ".................................................                        [100%]\n=============================== warnings summary ===============================\ntests/test_aniliberty.py: 1 warning\ntests/test_torrents.py: 9 warnings\ntests/test_torrent_faults.py: 1 warning\n  /mnt/c/Users/tombo/Documents/ChatGPT/Media Server/src/media_platform/torrent_engine.py:120: DeprecationWarning: set_peer_id() is deprecated\n    session.set_peer_id(lt.sha1_hash(self.peer_id))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n49 passed, 11 warnings in 184.27s (0:03:04)\n",
+  "exit_code": 0,
+  "temporary_postgres_stopped": true
+}

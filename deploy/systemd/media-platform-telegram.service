@@ -1,0 +1,41 @@
+[Unit]
+Description=Media Platform optional Telegram connection
+Wants=postgresql.service
+After=postgresql.service network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=media-platform
+Group=media-platform
+Environment=MEDIA_CONFIG=/etc/media-platform/config.toml
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/var/lib/media-platform
+ExecStart=/opt/media-platform/current/venv/bin/media-platform telegram
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=45
+StateDirectory=media-platform
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+TasksMax=64
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=media-platform-telegram
+
+[Install]
+WantedBy=multi-user.target

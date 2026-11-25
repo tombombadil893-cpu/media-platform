@@ -1,0 +1,18 @@
+{
+  "enrolled_roots": [
+    {
+      "id": "4ad7ee55-48ce-4968-a3cc-4d94297a6986",
+      "kind": "staging",
+      "path": "/var/lib/media-platform/staging"
+    },
+    {
+      "id": "f2bdf452-fa47-4ccd-a6db-e1c3630b4da2",
+      "kind": "library",
+      "path": "/var/lib/media-platform/library"
+    }
+  ],
+  "enrollment_idempotent": true,
+  "roots_contain_only_identity_markers": true,
+  "active_jobs_before_restart": 0,
+  "api_invocation_before": "639f591d4e064d4f810fa458c5b50f07"
+}

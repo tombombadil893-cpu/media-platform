@@ -1,0 +1,42 @@
+[Unit]
+Description=Media Platform local API
+Wants=postgresql.service
+After=postgresql.service network.target
+StartLimitIntervalSec=120
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=media-platform
+Group=media-platform
+Environment=MEDIA_CONFIG=/etc/media-platform/config.toml
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/var/lib/media-platform
+ExecStart=/opt/media-platform/current/venv/bin/media-platform serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=150
+StateDirectory=media-platform
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=768M
+TasksMax=128
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=media-platform-api
+
+[Install]
+WantedBy=multi-user.target

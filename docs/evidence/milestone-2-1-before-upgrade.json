@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-11-25T14:03:23.146496+00:00",
+  "application_before": "0.8.0",
+  "schema_before": "0009_operations",
+  "release_before": "/opt/media-platform/releases/5d2c3fb9cd4ed20c",
+  "config_sha256": "f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51",
+  "backup": {
+    "backup": "/var/backups/media-platform/backup-20261125T140322Z-905c2505",
+    "application": "0.8.0",
+    "schema": "0009_operations",
+    "media_included": false,
+    "files": 10,
+    "resources_missing": 0
+  }
+}

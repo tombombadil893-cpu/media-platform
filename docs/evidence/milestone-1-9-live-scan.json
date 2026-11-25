@@ -1,0 +1,21 @@
+{
+  "id": "a1ea71cb-4f05-4f0d-b9a8-e8a2cd6ef3d7",
+  "state": "completed",
+  "summary": {
+    "counts": {
+      "healthy": 1
+    },
+    "findings": [
+      {
+        "name": "f83de7e0edf567fa10c39857e2845bfc144632bd0fa1d3ca1d93918dd57b189a.mkv",
+        "state": "healthy",
+        "asset_id": "4b5d224f-0afb-401d-8c6d-8cdfdf3ebe53"
+      }
+    ],
+    "files_deleted": 0,
+    "findings_truncated": false
+  },
+  "error_code": null,
+  "configuration_preserved": true,
+  "household_automatic_watches": 0
+}

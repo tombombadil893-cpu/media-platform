@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-11-25T14:12:54.984843+00:00",
+  "application": "0.9.0",
+  "schema": "0010_telegram",
+  "status": "passed",
+  "release": "/opt/media-platform/releases/d6b1876643df2ab5",
+  "wheel_matches_tested_build": true,
+  "local_document_links_checked": 10,
+  "evidence_checks": "passed",
+  "core_services_and_backup_timer_active": true
+}

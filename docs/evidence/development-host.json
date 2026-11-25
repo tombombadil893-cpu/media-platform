@@ -1,0 +1,28 @@
+{
+  "observed_at_utc": "2026-11-23T11:49:32.2596018Z",
+  "role": "Development PC, not production server",
+  "os": {
+    "Caption": "Microsoft Windows 11 Pro",
+    "Version": "10.0.26300",
+    "OSArchitecture": "64-bit"
+  },
+  "processors": [
+    {
+      "Name": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+      "NumberOfCores": 4,
+      "NumberOfLogicalProcessors": 8
+    }
+  ],
+  "memory_bytes": 16977903616,
+  "system_drive": {
+    "Used": 102808334336,
+    "Free": 152087904256
+  },
+  "production_server": {
+    "family": "HP ProLiant Gen8",
+    "cpu_sockets_reported": 2,
+    "ram_gb_reported": 128,
+    "available": false,
+    "exact_hardware_verified": false
+  }
+}

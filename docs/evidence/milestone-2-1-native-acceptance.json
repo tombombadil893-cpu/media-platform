@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-25T14:10:07.534536+00:00",
+  "status": "passed",
+  "configuration_byte_for_byte_preserved": true,
+  "integration_status_api": {
+    "telegram": {
+      "enabled": false,
+      "implemented": true,
+      "state": "disabled",
+      "last_poll_at": null
+    },
+    "gemini": {
+      "enabled": false,
+      "implemented": false,
+      "state": "disabled"
+    }
+  },
+  "telegram_service": {
+    "active": "inactive",
+    "enabled": "disabled"
+  },
+  "household_telegram_rows": 0,
+  "disabled_worker_exits_without_configuration": true,
+  "activating_service_recognized_by_backup_guard": true,
+  "temporary_startup_check_stopped": true,
+  "backup": {
+    "backup": "/var/backups/media-platform/backup-20261125T141006Z-c7ab34fe",
+    "application": "0.9.0",
+    "schema": "0010_telegram",
+    "media_included": false,
+    "files": 10,
+    "resources_missing": 0
+  }
+}

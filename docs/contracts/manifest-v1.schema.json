@@ -1,0 +1,829 @@
+{
+  "$defs": {
+    "AliasInput": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "language": {
+          "default": "und",
+          "maxLength": 16,
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+          "title": "Language",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "AliasInput",
+      "type": "object"
+    },
+    "AudioTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "track_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Track Id",
+          "type": "string"
+        },
+        "stream_index": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stream Index"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "language_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Language Evidence",
+          "type": "string"
+        },
+        "kind": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "original",
+            "dub",
+            "professional_dub",
+            "multi_voice",
+            "single_voice",
+            "voice_over"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "kind_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Kind Evidence",
+          "type": "string"
+        },
+        "group_label": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Label"
+        },
+        "group_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Group Evidence",
+          "type": "string"
+        },
+        "codec": {
+          "anyOf": [
+            {
+              "enum": [
+                "aac",
+                "ac3",
+                "eac3",
+                "dts",
+                "truehd",
+                "flac",
+                "opus",
+                "mp3"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Codec"
+        },
+        "codec_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Codec Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track_id"
+      ],
+      "title": "AudioTrack",
+      "type": "object"
+    },
+    "ExternalRef": {
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "title": "Namespace",
+          "type": "string"
+        },
+        "external_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "External Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "external_id"
+      ],
+      "title": "ExternalRef",
+      "type": "object"
+    },
+    "ManifestRelease": {
+      "additionalProperties": false,
+      "properties": {
+        "source_episode_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Episode Id",
+          "type": "string"
+        },
+        "release_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Release Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "title": "Valid Until",
+          "type": "string"
+        },
+        "availability": {
+          "enum": [
+            "announced",
+            "available",
+            "withdrawn"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "protocol": {
+          "enum": [
+            "http",
+            "torrent"
+          ],
+          "title": "Protocol",
+          "type": "string"
+        },
+        "requires_seeding": {
+          "default": false,
+          "title": "Requires Seeding",
+          "type": "boolean"
+        },
+        "content_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Sha256"
+        },
+        "verification_mode": {
+          "default": "preverified",
+          "enum": [
+            "preverified",
+            "torrent_probe"
+          ],
+          "title": "Verification Mode",
+          "type": "string"
+        },
+        "torrent_info_hash": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{40}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Torrent Info Hash"
+        },
+        "torrent_file_index": {
+          "anyOf": [
+            {
+              "maximum": 1023,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Torrent File Index"
+        },
+        "container": {
+          "anyOf": [
+            {
+              "enum": [
+                "mkv",
+                "mp4",
+                "webm"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Container"
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1099511627776,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Bytes"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "enum": [
+                720,
+                1080,
+                2160
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolution"
+        },
+        "video_codec": {
+          "anyOf": [
+            {
+              "enum": [
+                "h264",
+                "hevc",
+                "av1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Codec"
+        },
+        "hdr": {
+          "anyOf": [
+            {
+              "enum": [
+                "sdr",
+                "hdr"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hdr"
+        },
+        "quality_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Quality Evidence",
+          "type": "string"
+        },
+        "audio": {
+          "items": {
+            "$ref": "#/$defs/AudioTrack"
+          },
+          "maxItems": 32,
+          "title": "Audio",
+          "type": "array"
+        },
+        "subtitles": {
+          "items": {
+            "$ref": "#/$defs/SubtitleTrack"
+          },
+          "maxItems": 64,
+          "title": "Subtitles",
+          "type": "array"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "format": "password",
+              "maxLength": 8192,
+              "type": "string",
+              "writeOnly": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "url_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url Expires At"
+        },
+        "torrent_metainfo_base64": {
+          "anyOf": [
+            {
+              "format": "password",
+              "maxLength": 349528,
+              "type": "string",
+              "writeOnly": true
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Torrent Metainfo Base64"
+        },
+        "torrent_peers": {
+          "items": {
+            "$ref": "#/$defs/Peer"
+          },
+          "maxItems": 100,
+          "title": "Torrent Peers",
+          "type": "array"
+        },
+        "torrent_use_trackers": {
+          "default": false,
+          "title": "Torrent Use Trackers",
+          "type": "boolean"
+        },
+        "torrent_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Torrent Expires At"
+        }
+      },
+      "required": [
+        "source_episode_id",
+        "release_id",
+        "observed_at",
+        "valid_until",
+        "availability",
+        "protocol"
+      ],
+      "title": "ManifestRelease",
+      "type": "object"
+    },
+    "ObservationInput": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+          "title": "Provider",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "titles": {
+          "items": {
+            "$ref": "#/$defs/AliasInput"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Titles",
+          "type": "array"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "anime",
+                "movie",
+                "tv"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "series",
+                "movie",
+                "ova",
+                "ona",
+                "special"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "maximum": 2200,
+              "minimum": 1888,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "identities": {
+          "items": {
+            "$ref": "#/$defs/ExternalRef"
+          },
+          "maxItems": 20,
+          "title": "Identities",
+          "type": "array"
+        },
+        "episodes": {
+          "items": {
+            "$ref": "#/$defs/SourceEpisode"
+          },
+          "maxItems": 200,
+          "title": "Episodes",
+          "type": "array"
+        },
+        "synopses": {
+          "items": {
+            "$ref": "#/$defs/SynopsisInput"
+          },
+          "maxItems": 4,
+          "title": "Synopses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "source_id",
+        "observed_at",
+        "titles"
+      ],
+      "title": "ObservationInput",
+      "type": "object"
+    },
+    "PartInput": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "season",
+            "cour",
+            "movie",
+            "ova",
+            "ona",
+            "special"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "season": {
+          "default": 0,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Season",
+          "type": "integer"
+        },
+        "number": {
+          "default": 1,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Number",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "PartInput",
+      "type": "object"
+    },
+    "Peer": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "maxLength": 45,
+          "minLength": 2,
+          "title": "Host",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "host",
+        "port"
+      ],
+      "title": "Peer",
+      "type": "object"
+    },
+    "SourceEpisode": {
+      "additionalProperties": false,
+      "properties": {
+        "source_episode_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Episode Id",
+          "type": "string"
+        },
+        "number": {
+          "maxLength": 32,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9 ._-]+$",
+          "title": "Number",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "regular",
+            "movie",
+            "ova",
+            "ona",
+            "special"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "numbering": {
+          "default": "unknown",
+          "enum": [
+            "local",
+            "absolute",
+            "unknown"
+          ],
+          "title": "Numbering",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "source_episode_id",
+        "number",
+        "kind"
+      ],
+      "title": "SourceEpisode",
+      "type": "object"
+    },
+    "SubtitleTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "track_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Track Id",
+          "type": "string"
+        },
+        "stream_index": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stream Index"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 16,
+              "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "language_evidence": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "release_label",
+            "stream_tag",
+            "trusted_metadata",
+            "human_verified",
+            "file_probe"
+          ],
+          "title": "Language Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track_id"
+      ],
+      "title": "SubtitleTrack",
+      "type": "object"
+    },
+    "SynopsisInput": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 40000,
+          "minLength": 20,
+          "title": "Text",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 16,
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+          "title": "Language",
+          "type": "string"
+        },
+        "attribution": {
+          "maxLength": 500,
+          "minLength": 3,
+          "title": "Attribution",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "language",
+        "attribution"
+      ],
+      "title": "SynopsisInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "observation": {
+      "$ref": "#/$defs/ObservationInput"
+    },
+    "releases": {
+      "items": {
+        "$ref": "#/$defs/ManifestRelease"
+      },
+      "maxItems": 200,
+      "title": "Releases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "observation"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

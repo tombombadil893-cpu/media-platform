@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-25T15:03:03.837940+00:00",
+  "status": "passed",
+  "application": "0.10.0",
+  "release": "/opt/media-platform/releases/a57112502eb72b7a",
+  "wheel_sha256": "a57112502eb72b7a7d067aea7a939d6bcc621699a6ce24a1c43e279fce5a94e1",
+  "evidence_consistent": true,
+  "application_ready": {
+    "status": "ready",
+    "version": "0.10.0"
+  },
+  "native_states": {
+    "media-platform-api.service": "active",
+    "media-platform-worker.service": "active",
+    "media-platform-backup.timer": "active",
+    "media-platform-telegram.service": "inactive"
+  },
+  "documentation_link_files_checked": 10,
+  "full_regression_tests": 321,
+  "actual_installed_process_acceptance": true,
+  "live_provider_search_only": true,
+  "household_episode_preserved": true,
+  "optional_connections_disabled": true,
+  "matching_backup_restore": true
+}

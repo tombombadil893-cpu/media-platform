@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "address_families": "AF_UNIX AF_INET AF_INET6",
+      "observed": "torrent_network_initialization_failed",
+      "network_activated": false,
+      "media_bytes_received": 0
+    },
+    {
+      "address_families": "AF_UNIX AF_INET AF_INET6 AF_NETLINK",
+      "observed": "ready",
+      "network_activated": false,
+      "media_bytes_received": 0
+    }
+  ],
+  "generated_fixture_only": true
+}

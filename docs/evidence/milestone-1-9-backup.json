@@ -1,0 +1,9 @@
+{
+  "backup": "/var/backups/media-platform/backup-20261124T145038Z-fcb3bd6c",
+  "application": "0.8.0",
+  "schema": "0009_operations",
+  "files": 9,
+  "media_included": false,
+  "resources_missing": 0,
+  "systemd_result": "success"
+}

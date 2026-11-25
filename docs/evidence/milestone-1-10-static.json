@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-25T13:16:27.588839+00:00",
+  "status": "passed",
+  "application": "0.8.0",
+  "installed_module": "/opt/media-platform/releases/5d2c3fb9cd4ed20c/venv/lib/python3.14/site-packages/media_platform/__init__.py",
+  "python": "3.14.4",
+  "harness_sha256": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578",
+  "checks": {
+    "ruff": "All checks passed!",
+    "format": "1 file already formatted"
+  },
+  "application_rebuild_required": false
+}

@@ -1,0 +1,422 @@
+[
+  {
+    "name": "alembic",
+    "version": "1.20.1"
+  },
+  {
+    "name": "annotated-doc",
+    "version": "0.0.7"
+  },
+  {
+    "name": "annotated-types",
+    "version": "0.8.0"
+  },
+  {
+    "name": "anyio",
+    "version": "4.16.0"
+  },
+  {
+    "name": "ast_serialize",
+    "version": "0.13.1"
+  },
+  {
+    "name": "attrs",
+    "version": "25.4.0"
+  },
+  {
+    "name": "autocommand",
+    "version": "2.2.2"
+  },
+  {
+    "name": "Automat",
+    "version": "25.4.16"
+  },
+  {
+    "name": "babel",
+    "version": "2.17.0"
+  },
+  {
+    "name": "bcrypt",
+    "version": "5.0.0"
+  },
+  {
+    "name": "blinker",
+    "version": "1.9.0"
+  },
+  {
+    "name": "certifi",
+    "version": "2026.1.4"
+  },
+  {
+    "name": "chardet",
+    "version": "5.2.0"
+  },
+  {
+    "name": "click",
+    "version": "8.1.8"
+  },
+  {
+    "name": "command-not-found",
+    "version": "0.3"
+  },
+  {
+    "name": "configobj",
+    "version": "5.0.9"
+  },
+  {
+    "name": "constantly",
+    "version": "23.10.4"
+  },
+  {
+    "name": "cryptography",
+    "version": "46.0.5"
+  },
+  {
+    "name": "dbus-python",
+    "version": "1.4.0"
+  },
+  {
+    "name": "distro",
+    "version": "1.9.0"
+  },
+  {
+    "name": "distro-info",
+    "version": "1.15"
+  },
+  {
+    "name": "fastapi",
+    "version": "0.165.0"
+  },
+  {
+    "name": "greenlet",
+    "version": "3.5.6"
+  },
+  {
+    "name": "h11",
+    "version": "0.16.0"
+  },
+  {
+    "name": "httpcore",
+    "version": "1.0.9"
+  },
+  {
+    "name": "httplib2",
+    "version": "0.22.0"
+  },
+  {
+    "name": "httpx",
+    "version": "0.28.1"
+  },
+  {
+    "name": "hyperlink",
+    "version": "21.0.0"
+  },
+  {
+    "name": "idna",
+    "version": "3.11"
+  },
+  {
+    "name": "incremental",
+    "version": "24.7.2"
+  },
+  {
+    "name": "inflect",
+    "version": "7.5.0"
+  },
+  {
+    "name": "iniconfig",
+    "version": "2.3.1"
+  },
+  {
+    "name": "jaraco.context",
+    "version": "6.0.1"
+  },
+  {
+    "name": "jaraco.functools",
+    "version": "4.1.0"
+  },
+  {
+    "name": "jaraco.text",
+    "version": "4.0.0"
+  },
+  {
+    "name": "Jinja2",
+    "version": "3.1.6"
+  },
+  {
+    "name": "jsonpatch",
+    "version": "1.32"
+  },
+  {
+    "name": "jsonpointer",
+    "version": "2.4"
+  },
+  {
+    "name": "jsonschema",
+    "version": "4.19.2"
+  },
+  {
+    "name": "jsonschema-specifications",
+    "version": "2023.12.1"
+  },
+  {
+    "name": "launchpadlib",
+    "version": "2.1.0"
+  },
+  {
+    "name": "lazr.restfulclient",
+    "version": "0.14.6"
+  },
+  {
+    "name": "lazr.uri",
+    "version": "1.0.6"
+  },
+  {
+    "name": "libpass",
+    "version": "1.9.3"
+  },
+  {
+    "name": "librt",
+    "version": "0.17.0"
+  },
+  {
+    "name": "libtorrent",
+    "version": "2.0.12"
+  },
+  {
+    "name": "linkify-it-py",
+    "version": "2.0.3"
+  },
+  {
+    "name": "Mako",
+    "version": "1.4.3"
+  },
+  {
+    "name": "markdown-it-py",
+    "version": "3.0.0"
+  },
+  {
+    "name": "MarkupSafe",
+    "version": "3.0.3"
+  },
+  {
+    "name": "mdurl",
+    "version": "0.1.2"
+  },
+  {
+    "name": "more-itertools",
+    "version": "10.8.0"
+  },
+  {
+    "name": "mypy",
+    "version": "2.4.1"
+  },
+  {
+    "name": "mypy_extensions",
+    "version": "1.2.0"
+  },
+  {
+    "name": "netifaces",
+    "version": "0.11.0"
+  },
+  {
+    "name": "oauthlib",
+    "version": "3.3.1"
+  },
+  {
+    "name": "opentelemetry-api",
+    "version": "1.45.2"
+  },
+  {
+    "name": "packaging",
+    "version": "26.0"
+  },
+  {
+    "name": "pathspec",
+    "version": "1.1.1"
+  },
+  {
+    "name": "pip",
+    "version": "25.1.1"
+  },
+  {
+    "name": "pluggy",
+    "version": "1.7.0"
+  },
+  {
+    "name": "psycopg",
+    "version": "3.3.9"
+  },
+  {
+    "name": "psycopg-binary",
+    "version": "3.3.9"
+  },
+  {
+    "name": "pyasn1",
+    "version": "0.6.3"
+  },
+  {
+    "name": "pyasn1_modules",
+    "version": "0.4.1"
+  },
+  {
+    "name": "pycurl",
+    "version": "7.45.7"
+  },
+  {
+    "name": "pydantic",
+    "version": "2.14.4"
+  },
+  {
+    "name": "pydantic_core",
+    "version": "2.50.5"
+  },
+  {
+    "name": "pydantic-settings",
+    "version": "2.16.3"
+  },
+  {
+    "name": "Pygments",
+    "version": "2.19.2"
+  },
+  {
+    "name": "PyGObject",
+    "version": "3.56.2"
+  },
+  {
+    "name": "PyHamcrest",
+    "version": "2.1.0"
+  },
+  {
+    "name": "PyJWT",
+    "version": "2.10.1"
+  },
+  {
+    "name": "pyOpenSSL",
+    "version": "25.3.0"
+  },
+  {
+    "name": "pyparsing",
+    "version": "3.3.2"
+  },
+  {
+    "name": "pyserial",
+    "version": "3.5"
+  },
+  {
+    "name": "pytest",
+    "version": "9.2.0"
+  },
+  {
+    "name": "python-apt",
+    "version": "3.1.0+ubuntu1.1"
+  },
+  {
+    "name": "python-dotenv",
+    "version": "1.2.4"
+  },
+  {
+    "name": "PyYAML",
+    "version": "6.0.3"
+  },
+  {
+    "name": "referencing",
+    "version": "0.36.2"
+  },
+  {
+    "name": "requests",
+    "version": "2.32.5"
+  },
+  {
+    "name": "rich",
+    "version": "13.9.4"
+  },
+  {
+    "name": "rpds-py",
+    "version": "0.27.1"
+  },
+  {
+    "name": "ruff",
+    "version": "0.17.6"
+  },
+  {
+    "name": "service-identity",
+    "version": "24.2.0"
+  },
+  {
+    "name": "setuptools",
+    "version": "78.1.1"
+  },
+  {
+    "name": "shellingham",
+    "version": "1.5.4"
+  },
+  {
+    "name": "SQLAlchemy",
+    "version": "2.1.9"
+  },
+  {
+    "name": "starlette",
+    "version": "1.10.0"
+  },
+  {
+    "name": "systemd-python",
+    "version": "235"
+  },
+  {
+    "name": "Twisted",
+    "version": "25.5.0"
+  },
+  {
+    "name": "typeguard",
+    "version": "4.4.4"
+  },
+  {
+    "name": "typer",
+    "version": "0.29.2"
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0"
+  },
+  {
+    "name": "typing-inspection",
+    "version": "0.4.5"
+  },
+  {
+    "name": "ubuntu-pro-client",
+    "version": "8001"
+  },
+  {
+    "name": "uc-micro-py",
+    "version": "1.0.3"
+  },
+  {
+    "name": "unattended-upgrades",
+    "version": "0.1"
+  },
+  {
+    "name": "urllib3",
+    "version": "2.6.3"
+  },
+  {
+    "name": "uvicorn",
+    "version": "0.54.0"
+  },
+  {
+    "name": "wadllib",
+    "version": "2.0.0"
+  },
+  {
+    "name": "wheel",
+    "version": "0.46.3"
+  },
+  {
+    "name": "zipp",
+    "version": "3.23.0"
+  },
+  {
+    "name": "zope.interface",
+    "version": "8.2"
+  }
+]

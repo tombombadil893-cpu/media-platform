@@ -1,0 +1,8 @@
+{
+  "target_release": "/opt/media-platform/releases/5d2c3fb9cd4ed20c",
+  "version": "0.8.0",
+  "schema": "0009_operations",
+  "configuration_preserved": true,
+  "database_changed": false,
+  "applied": false
+}

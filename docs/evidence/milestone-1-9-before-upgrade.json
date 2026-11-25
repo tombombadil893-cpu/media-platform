@@ -1,0 +1,6 @@
+{
+  "backup": "/var/backups/media-platform/before-aniliberty-20261124T144237Z.dump",
+  "config_backup": "/var/backups/media-platform/before-aniliberty-20261124T144237Z.toml",
+  "archive_listed": true,
+  "restore_tested": false
+}

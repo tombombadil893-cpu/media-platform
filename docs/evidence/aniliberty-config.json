@@ -1,0 +1,15 @@
+{
+  "enabled": {
+    "provider_origins": [
+      "https://api.anilibria.app"
+    ],
+    "torrent_enabled": true,
+    "torrent_allow_public_peers": true,
+    "torrent_allow_http_trackers": true,
+    "torrent_tracker_origins": [
+      "http://tr.libria.fun:2710"
+    ],
+    "torrent_stall_timeout": 300
+  },
+  "unrelated_configuration_preserved": true
+}

@@ -1,0 +1,32 @@
+{
+  "version": "0.3.0",
+  "schema": "0003_planning",
+  "source_matches_installed_package": true,
+  "matched_files": 28,
+  "earlier_migrations_unchanged": true,
+  "runtime_lock_matches_installed_versions": true,
+  "openapi_paths": 53,
+  "prior_counts_users_jobs_profiles_titles_preserved": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "new_tables_empty": [
+    "acquisition_sources",
+    "dub_groups",
+    "dub_aliases",
+    "release_candidates",
+    "profile_policies",
+    "download_plans"
+  ],
+  "installed_cli_status_and_planning_help": "passed",
+  "unauthenticated_routes": {
+    "/api/v1/planning/dub-groups": 401,
+    "/api/v1/planning/sources": 401,
+    "/api/v1/planning/plans/00000000-0000-0000-0000-000000000001": 401
+  },
+  "dependency_check": "No broken requirements found.",
+  "ruff": "All checks passed!",
+  "mypy": "Success: no issues found in 21 source files"
+}

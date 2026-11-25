@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-11-24T14:43:55.863880+00:00",
+  "checks": {
+    "lint": {
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "exit_code": 0,
+      "output": "81 files already formatted\n"
+    },
+    "types": {
+      "exit_code": 0,
+      "output": "Success: no issues found in 49 source files\n"
+    }
+  },
+  "example_config_valid": true,
+  "package_files_match": 62,
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.8.0-py3-none-any.whl",
+  "sha256": "5d2c3fb9cd4ed20c75eb242d70b2fb8afa0d9f360778fcf5808ef60dff55e84f"
+}

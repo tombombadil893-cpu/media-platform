@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-11-24T10:07:18.812189+00:00",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.6.0-py3-none-any.whl",
+  "sha256": "1200ddae3bac727a0607c174e13ba2995c3220553c6865d0a125603d2444a95c",
+  "size_bytes": 119532,
+  "source_matches_wheel_files": 54,
+  "build_backend": "setuptools==84.2.1",
+  "isolated_build": true
+}

@@ -1,0 +1,34 @@
+{
+  "version": "0.4.0",
+  "schema": "0004_downloads",
+  "source_matches_installed_package": true,
+  "matched_files": 37,
+  "earlier_three_migrations_unchanged": true,
+  "runtime_lock_matches_installed_versions": true,
+  "openapi_paths": 60,
+  "prior_counts_users_jobs_profiles_titles_plans_preserved": [
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "tables_empty": [
+    "acquisition_sources",
+    "http_resources",
+    "transfers",
+    "library_assets",
+    "import_journals"
+  ],
+  "enrolled_storage_roots": 2,
+  "permitted_origins": [],
+  "development_loopback_disabled": true,
+  "installed_cli_status_and_resource_help": "passed",
+  "unauthenticated_routes": {
+    "/api/v1/downloads/storage": 401,
+    "/api/v1/downloads/00000000-0000-0000-0000-000000000001": 401
+  },
+  "dependency_check": "No broken requirements found.",
+  "pre_install_ruff": "All checks passed!",
+  "pre_install_mypy": "Success: no issues found in 29 source files"
+}

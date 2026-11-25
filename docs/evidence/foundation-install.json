@@ -1,0 +1,15 @@
+{
+  "release": "/opt/media-platform/releases/f46ad1560101006b",
+  "wheel_sha256": "f46ad1560101006b098f55b5c2d1df7c5ed862367855fb74b8deb7b7fe81206d",
+  "api": {
+    "status": "ready",
+    "version": "0.1.0"
+  },
+  "services": {
+    "media-platform-api.service": "active",
+    "media-platform-worker.service": "active"
+  },
+  "database_auth": "Unix socket peer; non-superuser media-platform role",
+  "admin_account": "No default login created",
+  "environment": "Ubuntu 26.04.1 LTS"
+}

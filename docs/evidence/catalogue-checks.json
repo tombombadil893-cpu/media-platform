@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "schema": "0002_catalogue",
+  "source_matches_installed_package": true,
+  "matched_files": 23,
+  "foundation_migration_unchanged": true,
+  "runtime_lock_matches_installed_versions": true,
+  "openapi_paths": 38,
+  "foundation_counts_users_jobs_profiles_preserved": [
+    0,
+    1,
+    0
+  ],
+  "installed_catalogue_empty": true,
+  "installed_cli_search": "passed",
+  "catalogue_unauthenticated_status": 401,
+  "dependency_check": "No broken requirements found.",
+  "ruff": "All checks passed",
+  "mypy": "Success: no issues found in 17 source files"
+}

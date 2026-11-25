@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-25T13:20:10.384413+00:00",
+  "status": "passed",
+  "household_counts": {
+    "users": 1,
+    "profiles": 1,
+    "watches": 0,
+    "assets": 1,
+    "completed_transfers": 1
+  },
+  "services": {
+    "media-platform-api": "active",
+    "media-platform-worker": "active",
+    "media-platform-backup.timer": "active"
+  },
+  "integrated_evidence_and_static_hash_match": true,
+  "temporary_postgres_stopped": true,
+  "local_document_links_checked": 8,
+  "application_source_unchanged": true
+}

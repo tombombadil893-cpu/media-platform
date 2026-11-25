@@ -1,0 +1,42 @@
+{
+  "observed_at_utc": "2026-11-23T11:55:48.941332+00:00",
+  "scope": "Targeted development WSL restart, not a production reboot or application recovery test",
+  "terminate": {
+    "exit_code": 0,
+    "stdout": "The operation completed successfully.",
+    "stderr": ""
+  },
+  "postgresql_autostart": {
+    "exit_code": 0,
+    "stdout": "active",
+    "stderr": ""
+  },
+  "database_query": {
+    "exit_code": 0,
+    "stdout": "1",
+    "stderr": "",
+    "method": "Root invokes /usr/sbin/runuser as postgres; local peer authentication"
+  },
+  "default_user": {
+    "exit_code": 0,
+    "stdout": "media-dev",
+    "stderr": ""
+  },
+  "failed_units": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "native_packages": {
+    "exit_code": 0,
+    "stdout": "ffmpeg\t7:8.0.1-3ubuntu2\npostgresql\t18+290ubuntu1\npostgresql-18\t18.6-0ubuntu0.26.04.1\npython3\t3.14.3-0ubuntu2\npython3-libtorrent\t2.0.12-1\npython3.14\t3.14.4-1ubuntu0.2\nsystemd\t259.5-0ubuntu3.4",
+    "stderr": ""
+  },
+  "wsl_distributions": {
+    "exit_code": 0,
+    "stdout": "NAME                 STATE           VERSION\r\n* docker-desktop       Running         2\r\n  MediaPlatform-Dev    Running         2",
+    "stderr": ""
+  },
+  "status": "passed",
+  "verified_at_utc": "2026-11-23T11:57:27.256057+00:00"
+}

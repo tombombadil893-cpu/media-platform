@@ -1,0 +1,44 @@
+{
+  "timestamp": "2026-11-23T12:30:23.618783+00:00",
+  "api": {
+    "status": "ready",
+    "version": "0.1.0"
+  },
+  "unauthenticated_admin_route": 401,
+  "services": {
+    "media-platform-api.service": {
+      "active": "active",
+      "enabled": "enabled",
+      "user": "media-platform",
+      "protect_system": "strict",
+      "no_new_privileges": "yes"
+    },
+    "media-platform-worker.service": {
+      "active": "active",
+      "enabled": "enabled",
+      "user": "media-platform",
+      "protect_system": "strict",
+      "no_new_privileges": "yes"
+    }
+  },
+  "database_role_unprivileged": true,
+  "schema_revision": "0001_foundation",
+  "users": 0,
+  "api_listener": [
+    "127.0.0.1:8765"
+  ],
+  "worker_sigkill_recovery": {
+    "job_id": "f6a127d5-bcf1-4393-94c1-26a2f80f7ea6",
+    "attempt_outcomes": [
+      "expired",
+      "succeeded"
+    ],
+    "pid_changed": true
+  },
+  "api_service_restart": {
+    "status": "ready",
+    "version": "0.1.0"
+  },
+  "completed_diagnostics": 1,
+  "status": "passed"
+}

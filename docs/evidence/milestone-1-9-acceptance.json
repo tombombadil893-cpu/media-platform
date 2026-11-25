@@ -1,0 +1,25 @@
+{
+  "ready": {
+    "status": "ready",
+    "version": "0.8.0"
+  },
+  "configuration_preserved": true,
+  "household": {
+    "users": 1,
+    "profiles": 1,
+    "assets": 1,
+    "completed_transfers": 1,
+    "watches": 0,
+    "healthy_assets": 1
+  },
+  "installed_units_match_source": true,
+  "release_artifact_permissions": "0644",
+  "current_release": "/opt/media-platform/releases/5d2c3fb9cd4ed20c",
+  "openapi_paths": 81,
+  "backup_timer_enabled": true,
+  "backup_timer_active": true,
+  "backup_timer": "NextElapseUSecRealtime=Wed 2026-11-25 03:19:48 GMT\nLastTriggerUSec=\nRandomizedDelayUSec=5min\nPersistent=yes",
+  "schema_mismatch_rollback_refused": true,
+  "download_windows": 0,
+  "download_rate_cap": 0
+}
