@@ -24,6 +24,7 @@ from media_platform import SCHEMA_REVISION, __version__
 class Gemini:
     def __init__(self):
         self.requests, self.mode = [], "normal"
+        self.proposal = None
         fixture = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -39,6 +40,7 @@ class Gemini:
                     if value["context"]["episode"]
                     else {"action": "search_local", "query": "Original acceptance lighthouse"}
                 )
+                proposal = fixture.proposal or proposal
                 data = json.dumps(
                     {
                         "candidates": [

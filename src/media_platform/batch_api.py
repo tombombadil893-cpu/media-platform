@@ -5,7 +5,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Header, Query
 from sqlalchemy import select
 
-from media_platform.batch_schemas import BatchCreate, BatchExecute
+from media_platform.batch_schemas import BatchCreate, BatchExecute, BatchSkip
 from media_platform.batches import Batches
 from media_platform.errors import AppError
 from media_platform.models import DownloadBatch
@@ -81,3 +81,7 @@ def add_batch_routes(app: FastAPI, batches: Batches, principal: Callable[..., An
     @app.post(prefix + "/{batch_id}/cancel")
     async def cancel(batch_id: uuid.UUID, data: PlanVersion, current: Current) -> Any:
         return await batches.cancel(batch_id, data, current)
+
+    @app.post(prefix + "/{batch_id}/skip")
+    async def skip(batch_id: uuid.UUID, data: BatchSkip, current: Current) -> Any:
+        return await batches.skip(batch_id, data, current)

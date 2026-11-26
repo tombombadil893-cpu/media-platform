@@ -1,0 +1,66 @@
+# Mediahouse web client — 0.16.0
+
+The approved website is implemented in `frontend/` and served by the native FastAPI application at `/`. The user approved implementation and pushing all accumulated project changes on 26 November 2026. The earlier static prototype remains in `docs/design/website-prototype/` as a design reference, not the live application.
+
+## Pages and behavior
+
+| Area | Implemented behavior |
+|---|---|
+| Sign-in, setup, profiles | Existing household credentials; CLI bootstrap instructions; profile creation and selection; owner-reviewed sharing with existing usernames; access removal |
+| Home | Actual catalogue highlights, continue watching, latest additions and current downloads; useful empty states |
+| Anime, movies, TV and search | One catalogue combining locally known titles and explicitly searched provider results, search/sort/pagination, availability filters; independent Downloaded and Watched badges; movie/TV acquisition remains unconfigured |
+| Title | Large embedded player, part and episode menus, Next, verified media/DUB version selection, download review, title/season batch review, watchlist, explicit watched reset, spoiler-hidden reviewed English synopsis and attribution |
+| Downloads | Named progress and transfer details, pause/resume/cancel/discard-partial review, single-release confirmation, ordered batch review/confirmation and explicit skips |
+| Watchlist and monitoring | Separate saved titles and source monitoring; future/backlog scope, notice choices and reviewed automatic grants |
+| Calendar, history and notifications | Mapped source air dates, retained viewing progress, completion history and durable notification read markers |
+| Preferences | Profile languages; per-kind and per-title DUB/quality/provider/automation rules; Default appearance only |
+| Account and devices | Password change, login-session revocation and current browser playback sessions with stop controls |
+| Assistant | Explicit proposals through the existing optional integration, leading into ordinary review; disabled state remains visible |
+| Administration | Accounts; provider polling and acquisition permissions; exact AniLiberty episode/file enrollment; TVmaze search/preview/import when configured; canonical and episode identity review; full English synopsis review; storage scans; system/job status and audit history |
+| Operator pages | Effective schedule, integration status, bootstrap and backup/recovery instructions. Private credentials, storage enrollment, native configuration, backups and restores remain operator/CLI actions |
+
+The shared layout uses React, TypeScript, actual shadcn/ui components and Radix primitives. Theme colors are semantic CSS variables in `frontend/src/index.css`; there is only the approved Default theme. Narrow layouts use a navigation sheet and stacked controls. Missing artwork uses title typography and a neutral graphic; fictional prototype artwork and records are not inserted into the household catalogue.
+
+## Browser security
+
+Browser login sets an HttpOnly, SameSite=Strict cookie. HTTPS adds Secure; remote browser sign-in requires HTTPS, while localhost HTTP is allowed for development. No token is stored in JavaScript, local storage or media URLs. Existing bearer-token APIs remain available to other clients. Cookie-authenticated writes require exact same-origin Origin and `X-Media-Client: web`; cross-origin requests are not enabled. Role, profile ownership, versions and session revocation remain server-enforced. The SPA has a restrictive same-origin CSP; unknown API routes still return errors, never HTML success.
+
+For another LAN device, provide a trusted HTTPS reverse proxy and explicitly configure trusted host/proxy behavior; do not expose the development listener publicly. The native installation still listens on localhost. Private settings remain in native configuration, not frontend build variables.
+
+## Playback and history
+
+Playback authorizes a completed transfer belonging to an accessible profile, not a global deduplicated asset ID. Media opens through the enrolled storage root with link and size checks, keeps the validated descriptor open, supports a single byte range and rechecks authorization during long streams. File paths and source URLs never leave the server.
+
+This increment directly serves original MP4 (H.264/AV1 with AAC/MP3/Opus) or WebM (VP8/VP9/AV1 with Opus/Vorbis) with one unambiguous verified audio track. Actual decoding also depends on the browser. MKV, incompatible codecs and multiple audio tracks show an unavailable-format state. There is no conversion, alternate subtitle extraction, server-side quality switching, desktop/native player, Android or TV client in this release. Existing imported media is preserved. A future bounded remux/transcode path must maintain the verified selected audio track.
+
+The profile owner’s progress is saved periodically, on pause/end and on navigation. Competing players require explicit takeover and use version checks. Completion is retained at 95% and survives rewind or media loss; explicitly marking unwatched clears completion. Watched and saved-title preferences are independent of file availability. Shared members may play without modifying the owner’s progress. A sudden browser/process/network failure may lose the last checkpoint interval (up to approximately 15 seconds); page-exit saving is best effort.
+
+Schema `0018_web_client` adds title preferences, viewing progress and playback sessions. Restores retain saved/history records but close playback sessions and remove active progress ownership. Existing auth and provider/chat approval quarantine remains in force. A populated downgrade is refused.
+
+## Acquisition boundaries
+
+Browser actions reuse existing policy, permission, mapping and resource checks. Batch confirmation and enqueue commit in one transaction. Earliest unfinished episode runs first; later episodes wait for verified import. Failure, pause or cancellation holds the sequence until explicit recovery/skip. Torrent cleanup still occurs only after import and preserves media.
+
+AniLiberty enrollment reviews exact source episode/file selections in a session-bound expiring snapshot, revalidates it, preserves other reviewed selections and saves the feed disabled. Polling activation, provider acquisition permission and profile automatic acquisition are separate reviews. Source metadata does not grant downloading. This implementation does not connect Telegram/Gemini, enable TVmaze in household configuration or choose a movie/TV source.
+
+## Build and run
+
+From the repository root, using the pinned Node/npm environment:
+
+```text
+npm ci --prefix frontend
+npm run build --prefix frontend
+npm run lint --prefix frontend
+```
+
+The build emits `src/media_platform/web_static/`. Then run `python tools/build_web_release.py --outdir dist` in the project Linux venv. This uses a temporary clean source tree, refuses missing assets and verifies the packaged website bytes. The wheel packages HTML/CSS/JS; Node is not needed by the installed service. Build the frontend before packaging Python. Generated assets and node_modules are ignored by Git; source, package lock and shadcn components are committed.
+
+For interactive frontend development, `npm run dev --prefix frontend` proxies `/api` and `/health` to the local backend. Cookie security checks use the backend origin; use the built same-origin application for authenticated acceptance instead of weakening its checks for a separate Vite origin.
+
+Back up before `tools/install_native.py --wheel ...`. Never point tests at the household database. `tools/test_foundation.py` creates its own PostgreSQL cluster; `tools/preview_web.py --port 8770 --receipt .local/web-preview.json` creates an isolated generated-media website fixture. Run that helper as `media-dev` inside explicitly selected `MediaPlatform-Dev`; keep its login receipt private. The fixture is not a provider or Russian speech test.
+
+After browser checks, `tools/acceptance_web_restore.py --receipt .local/web-preview.json --output docs/evidence/web-populated-restore.json` stops that fixture's exact API/worker processes, verifies a populated viewing-state backup/restore, and leaves the launcher to be stopped normally so its private PostgreSQL closes. It refuses the household API and requires a fixture path/receipt.
+
+## Coverage limits
+
+The approved inventory also describes future enhancements: rich poster metadata, additional genre/year filters, extracted subtitles, native playback/conversion, library-file deletion, richer per-episode selection, and browser editing of privileged deployment settings. These are not represented as working controls. Current catalogue/admin lists have bounded pages; source/identity administration currently shows up to 100 records per chooser. The web release does not complete every original multi-platform requirement. Physical ProLiant, storage/reboot/performance, off-host/media backup and real optional integrations retain their earlier acceptance gates.

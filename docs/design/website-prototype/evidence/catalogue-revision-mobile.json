@@ -1,0 +1,26 @@
+[
+  {
+    "page": "anime.html",
+    "scroll": 350,
+    "title": "Anime",
+    "width": 350
+  },
+  {
+    "page": "anime-detail-unavailable.html",
+    "scroll": 350,
+    "title": "Blue Hour Express",
+    "width": 350
+  },
+  {
+    "page": "anime-detail-watched.html",
+    "scroll": 350,
+    "title": "The Lantern Keeper",
+    "width": 350
+  },
+  {
+    "page": "design-plan.html",
+    "scroll": 350,
+    "title": "One library.A complete website.",
+    "width": 350
+  }
+]

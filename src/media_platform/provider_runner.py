@@ -61,7 +61,12 @@ class ProviderRunner:
                 ):
                     return {"status": "provider_cooldown"}
             try:
-                endpoint = storage.secret_read(root, feed.endpoint_name, feed.endpoint_hash)
+                endpoint = storage.secret_read(
+                    root,
+                    feed.endpoint_name,
+                    feed.endpoint_hash,
+                    1048576 if feed.adapter == "aniliberty_v1" else 8192,
+                )
                 if feed.adapter == "aniliberty_v1":
                     from media_platform.aniliberty import poll
 
@@ -86,6 +91,8 @@ class ProviderRunner:
                                 release.torrent_metainfo_base64.get_secret_value()
                             )
                     body = json.dumps(document, ensure_ascii=True)
+                    if len(body.encode()) > self.settings.provider_max_bytes * 6:
+                        raise ProviderError("provider_selection_cache_limit")
                     return await self.apply(
                         feed_id, claim, Fetch(body.encode(), None, None), manifest, body
                     )

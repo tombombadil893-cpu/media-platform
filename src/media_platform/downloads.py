@@ -1,5 +1,8 @@
+import asyncio
 import os
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from sqlalchemy import func, select
@@ -34,6 +37,7 @@ from media_platform.models import (
 from media_platform.planning import Planning
 from media_platform.planning_schemas import ReleaseInput
 from media_platform.security import Principal
+from media_platform.sequences import head
 from media_platform.storage import DownloadError, Storage, file_lock, open_directory, open_file
 
 
@@ -400,9 +404,14 @@ class Downloads:
             audit(session, "download.attempt_failed", row.actor_id, row.id, error_code=error.code)
 
     async def action(
-        self, transfer_id: uuid.UUID, data: TransferAction, current: Principal
+        self,
+        transfer_id: uuid.UUID,
+        data: TransferAction,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
     ) -> Transfer:
-        async with self.planning.catalogue.write() as session:
+        async with self.planning.catalogue.write(existing) as session:
             initial = await session.get(Transfer, transfer_id)
             if initial is None:
                 raise AppError(404, "not_found", "Download not found.")
@@ -501,4 +510,42 @@ class Downloads:
                 "queued",
             }:
                 view.state, view.error_code, view.bytes_per_second = job.state, job.error_code, 0
+        if view.state == "queued":
+            plan = await session.get(DownloadPlan, row.plan_id)
+            assert plan
+            episode = await session.get(CatalogueEpisode, plan.episode_id)
+            assert episode
+            first = await head(session, row.profile_id, episode.title_id)
+            if first and first["transfer_id"] != row.id:
+                view.waiting_for_episode_id = first["episode_id"]
+                view.waiting_for_label = first["order_label"]
         return view
+
+    @asynccontextmanager
+    async def transfer_slot(self, transfer_id: uuid.UUID, claim: Claim) -> AsyncIterator[None]:
+        # A cancelled/expired job can briefly leave a child unwinding. Fence actual
+        # HTTP/native execution as well as logical admission, across all processes.
+        async with self.db.sessions.begin() as session:
+            row = await self.checked(session, transfer_id, claim)
+            stage = await session.get(StorageRoot, row.staging_root_id)
+            plan = await session.get(DownloadPlan, row.plan_id)
+            assert stage and plan
+            episode = await session.get(CatalogueEpisode, plan.episode_id)
+            assert episode
+            name = f"series-{row.profile_id}-{episode.title_id}.lock"
+        with self.storage.root(stage) as fd:
+            while True:
+                lock = file_lock(fd, name)
+                try:
+                    lock.__enter__()
+                    break
+                except DownloadError as error:
+                    if error.code != "transfer_busy":
+                        raise
+                    await self.checkpoint(transfer_id, claim)
+                    await asyncio.sleep(0.25)
+            try:
+                await self.checkpoint(transfer_id, claim)
+                yield
+            finally:
+                lock.__exit__(None, None, None)

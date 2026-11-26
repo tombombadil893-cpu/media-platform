@@ -1,0 +1,39 @@
+Generated with the built-in imagegen tool. Reference: anime-library.png. Static visual proposal; no React/application code generated.
+
+Use case: ui-mockup. Create ONE high-fidelity FULL-LENGTH ANIME DETAIL PAGE, the page opened by clicking an anime poster in a library. This is NOT the Anime browse grid, not Home, not a checkout, not multiple screens or devices. Output a tall portrait full-page capture at approximately 1536 x 3072 pixels (1:2 width-to-height), high resolution, readable type, all sections down to the bottom visible. The user must see the complete vertically scrolling page. Do NOT compress it into a landscape screenshot. No sections cropped at the bottom.
+REFERENCE: supplied image is the approved Anime LIBRARY screen. Use it only for the "Media" app shell, dark charcoal/warm amber palette, typography, shadcn-style controls, and original Summer in Orbit artwork. Generate the NEW detail-page layout below. Retain the young astronomer, blue sky, clouds and radio telescope imagery for Summer in Orbit.
+SHADCN/UI FOUNDATION: matte dark zinc surfaces, subtle 1px borders, 8px corners, plain sans-serif text, Lucide-style outline icons, appropriate Card, Button (amber primary, outline and ghost), Select, Badge, Separator, AspectRatio, Avatar, DropdownMenu, Collapsible and Skeleton visual patterns. Avoid glossy gold, excessive panels, dense data tables, side checkout drawers and server dashboards. Prioritize the anime artwork, readable synopsis and browsing episodes.
+Palette: background #101214, panel #191C20, hairline #303236, ivory #F1F0EC, muted #A9ADB3, warm amber #E3B778. Broad main content, comfortable 32px gutters. Left navigation about 190px with Media aperture mark, Home, Anime selected, Movies, TV series, Watchlist, Downloads; Settings and small Server online status. One top app header with search "Search your library…", Ctrl K hint, bell and My profile avatar. No duplicated headers, no mobile frame. All catalogue data and art are fictional samples.
+
+PAGE CONTENT IN THIS ORDER:
+
+1) BREADCRUMB + CINEMATIC TITLE AREA, about 440px high.
+Breadcrumb "Anime / Summer in Orbit". Wide blue-sky anime banner with girl astronomer near a coastal radio observatory. An original portrait series poster overlaps banner lower edge at left, and information beside it on a dark legibility gradient. Large "Summer in Orbit", secondary "2026 · TV series · Ongoing · 12 episodes". Restrained genre text "Sci-fi · Adventure · Slice of life". Show small "Russian DUB" audio badge and "1 of 12 downloaded". Action hierarchy: amber play Button "Play episode 1", outline bookmark Button "In watchlist", ghost overflow icon. No arbitrary score, review count or fictional real studio attribution. This anime has one verified downloaded episode, so only its first episode can play.
+
+2) SYNOPSIS, revealed example state, about 230px.
+Heading "Synopsis", small "Hide synopsis" action on the right. Fully readable paragraph:
+"When a quiet coastal town is chosen to host a new radio telescope, a young astronomy enthusiast joins an unlikely team of students restoring an abandoned observatory. Between summer jobs, late-night observations and a mysterious signal from the sea, they discover that finding their place in the world can be as difficult as finding one distant star."
+Small source line "Illustrative synopsis". The design shows the synopsis expanded so the whole layout is visible; do not add spoiler dialog or implementation instructions. A compact factual line beneath: "Format: TV series    Episodes: 12    Length: 24 min    Season: Summer 2026".
+
+3) EPISODES — MAIN FOCUS, about 1200px.
+Large "Episodes" heading. Toolbar: Season Select "Season 1", small "12 episodes · 1 downloaded", outline Button "Select episodes". The download action is a SEPARATE outline Button "Review downloads"; never a one-click Download all. A small hint below "Select episodes to review DUB, quality and download order." No review modal open, no permanent right-hand checkout panel.
+Use THREE COLUMNS by FOUR ROWS of episode CARDS, EXACTLY TWELVE CARDS, no duplicates and none missing. Each has a cinematic 16:9 still, number and title below, small 24 min runtime, and distinct written availability state. The first four cards have bright original astronomy/coastal anime stills. Episodes 5–8 have subdued stills without play overlays. Episodes 9–12 have tasteful neutral placeholders with a small calendar icon because they are announced, not available. No episode descriptions/spoilers.
+First row: "01  First Signal" state "Downloaded · Russian DUB", small play button; "02  The Long Summer" state "Available · Russian DUB", small "View options"; "03  Out of Range" state "Available · Russian DUB", small "View options".
+Second row: "04  Home Frequency" state "Available · Russian DUB", small "View options"; "05  Night Sky" state "Preferred DUB pending"; "06  Low Tide" state "Preferred DUB pending".
+Third row: "07  The Quiet Hour" state "Preferred DUB pending"; "08  Far From Home" state "Preferred DUB pending"; "09  Summer Storm" state "Not released".
+Fourth row: "10  Northern Window" state "Not released"; "11  One Distant Star" state "Not released"; "12  The Way Back" state "Not released".
+Availability should use subdued green with check icon for downloaded, white neutral for available, amber outlined clock for DUB waiting, and muted gray calendar for unreleased. Text accompanies colors. Never a playable button on unavailable or undownloaded episodes.
+Below cards a quiet information strip: "Episodes download in order. Each finishes verification before the next begins." Do not show multiple active episode downloads.
+
+4) AUDIO, QUALITY AND MONITORING, about 330px.
+Two restrained equal-width shadcn Cards side by side, informational summaries with clear review actions, not dense forms.
+Left Card heading "Audio & quality". Rows "Audio: Russian DUB", "Preferred group: Example studio", "Fallback: Wait for preferred DUB", "Quality: 1080p · Original file". Bottom outline Button "Review preferences".
+Right Card heading "Follow this anime". Quiet status Badge "Monitoring off". Text "Follow new episodes and preferred DUB releases." Two summary rows "Automatic downloads: Off" and "Notifications: On". Bottom outline Button "Review monitoring". No instant switch enabling automation; changes are reviewed. Labels must remain legible.
+
+5) SIMILAR THEMES, about 370px.
+Heading "Similar themes", small subtitle "From matching catalogue descriptions". Four portrait posters with original artwork and titles: "Beyond the Blue" (evening coastal train), "The Last Observatory" (purple starfield observatory), "Northern Lights" (snowy valley aurora), "Paper Lanterns" (warm lantern-lit street). These are modest media cards, not provider logos or ads. Consistent spacing; clear titles below art. No ratings or fabricated personalized AI recommendation statements.
+
+6) PAGE END.
+Thin Separator and small quiet "Back to top" action. Tiny footer "Design concept · Sample content · Planned interface". Provide comfortable bottom padding so everything is visible.
+
+COMPOSITION REQUIREMENTS: one coherent tall scrolling anime detail page. It must visibly differ from the rejected old detail mockup: art-led hero and episode-card gallery, no big episode table and no checkout sidebar. Each of the twelve episode cards is rendered once, in ascending numeric order. All sections from header to final footer visible in one tall image, not cropped. Controls look faithful to shadcn/ui with the already approved dark/amber theme. Do not add another page or another design variant.

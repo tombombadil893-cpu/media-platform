@@ -1,0 +1,14 @@
+{
+  "html_pages": 43,
+  "local_references_checked": 2951,
+  "themes": [
+    "default.json"
+  ],
+  "theme_applied_to_every_page": true,
+  "scripts": 0,
+  "application_files_compared": 491,
+  "changed_application_files": [],
+  "errors": [],
+  "mobile_check": "Appearance, Anime and player: no horizontal overflow at 360px",
+  "preview": "Retained local server remains running at http://127.0.0.1:8768/"
+}

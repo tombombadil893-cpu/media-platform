@@ -1,0 +1,42 @@
+{
+  "timestamp": "2026-11-26T10:57:22.156336+00:00",
+  "application": "0.13.0",
+  "schema": "0013_sequences",
+  "status": "passed",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "installed_wheel": true,
+  "work_directory": "/home/media-dev/media-platform-acceptance/sequences-9c94cc62d03ef8fe",
+  "real_external_services_or_media": false,
+  "harness_hashes": {
+    "acceptance_sequences.py": "d096bf5ae65926bf4c2f737f85f7ee60d943288cc65884f5ed1cca1a4bf772b1",
+    "acceptance_assistant.py": "4cb5b40d3ecdab1bc3ce59d5c75f4fc527c330d8a0912196f7bf6a45bb3b9d5e",
+    "acceptance_platform.py": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578"
+  },
+  "review": {
+    "numeric_order": true,
+    "confirmation_before_queue": true,
+    "all_accepted_atomically": true,
+    "replay_no_duplicates": true,
+    "profile_isolation": true
+  },
+  "downloads": {
+    "worker_processes": 2,
+    "slots_per_worker": 2,
+    "distinct_generated_assets": 2,
+    "first_import_before_second_http_request": true,
+    "pause_holds_later_without_attempts": true,
+    "actual_range_resume": true,
+    "worker_crash_recovered": true,
+    "parent_death_stopped_child": true,
+    "hashes_and_decode_verified": true
+  },
+  "restore": {
+    "actual_backup_restore": true,
+    "saved_order_and_references_preserved": true,
+    "sequences_suspended": true,
+    "no_runnable_jobs": true,
+    "source_media_untouched": true
+  },
+  "temporary_processes_stopped": true,
+  "duration_seconds": 77.91
+}

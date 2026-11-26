@@ -1,0 +1,13 @@
+{
+  "mode": "Image generation with approved mockup as a style reference",
+  "reference": "docs/design/2026-11-26-v2/anime-detail-player.png",
+  "prompts": {
+    "hero": "Generate a standalone WIDE 16:9 original anime background illustration for a private media website prototype. Use the supplied mockup only as artwork style reference. NO UI, NO TEXT, NO LOGOS, NO borders. A young astronomer with short dark hair stands on the RIGHT side beside a coastal radio telescope and a warm-lit observatory at blue hour. Ocean and rich indigo sky, pink sunset clouds, stars, detailed hand-painted animation atmosphere. LEFT HALF is mostly open sky and distant ocean, low contrast dark blue, providing room for later HTML white titles. Capture the Summer in Orbit atmosphere in the reference. Full-bleed image.",
+    "atlas": "Generate a precise art-only POSTER ATLAS: a SQUARE canvas divided into EXACTLY 3 equal columns and 2 equal rows, six individual full-bleed portrait illustrations, each panel exactly 2:3 aspect ratio. NO gutters, NO borders, NO TEXT, NO TITLES, NO LOGOS, NO UI. First row left: original anime young astronomer under blue summer sky with radio telescope; first row middle: original anime traveller by coastal train at twilight; first row right: original anime girl in lantern-lit old town. Second row left: emerald forest shrine, painted anime style; second row middle: photorealistic cinematic astronaut facing huge golden planet above blue moon terrain (fictional film); second row right: cinematic rainy London-like street and lone detective silhouette (fictional TV drama). Sharp differentiated artwork, vivid yet tasteful. The atlas will be displayed through CSS background positions; every cell MUST touch neighbours, and the dividing lines are precisely one-third/two-thirds of width and half height. Use reference only for palette and quality of illustrated art. No recognizable copyrighted characters."
+  },
+  "assets": {
+    "hero": "dist/assets/hero.png",
+    "atlas": "dist/assets/poster-atlas.png"
+  },
+  "note": "Original fictional decorative art. Atlas is displayed with CSS background positions; no raster editing or cropping scripts."
+}

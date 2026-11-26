@@ -16,11 +16,17 @@ from media_platform.assistant import Assistant
 from media_platform.assistant import reply as assistant_reply
 from media_platform.assistant_schemas import AssistantRequest, parse_command
 from media_platform.audit import audit
+from media_platform.chat_controls import ChatControls, parse_approval
+from media_platform.chat_notifications import allowed as notice_allowed
+from media_platform.chat_notifications import notification_text
+from media_platform.chat_reads import HELP as READ_HELP
+from media_platform.chat_reads import ChatReads, parse_read
 from media_platform.config import Settings
 from media_platform.db import Database
 from media_platform.download_schemas import TransferAction
 from media_platform.downloads import Downloads
 from media_platform.errors import AppError
+from media_platform.guided_chat import GuidedChat, callback, parse_guided
 from media_platform.integration_config import IntegrationError, credential
 from media_platform.models import (
     AuthSession,
@@ -42,10 +48,14 @@ from media_platform.security import Principal, digest
 from media_platform.storage import DownloadError
 
 HELP = (
+    "Catalogue: /metadata TITLE, /sources (admin), /anime TITLE, /plot KEYWORDS, /similar TITLE.\n"
+    "Preferences: /preferences, /monitor, /notifications. Progress/history: /progress, /history.\n"
+    "Guided selection: /browse TITLE, /batches. Use buttons to choose episodes and review sequential downloads.\n"
     "Commands: /downloads, /library, /status DOWNLOAD_ID.\n"
     "Controls: /pause DOWNLOAD_ID VERSION, /resume DOWNLOAD_ID VERSION, "
     "/cancel DOWNLOAD_ID VERSION. Copy the current version from /status.\n"
     + ACQUISITION_HELP
+    + READ_HELP
     + "\nOptional assistant: /ask REQUEST, /askep EPISODE_ID REQUEST, /proposal PROPOSAL_ID. "
     "Only explicit /ask requests are sent to configured Gemini. Manage or unlink this connection in the app."
 )
@@ -132,7 +142,7 @@ class Telegram:
                     TelegramEvent.binding_id == binding_id,
                     TelegramEvent.state.in_(["pending", "ready"]),
                 )
-                .values(state="dropped", reply=None, payload={})
+                .values(state="dropped", reply=None, markup=None, payload={})
             )
             audit(session, "telegram.unlinked", current.user.id, binding_id)
 
@@ -152,7 +162,7 @@ class Telegram:
                     TelegramEvent.bot_key == key,
                     TelegramEvent.state == "sending",
                 )
-                .values(state="uncertain", reply=None)
+                .values(state="uncertain", reply=None, markup=None)
             )
 
     async def accept(self, key: str, value: dict[str, Any]) -> None:
@@ -171,6 +181,32 @@ class Telegram:
                 await session.scalar(select(func.clock_timestamp())),
             )
             message = value.get("message")
+            guided_callback = None
+            if "callback_query" in value:
+                query = value["callback_query"]
+                if not isinstance(query, dict):
+                    return
+                original = query.get("message")
+                guided_callback = callback(query.get("data"))
+                if (
+                    not guided_callback
+                    or not isinstance(original, dict)
+                    or not isinstance(original.get("from"), dict)
+                    or original["from"].get("is_bot") is not True
+                    or original["from"].get("id")
+                    != int(credential(self.settings.telegram, telegram=True).split(":", 1)[0])
+                    or any(
+                        k in original
+                        for k in ("forward_origin", "forward_date", "via_bot", "sender_chat")
+                    )
+                ):
+                    return
+                message = {
+                    "from": query.get("from"),
+                    "chat": original.get("chat"),
+                    "text": "",
+                    "date": int(datetime.now(UTC).timestamp()),
+                }
             if not isinstance(message, dict):
                 return
             sender, chat, body, date = (message.get(k) for k in ("from", "chat", "text", "date"))
@@ -278,9 +314,17 @@ class Telegram:
             kind = "help"
             payload: dict[str, Any] = {}
             acquisition = parse(words)
+            guided = parse_guided(words)
             assistant_command = parse_command(words)
+            extra = parse_approval(words) or parse_read(words)
             if reply:
                 kind = "linked"
+            elif guided_callback:
+                kind, payload = "guided_callback", guided_callback
+            elif guided:
+                kind, payload = guided
+            elif extra:
+                kind, payload = extra
             elif assistant_command:
                 kind, payload = assistant_command
                 if kind == "assistant_ask" and not self.settings.gemini.enabled:
@@ -335,8 +379,25 @@ class Telegram:
                 return
             kind, payload = event.kind, dict(event.payload)
             profile_id = binding.profile_id
+        requires_admin = False
         try:
-            if kind == "assistant_disabled":
+            if kind in {"guided", "guided_callback"}:
+                await GuidedChat(self.db, self.settings).handle(event_id, binding.id, current)
+                return
+            elif kind in {"cancel", "acq_watch", "acq_change"}:
+                reply = await ChatControls(self.db, self.settings).review(
+                    event_id, binding.id, kind, payload, current
+                )
+            elif kind == "chat_approve":
+                reply = await ChatControls(self.db, self.settings).confirm(
+                    binding.id, uuid.UUID(payload["action_id"]), payload["token_hash"], current
+                )
+            elif kind.startswith("chat_"):
+                reply = await ChatReads(self.db, self.settings).read(
+                    profile_id, kind, payload, current
+                )
+                requires_admin = kind in {"chat_storage", "chat_largest"}
+            elif kind == "assistant_disabled":
                 reply = "Gemini is disabled. Use /search, /options or /help for ordinary controls."
             elif kind in {"assistant_ask", "assistant_read"}:
                 service = Assistant(self.db, self.settings)
@@ -351,11 +412,31 @@ class Telegram:
                     else await service.get(profile_id, uuid.UUID(payload["turn_id"]), current)
                 )
                 reply = assistant_reply(value)
+                requires_admin = value.get("proposal", {}).get("action") == "show_largest"
+                if value["state"] == "proposed" and value["proposal"]["action"] in {
+                    "discover_plot",
+                    "similar_titles",
+                    "request_batch",
+                    "find_missing",
+                    "check_dub",
+                    "manage_watch",
+                    "manage_preferences",
+                }:
+                    async with self.db.sessions.begin() as session:
+                        event = await session.get(TelegramEvent, event_id, with_for_update=True)
+                        if not event or event.state != "pending":
+                            return
+                        event.kind, event.payload = (
+                            "guided",
+                            {"op": "assistant", "turn_id": value["id"]},
+                        )
+                    await GuidedChat(self.db, self.settings).handle(event_id, binding.id, current)
+                    return
             elif kind.startswith("acq_"):
                 reply = await AcquisitionChat(Acquisition(self.db, self.settings)).handle(
                     profile_id, kind, payload, event_id, current
                 )
-            elif kind in {"pause", "resume", "cancel"}:
+            elif kind in {"pause", "resume"}:
                 async with self.db.sessions() as session:
                     transfer = await session.get(Transfer, uuid.UUID(payload["transfer_id"]))
                     if not transfer or transfer.profile_id != profile_id:
@@ -369,7 +450,10 @@ class Telegram:
             else:
                 reply = await self.read(profile_id, kind, payload, current)
         except AppError as error:
-            reply = f"Request stopped: {error.code}. Use /help, /options or /status to review current choices."
+            if kind in {"guided", "guided_callback"}:
+                reply = f"Request stopped: {error.code}. Use /browse to review choices or /batches for current downloads."
+            else:
+                reply = f"Request stopped: {error.code}. Use /help, /options or /status to review current choices."
         except DownloadError as error:
             reply = (
                 f"Download stopped: {error.code}. Review the plan and storage status in the app."
@@ -380,6 +464,8 @@ class Telegram:
                 event.reply, event.state = reply[:3900], "ready"
                 if kind.startswith("assistant_"):
                     event.payload = {}
+                if requires_admin:
+                    event.payload = {**event.payload, "requires_admin": True}
 
     async def read(
         self, profile_id: uuid.UUID, kind: str, payload: dict[str, Any], current: Principal
@@ -391,7 +477,14 @@ class Telegram:
                 if not row or row.profile_id != profile_id:
                     raise AppError(404, "not_found", "Download not found.")
                 view = await self.downloads.view(session, row)
-                return f"Download {view.id}\n{view.state}: {view.bytes_downloaded}/{view.size_bytes} bytes\nVersion: {view.version}"
+                return (
+                    f"Download {view.id}\n{view.state}: {view.bytes_downloaded}/{view.size_bytes} bytes\nVersion: {view.version}"
+                    + (
+                        f"\nWaiting for {view.waiting_for_label}."
+                        if view.waiting_for_episode_id
+                        else ""
+                    )
+                )
             if kind in {"downloads", "library"}:
                 query = (
                     select(Transfer, CatalogueTitle.name, CatalogueEpisode.number)
@@ -411,6 +504,11 @@ class Telegram:
                     view = await self.downloads.view(session, row)
                     entries.append(
                         f"{title[:80]} — episode {episode}\n{view.state}; version {view.version}\n{view.id}"
+                        + (
+                            f"\nWaiting for {(view.waiting_for_label or 'previous episode').rsplit(' / ', 1)[-1]}."
+                            if view.waiting_for_episode_id
+                            else ""
+                        )
                     )
                 return "\n\n".join(entries) if entries else "No entries in this profile."
             return HELP
@@ -448,10 +546,10 @@ class Telegram:
                     )
                 ).all()
                 for notice in notices:
-                    # No untrusted descriptions, source URLs or raw error bodies leave the app.
-                    reply = "Media update: " + notice.kind.replace("_", " ")
-                    if notice.episode_id:
-                        reply += ". Episode ID: " + str(notice.episode_id)
+                    binding.notice_at, binding.notice_id = notice.created_at, notice.id
+                    if not notice_allowed(binding.notice_mode, notice.kind):
+                        continue
+                    reply = await notification_text(session, notice)
                     await session.execute(
                         insert(TelegramEvent)
                         .values(
@@ -460,7 +558,7 @@ class Telegram:
                             event_key=f"notice:{binding.id}:{notice.id}",
                             binding_id=binding.id,
                             kind="notification",
-                            payload={},
+                            payload={"notice_kind": notice.kind},
                             reply=reply,
                             state="ready",
                         )
@@ -468,23 +566,34 @@ class Telegram:
                     )
                     binding.notice_at, binding.notice_id = notice.created_at, notice.id
 
-    async def claim_delivery(self, event_id: uuid.UUID) -> tuple[int, str] | None:
+    async def claim_delivery(
+        self, event_id: uuid.UUID
+    ) -> tuple[int, str, dict[str, Any] | None] | None:
         async with self.db.sessions.begin() as session:
             event = await session.get(TelegramEvent, event_id, with_for_update=True)
             if not event or event.state != "ready":
                 return None
             binding = await session.get(TelegramBinding, event.binding_id)
             now = await session.scalar(select(func.clock_timestamp()))
+            current = await self.grant(session, binding) if binding else None
             if (
                 not binding
-                or not await self.grant(session, binding)
+                or not current
+                or (event.payload.get("requires_admin") and current.user.role != "admin")
+                or (
+                    event.kind == "notification"
+                    and not notice_allowed(
+                        binding.notice_mode, event.payload.get("notice_kind", "")
+                    )
+                )
                 or not now
                 or now - event.created_at > timedelta(minutes=10)
             ):
                 event.state, event.reply = "dropped", None
+                event.markup = None
                 return None
             event.state = "sending"
-            return binding.remote_id, event.reply or "Request handled."
+            return binding.remote_id, event.reply or "Request handled.", event.markup
 
     async def delivered(self, event_id: uuid.UUID, state: str, retry_after: int = 0) -> None:
         async with self.db.sessions.begin() as session:
@@ -493,4 +602,5 @@ class Telegram:
                 event.state = state
                 if state != "ready":
                     event.reply = None
+                    event.markup = None
                 event.run_after = datetime.now(UTC) + timedelta(seconds=retry_after)

@@ -54,9 +54,15 @@ Each private Telegram user/chat has one active profile per configured bot. Redee
 | `/status DOWNLOAD_ID` | Current state, bytes and control version |
 | `/pause DOWNLOAD_ID VERSION` | Pause using the existing authorized transfer controls |
 | `/resume DOWNLOAD_ID VERSION` | Resume only if the current policy/resource/storage checks pass |
-| `/cancel DOWNLOAD_ID VERSION` | Cancel that transfer; preserve imported media and normal partial retention |
+| `/cancel DOWNLOAD_ID VERSION` | Review cancellation; a separate `/approve` applies it and preserves imported media and normal partial retention |
+| `/approve REVIEW_ID TOKEN` | Confirm a reviewed cancellation or watch change within two minutes |
+| `/health`, `/storage` | Service/database response and administrator-only storage summary |
+| `/missing [OFFSET]`, `/upcoming [OFFSET]` | Timestamped, profile-scoped tracker snapshots |
+| `/synopsis TITLE_ID [reveal [OFFSET]]` | Reviewed English synopsis, hidden until explicitly revealed |
 
-Use the current version shown by `/status`. A stale/repeated control is rejected; it cannot repeat an already committed action. Commands cannot act on another profile, even another profile owned by the same app user. See the [acquisition command table](interactive-acquisition.md#telegram-commands-when-connected-later) for `/search`, `/provider`, `/select`, `/confirm` and watch controls. Optional `/ask`, `/askep` and `/proposal` commands are described in the [assistant guide](assistant.md); ordinary messages are never silently sent to Gemini.
+See [everyday chat tools](chat-tools.md) for confirmation, pagination and restore behavior introduced in 0.12.0.
+
+Use the current version shown by `/status`. Stale controls are rejected; an already consumed valid `/approve` returns its stored result without repeating the action. Commands cannot act on another profile, even another profile owned by the same app user. See the [acquisition command table](interactive-acquisition.md#telegram-commands-when-connected-later) for `/search`, `/provider`, `/select`, `/confirm` and watch controls. Optional `/ask`, `/askep` and `/proposal` commands are described in the [assistant guide](assistant.md); ordinary messages are never silently sent to Gemini.
 
 New profile inbox events after linking are relayed with a fixed event label and optional canonical episode ID. Source URLs, notification details, media paths and untrusted error bodies are not forwarded. Delivery does not mark the app inbox as read. Replies use plain text with link previews disabled. Profile/notification-channel presentation and interactive buttons will be refined in later Phase 2 work.
 
@@ -77,3 +83,11 @@ The [operations guide](operations.md) remains the authority for database/media r
 The [combined Phase 2 acceptance and operating guide](phase-2-acceptance.md) covers installed processes, crash recovery, delivery failures and fresh restore/reactivation using local fixtures. The [requirements review](phase-2-coverage.md) distinguishes current command support from the remaining chat/assistant features.
 
 Run `tools/test_foundation.py --pytest-args tests/test_telegram.py tests/test_backup.py` in the Linux development environment against its disposable database. Tests use an original synthetic token, a local simulated HTTP Bot API and generated media. They do not create a real Telegram bot, contact Telegram/Gemini or send messages to people. WSL evidence does not establish live-service or physical-server acceptance.
+
+Application 0.13.0 exposes sequential predecessor waits in the existing optional bot status commands. See [sequential downloads](sequential-downloads.md). Household connections remain disabled/unconfigured, and no live Telegram/Gemini acceptance is claimed.
+
+Application 0.14.0 supports private inline callback queries in addition to ordinary messages. Menus are bound to the current bot/profile/login and expire; group/forwarded/unlinked callbacks cannot act. Restore invalidates every menu and clears outgoing keyboards. No new household connection setting is enabled. See the [guided chat contract](guided-chat.md).
+
+## Pre-UI extension
+
+Application 0.15.0 adds reviewed `/preferences`, `/monitor`, `/notifications`, `/progress`, `/history`, `/diagnostics`, administrator `/largest`, `/metadata`, `/sources`, `/anime`, `/plot`, `/similar` and `/calendar` flows. See [pre-UI controls](pre-ui-controls.md). Metadata is a separate opt-in public TVmaze connection without credentials, not a Gemini dependency or acquisition grant. Household connections remain unchanged/disabled. Notification modes filter delivery without deleting the persistent inbox; restore retains preferences under revoked bindings.

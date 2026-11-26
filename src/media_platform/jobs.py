@@ -16,6 +16,7 @@ from media_platform.errors import AppError
 from media_platform.models import Job, JobAttempt, Transfer, WorkerHeartbeat
 from media_platform.schedule import allowed
 from media_platform.schemas import JobCreate
+from media_platform.sequences import ADMISSIBLE
 
 
 @dataclass(frozen=True)
@@ -141,6 +142,7 @@ class Queue:
                     Job.state == "queued",
                     Job.run_after <= func.clock_timestamp(),
                     Job.attempts < Job.max_attempts,
+                    ADMISSIBLE,
                     *conditions,
                 )
                 .order_by(Job.priority.desc(), Job.created_at, Job.id)

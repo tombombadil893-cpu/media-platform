@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-11-26T12:50:31.674247+00:00",
+  "application": "0.15.0",
+  "schema": "0017_transfer_notices",
+  "configuration_byte_for_byte_preserved": true,
+  "household_counts": {
+    "assistant_control": 0,
+    "assistant_turns": 0,
+    "chat_actions": 0,
+    "chat_menus": 0,
+    "download_batches": 0,
+    "batch_items": 0,
+    "transfers": 1,
+    "library_assets": 1,
+    "watches": 0,
+    "telegram_states": 0,
+    "telegram_pairings": 0,
+    "telegram_bindings": 0,
+    "telegram_events": 0
+  },
+  "integration_status_api": {
+    "telegram": {
+      "enabled": false,
+      "implemented": true,
+      "state": "disabled",
+      "last_poll_at": null
+    },
+    "gemini": {
+      "enabled": false,
+      "implemented": true,
+      "state": "disabled",
+      "restore_review_required": false
+    }
+  },
+  "disabled_assistant_rejected_without_receipt": true,
+  "household_actions_unchanged": true,
+  "telegram_unit_inactive_and_disabled": true,
+  "status": "passed"
+}

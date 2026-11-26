@@ -19,6 +19,10 @@ from media_platform.db import Database
 from media_platform.models import (
     AssistantControl,
     AssistantTurn,
+    BatchItem,
+    ChatAction,
+    ChatMenu,
+    DownloadBatch,
     LibraryAsset,
     Profile,
     TelegramBinding,
@@ -39,6 +43,10 @@ async def snapshot(settings):
                 for model in (
                     AssistantControl,
                     AssistantTurn,
+                    ChatAction,
+                    ChatMenu,
+                    DownloadBatch,
+                    BatchItem,
                     Transfer,
                     LibraryAsset,
                     Watch,
@@ -59,7 +67,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    assert __version__ == "0.11.0" and SCHEMA_REVISION == "0011_assistant"
+    assert __version__ == "0.16.0" and SCHEMA_REVISION == "0018_web_client"
     settings = load_settings()
     assert hashlib.sha256(Path("/etc/media-platform/config.toml").read_bytes()).hexdigest() == (
         "f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51"

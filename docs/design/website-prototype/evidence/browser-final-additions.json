@@ -1,0 +1,20 @@
+[
+  {
+    "page": "account-settings.html",
+    "scroll": 350,
+    "title": "Your account & security",
+    "width": 350
+  },
+  {
+    "page": "anime.html",
+    "scroll": 350,
+    "title": "Anime",
+    "width": 350
+  },
+  {
+    "page": "design-plan.html",
+    "scroll": 350,
+    "title": "One library.A complete website.",
+    "width": 350
+  }
+]

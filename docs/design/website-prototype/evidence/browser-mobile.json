@@ -1,0 +1,242 @@
+[
+  {
+    "page": "login.html",
+    "scroll": 380,
+    "title": "All your stories.One place.",
+    "width": 380
+  },
+  {
+    "page": "setup.html",
+    "scroll": 380,
+    "title": "First-run setup",
+    "width": 380
+  },
+  {
+    "page": "profiles.html",
+    "scroll": 380,
+    "title": "Who’s watching?",
+    "width": 380
+  },
+  {
+    "page": "index.html",
+    "scroll": 380,
+    "title": "Good evening, Tom",
+    "width": 380
+  },
+  {
+    "page": "search.html",
+    "scroll": 380,
+    "title": "Search your library",
+    "width": 380
+  },
+  {
+    "page": "anime.html",
+    "scroll": 380,
+    "title": "Anime",
+    "width": 380
+  },
+  {
+    "page": "anime-detail.html",
+    "scroll": 400,
+    "title": "Summer in Orbit",
+    "width": 380
+  },
+  {
+    "page": "movies.html",
+    "scroll": 380,
+    "title": "Movies",
+    "width": 380
+  },
+  {
+    "page": "movie-detail.html",
+    "scroll": 400,
+    "title": "Harbour Light",
+    "width": 380
+  },
+  {
+    "page": "tv.html",
+    "scroll": 380,
+    "title": "TV shows",
+    "width": 380
+  },
+  {
+    "page": "tv-detail.html",
+    "scroll": 400,
+    "title": "After the Rain",
+    "width": 380
+  },
+  {
+    "page": "discover.html",
+    "scroll": 380,
+    "title": "Discover",
+    "width": 380
+  },
+  {
+    "page": "source-preview.html",
+    "scroll": 380,
+    "title": "Inspect this source",
+    "width": 380
+  },
+  {
+    "page": "watchlist.html",
+    "scroll": 380,
+    "title": "Your watchlist",
+    "width": 380
+  },
+  {
+    "page": "watch-detail.html",
+    "scroll": 380,
+    "title": "Follow Summer in Orbit",
+    "width": 380
+  },
+  {
+    "page": "calendar.html",
+    "scroll": 380,
+    "title": "Release calendar",
+    "width": 380
+  },
+  {
+    "page": "notifications.html",
+    "scroll": 380,
+    "title": "Notifications",
+    "width": 380
+  },
+  {
+    "page": "history.html",
+    "scroll": 380,
+    "title": "History",
+    "width": 380
+  },
+  {
+    "page": "devices.html",
+    "scroll": 380,
+    "title": "Devices & sessions",
+    "width": 380
+  },
+  {
+    "page": "assistant.html",
+    "scroll": 380,
+    "title": "Assistant",
+    "width": 380
+  },
+  {
+    "page": "downloads.html",
+    "scroll": 380,
+    "title": "Downloads",
+    "width": 380
+  },
+  {
+    "page": "download-review.html",
+    "scroll": 380,
+    "title": "Review downloads",
+    "width": 380
+  },
+  {
+    "page": "batch.html",
+    "scroll": 380,
+    "title": "Summer in Orbit · request",
+    "width": 380
+  },
+  {
+    "page": "transfer.html",
+    "scroll": 380,
+    "title": "Download details",
+    "width": 380
+  },
+  {
+    "page": "settings.html",
+    "scroll": 380,
+    "title": "Settings",
+    "width": 380
+  },
+  {
+    "page": "profile-settings.html",
+    "scroll": 380,
+    "title": "Profile & playback",
+    "width": 380
+  },
+  {
+    "page": "audio-quality.html",
+    "scroll": 638,
+    "title": "DUB & quality rules",
+    "width": 380
+  },
+  {
+    "page": "notification-settings.html",
+    "scroll": 380,
+    "title": "Notification preferences",
+    "width": 380
+  },
+  {
+    "page": "accounts.html",
+    "scroll": 380,
+    "title": "Accounts & access",
+    "width": 380
+  },
+  {
+    "page": "providers.html",
+    "scroll": 380,
+    "title": "Acquisition providers",
+    "width": 380
+  },
+  {
+    "page": "provider-setup.html",
+    "scroll": 380,
+    "title": "Enroll an anime source",
+    "width": 380
+  },
+  {
+    "page": "metadata.html",
+    "scroll": 638,
+    "title": "Catalogue & metadata review",
+    "width": 380
+  },
+  {
+    "page": "storage.html",
+    "scroll": 380,
+    "title": "Storage & library health",
+    "width": 380
+  },
+  {
+    "page": "schedules.html",
+    "scroll": 638,
+    "title": "Scheduling & bandwidth",
+    "width": 380
+  },
+  {
+    "page": "integrations.html",
+    "scroll": 380,
+    "title": "Optional integrations",
+    "width": 380
+  },
+  {
+    "page": "backups.html",
+    "scroll": 380,
+    "title": "Backup & restore",
+    "width": 380
+  },
+  {
+    "page": "system.html",
+    "scroll": 380,
+    "title": "System health",
+    "width": 380
+  },
+  {
+    "page": "audit.html",
+    "scroll": 380,
+    "title": "Audit log",
+    "width": 380
+  },
+  {
+    "page": "help.html",
+    "scroll": 380,
+    "title": "Help & shortcuts",
+    "width": 380
+  },
+  {
+    "page": "states.html",
+    "scroll": 380,
+    "title": "Empty, error & confirmation states",
+    "width": 380
+  }
+]

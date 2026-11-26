@@ -1,0 +1,18 @@
+[
+  {
+    "page": "account-settings.html",
+    "scroll": 1430,
+    "width": 1430
+  },
+  {
+    "page": "anime.html",
+    "scroll": 1430,
+    "width": 1430
+  },
+  {
+    "frameHeight": 649.125,
+    "frameWidth": 1154,
+    "page": "anime-detail.html",
+    "seekHeight": 4
+  }
+]

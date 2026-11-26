@@ -39,7 +39,13 @@ class BotAPI:
         )
 
     def call(self, method: str, payload: dict[str, Any]) -> Any:
-        if method not in {"getMe", "getWebhookInfo", "getUpdates", "sendMessage"}:
+        if method not in {
+            "getMe",
+            "getWebhookInfo",
+            "getUpdates",
+            "sendMessage",
+            "answerCallbackQuery",
+        }:
             raise IntegrationError("telegram_method_not_supported")
         request = urllib.request.Request(
             f"{self.settings.base_url}/bot{self.token}/{method}",
@@ -113,7 +119,7 @@ class TelegramWorker:
                 "offset": offset,
                 "limit": 100,
                 "timeout": self.settings.telegram.poll_seconds,
-                "allowed_updates": ["message"],
+                "allowed_updates": ["message", "callback_query"],
             },
         )
         if (
@@ -125,6 +131,19 @@ class TelegramWorker:
         # The next upstream offset acknowledges only transactions committed below.
         for value in updates:
             await self.service.accept(self.key, value)
+            query = value.get("callback_query")
+            if (
+                isinstance(query, dict)
+                and isinstance(query.get("id"), str)
+                and 0 < len(query["id"]) <= 256
+            ):
+                try:
+                    await asyncio.to_thread(
+                        self.api.call, "answerCallbackQuery", {"callback_query_id": query["id"]}
+                    )
+                except IntegrationError:
+                    # Acknowledgement is cosmetic; a delivery failure never replays an effect.
+                    pass
         async with self.db.sessions.begin() as session:
             state = await session.get(TelegramState, self.key)
             assert state
@@ -161,7 +180,7 @@ class TelegramWorker:
             delivery = await self.service.claim_delivery(event_id)
             if not delivery:
                 continue
-            remote_id, reply = delivery
+            remote_id, reply, markup = delivery
             try:
                 await asyncio.to_thread(
                     self.api.call,
@@ -171,6 +190,7 @@ class TelegramWorker:
                         "text": reply,
                         "protect_content": True,
                         "link_preview_options": {"is_disabled": True},
+                        **({"reply_markup": markup} if markup else {}),
                     },
                 )
             except IntegrationError as error:

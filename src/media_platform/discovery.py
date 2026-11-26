@@ -66,8 +66,18 @@ def search_results(document: Any) -> dict[str, Any]:
     }
 
 
-async def run_search(db: Database, settings: Settings, query: str) -> dict[str, Any]:
-    query = DiscoverySearch(query=query, provider="aniliberty").query
+async def run_search(
+    db: Database, settings: Settings, query: str, browse: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    if not browse or browse.get("operation") == "search":
+        query = DiscoverySearch(query=query, provider="aniliberty").query
+    else:
+        if any(
+            type(browse.get(k)) is not int or not 0 < browse[k] <= 2147483647
+            for k in ["release_id"]
+            + (["torrent_id"] if browse.get("torrent_id") is not None else [])
+        ):
+            raise ProviderError("provider_invalid_search")
     async with db.sessions() as session:
         feed = await session.scalar(
             select(ProviderFeed)
@@ -99,8 +109,37 @@ async def run_search(db: Database, settings: Settings, query: str) -> dict[str, 
             if budget and budget.next_allowed_at > now:
                 raise ProviderError("provider_cooldown")
             # Reserve before network I/O so a crash still leaves a pacing fence.
-            await ProviderRunner.budget(session, "aniliberty", now + timedelta(seconds=60))
+            await ProviderRunner.budget(
+                session, "aniliberty", now + timedelta(seconds=2 if browse else 60)
+            )
         try:
+            if browse and browse.get("operation") != "search":
+                from media_platform.aniliberty import browse_preview
+
+                response = fetch(
+                    API + f"/anime/releases/{browse['release_id']}",
+                    settings,
+                    None,
+                    None,
+                    allow_chunked=True,
+                )
+                details = json.loads(response.body or b"")
+                if details.get("id") != browse["release_id"]:
+                    raise ProviderError("provider_identity_changed")
+                if browse.get("torrent_id") is None:
+                    return browse_preview(details)
+                # Check blocks before requesting metainfo and keep provider pacing.
+                browse_preview(details)
+                await asyncio.sleep(1)
+                metainfo = fetch(
+                    API + f"/anime/torrents/{browse['torrent_id']}/file",
+                    settings.model_copy(update={"provider_max_bytes": 262144}),
+                    None,
+                    None,
+                    binary=True,
+                    allow_chunked=True,
+                )
+                return browse_preview(details, metainfo.body, browse["torrent_id"])
             response = fetch(
                 API + "/app/search/releases?" + urlencode({"query": query}),
                 settings,
@@ -122,7 +161,9 @@ async def run_search(db: Database, settings: Settings, query: str) -> dict[str, 
             raise ProviderError(code) from None
 
 
-async def discover(settings: Settings, query: str) -> dict[str, Any]:
+async def discover(
+    settings: Settings, query: str, *, browse: dict[str, Any] | None = None
+) -> dict[str, Any]:
     data = settings.model_dump(mode="json")
     data["database_url"] = settings.database_url.get_secret_value()
     child = await asyncio.create_subprocess_exec(
@@ -136,10 +177,12 @@ async def discover(settings: Settings, query: str) -> dict[str, Any]:
     )
     try:
         output, _ = await asyncio.wait_for(
-            child.communicate(json.dumps({"settings": data, "query": query}).encode()),
-            timeout=settings.provider_timeout_seconds + 15,
+            child.communicate(
+                json.dumps({"settings": data, "query": query, "browse": browse}).encode()
+            ),
+            timeout=settings.provider_timeout_seconds * (2 if browse else 1) + 15,
         )
-        if len(output) > 65536:
+        if len(output) > (524288 if browse else 65536):
             raise ValueError("bounded output")
         result = json.loads(output)
         if child.returncode or "error" in result:
@@ -169,7 +212,7 @@ async def main() -> int:
         value = json.loads(sys.stdin.buffer.read(65537))
         settings = Settings(**value["settings"])
         db = Database(settings)
-        result = await run_search(db, settings, value["query"])
+        result = await run_search(db, settings, value["query"], value.get("browse"))
         print(json.dumps(result))
         return 0
     except Exception as error:

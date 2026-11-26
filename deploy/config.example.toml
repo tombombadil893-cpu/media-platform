@@ -71,3 +71,9 @@ min_interval_seconds = 10
 # base_url = "YOUR_GEMINI_HTTPS_API_BASE"
 # credential_file = "/var/lib/media-platform/integrations/gemini.key"
 # model = "YOUR_CHOSEN_MODEL"
+
+# Optional public metadata: no account or API credential. Explicit searches only.
+# TVmaze supplies show summaries/air dates under CC BY-SA, not downloads.
+[metadata]
+enabled = false
+# base_url = "https://api.tvmaze.com"

@@ -1,0 +1,31 @@
+{
+  "schema": "0018_web_client",
+  "counts": {
+    "users": 1,
+    "profiles": 1,
+    "policies": 2,
+    "watches": 0,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "assistant_quarantined": true,
+  "chat_actions_invalidated": true,
+  "sequences_suspended": true,
+  "guided_menus_invalidated": true,
+  "metadata_approvals_invalidated": true,
+  "metadata_documents_preserved": true,
+  "transfer_notice_receipts_preserved": true,
+  "viewing_history_preserved_players_closed": true,
+  "status": "passed",
+  "isolated_cluster": true,
+  "source_counts_preserved": true,
+  "all_constraints_valid": true,
+  "source_database_untouched": true,
+  "work_directory": "/home/media-dev/media-platform-restores/run-e355fc1691494cd1978571fc1f975e7f",
+  "backup": "/var/backups/media-platform/backup-20261126T160611Z-c2fc9487",
+  "temporary_postgres_stopped": true
+}

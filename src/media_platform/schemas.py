@@ -34,6 +34,10 @@ class UserCreate(Input):
     role: Literal["admin", "member"] = "member"
 
 
+class ProfileMemberAdd(Input):
+    username: Username
+
+
 class UserView(Output):
     id: uuid.UUID
     username: str

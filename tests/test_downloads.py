@@ -33,6 +33,8 @@ from media_platform.models import (
 )
 from media_platform.planning_schemas import (
     ConfirmPlan,
+    PolicyRules,
+    PolicySet,
     SourcePermissionSet,
 )
 from media_platform.storage import DownloadError, Storage, file_lock
@@ -485,9 +487,23 @@ async def test_pause_resume_cancel_discard_and_profile_privacy(download, app, db
     ).status_code == 403
 
 
-async def test_concurrent_plans_share_one_verified_media_object(download, db):
+@pytest.mark.parametrize("independent_profile", [False, True])
+async def test_plans_share_one_verified_media_object(download, db, client, independent_profile):
     d = download
-    plan, challenge = await challenged(d.s, "shared")
+    other_setup = SimpleNamespace(**vars(d.s))
+    if independent_profile:
+        response = await client.post(
+            "/api/v1/profiles", headers=d.s.headers, json={"name": "Shared media profile"}
+        )
+        assert response.status_code == 201
+        other_setup.profile = uuid.UUID(response.json()["id"])
+        await d.s.p.set_policy(
+            other_setup.profile,
+            "anime",
+            PolicySet(rules=PolicyRules(audio_mode="any_voice")),
+            d.s.current,
+        )
+    plan, challenge = await challenged(other_setup, "shared")
     plan = await d.s.p.confirm(
         plan.id, ConfirmPlan(version=challenge.version, token=challenge.token), d.s.current
     )
@@ -496,9 +512,19 @@ async def test_concurrent_plans_share_one_verified_media_object(download, db):
     )
     queue = Queue(db, d.settings)
     first_claim, second_claim = await queue.claim(uuid.uuid4()), await queue.claim(uuid.uuid4())
-    await asyncio.gather(
-        Worker(db, d.settings).execute(first_claim), Worker(db, d.settings).execute(second_claim)
-    )
+    assert first_claim is not None
+    if independent_profile:
+        assert second_claim is not None
+        await asyncio.gather(
+            Worker(db, d.settings).execute(first_claim),
+            Worker(db, d.settings).execute(second_claim),
+        )
+    else:
+        assert second_claim is None
+        await Worker(db, d.settings).execute(first_claim)
+        second_claim = await queue.claim(uuid.uuid4())
+        assert second_claim is not None
+        await Worker(db, d.settings).execute(second_claim)
     first, other = await transfer_state(db, d.transfer.id), await transfer_state(db, second.id)
     assert first.state == other.state == "completed", (first.error_code, other.error_code)
     assert first.asset_id == other.asset_id and len(d.server.requests) == 1

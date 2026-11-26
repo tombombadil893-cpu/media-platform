@@ -1,0 +1,23 @@
+[
+  {
+    "page": "profile-settings.html",
+    "background": "rgb(16, 18, 20)",
+    "scroll": 350,
+    "theme": "default",
+    "width": 350
+  },
+  {
+    "page": "anime.html",
+    "background": "rgb(16, 18, 20)",
+    "scroll": 350,
+    "theme": "default",
+    "width": 350
+  },
+  {
+    "page": "anime-detail.html",
+    "background": "rgb(16, 18, 20)",
+    "scroll": 350,
+    "theme": "default",
+    "width": 350
+  }
+]

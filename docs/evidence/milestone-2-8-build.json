@@ -1,0 +1,11 @@
+{
+  "application": "0.15.0",
+  "schema": "0017_transfer_notices",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.15.0-py3-none-any.whl",
+  "wheel_sha256": "247e2a54bd77e584bc494ad3b74890b2552a5cf0499a8717db4a941bf8a9ece8",
+  "source_package_files_match": 101,
+  "configuration_defaults": "Telegram, Gemini and metadata disabled; no endpoints, credential paths or Gemini model",
+  "ruff": "passed",
+  "format": "passed",
+  "mypy_modules": 80
+}

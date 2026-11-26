@@ -51,12 +51,21 @@ Link a private chat to an owned profile using [the integration guide](integratio
 | `/select EPISODE_ID CANDIDATE_ID` | Review the exact eligible selection and obtain a confirmation command |
 | `/review PLAN_ID` | Refresh a proposed plan's challenge, invalidating its old token |
 | `/confirm PLAN_ID VERSION TOKEN` | Confirm exactly the reviewed choice and queue it |
-| `/watch FEED_ID TITLE_ID MODE` | Create a notification-only watch; automatic acquisition stays off |
+| `/watch FEED_ID TITLE_ID MODE` | Review creation of a notification-only watch; automatic acquisition stays off |
 | `/watches` | List watches and versions |
-| `/watchmode WATCH_ID VERSION MODE` | Change an existing watch's monitoring mode |
-| `/unwatch WATCH_ID VERSION` | Disable monitoring without cancelling downloads or deleting media |
-| `/rewatch WATCH_ID VERSION` | Explicitly re-enable monitoring with the saved grants |
+| `/watchmode WATCH_ID VERSION MODE` | Review a change to the watch's monitoring mode |
+| `/unwatch WATCH_ID VERSION` | Review disabling monitoring without cancelling downloads or deleting media |
+| `/rewatch WATCH_ID VERSION` | Review re-enabling monitoring with the saved grants |
+| `/approve REVIEW_ID TOKEN` | Apply the separately reviewed monitoring change within two minutes |
+
+From 0.12.0, each watch mutation requires a separate durable approval. Reviews show the resulting enabled/mode/automatic state, revalidate dependencies when approved and survive restarts. See [everyday chat tools](chat-tools.md) for expiry, replay and restore behavior. The authenticated API retains its existing versioned contracts.
 
 Modes are `existing_only`, `future_only`, or `existing_and_future`. Changing a mode preserves whether the watch is enabled; `/rewatch` is the explicit enable action. Existing watch edits retain the separate automatic grant and notification preference. Automatic acquisition still needs both explicit watch and policy opt-ins through the app. Repeated watch creation cannot duplicate a watch, and old versions cannot overwrite newer changes. Unlinking/revoking the paired session prevents future commands, including queued confirmations; accepted downloads retain their ordinary controls. Chat lists show up to fifteen watches; the existing tracking API provides paginated access to longer lists.
 
 Provider outages return a fixed error without leaking upstream responses. Delivery uncertainty retains the foundation's no-blind-resend policy; use `/review`, `/status`, `/downloads` or `/watches` to inspect the committed state. A new review can rotate an expired/undelivered challenge while the underlying plan remains valid.
+
+For guided selection without copying IDs, use the [0.14.0 inline menu flow](guided-chat.md). It layers title/season/episode and eligible release/DUB choices onto existing canonical identities and batch planning. Provider discovery and operator mapping remain separate; no remote result automatically becomes an identity or authorized download.
+
+## Guided source enrollment in 0.15.0
+
+`/anime TITLE` now previews AniLiberty release/torrent files and builds an explicitly reviewed multi-episode selection. Existing selections are retained, every source episode/file pair is chosen explicitly, canonical dependencies are rechecked and saving disables polling. Separate reviewed activation preserves the existing acquisition permission and automatic watch/policy boundaries. `/sources` offers explicit identity/episode/synopsis review; `/metadata TITLE` uses opt-in TVmaze observations only. The new read-only `POST /api/v1/acquisition/profiles/{profile_id}/provider-preview` accepts release/torrent IDs and returns sanitized preview evidence. See [the operating guide](pre-ui-controls.md); no household feed expansion was performed.

@@ -1,0 +1,11 @@
+{
+  "application": "0.12.0",
+  "schema": "0012_chat_actions",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.12.0-py3-none-any.whl",
+  "wheel_sha256": "dbc39bc58495aa576048c6a54d7d05f335853c6b77ee1797feee95eeb6357105",
+  "source_package_files_match": 80,
+  "configuration_defaults": "both disabled; no endpoints, credential paths or Gemini model",
+  "ruff": "passed",
+  "format": "passed",
+  "mypy_modules": 64
+}

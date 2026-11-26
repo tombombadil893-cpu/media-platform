@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from media_platform.config import Settings
 from media_platform.db import Database
+from media_platform.download_notices import collect as collect_download_notices
 from media_platform.jobs import Claim, Queue
 from media_platform.schemas import PingPayload
 from media_platform.storage import DownloadError
@@ -171,6 +172,7 @@ class Worker:
                 claim = await self.queue.claim(self.id)
                 if claim:
                     await self.execute(claim)
+                    await collect_download_notices(self.db)
                 if once:
                     return
                 if claim:
@@ -195,6 +197,7 @@ class Worker:
         await self.queue.worker_seen(self.id)
         tracking = Tracking(self.db, self.settings)
         await tracking.schedule()
+        await collect_download_notices(self.db)
         await Torrents(self.db, self.settings).schedule_cleanup()
 
         async def pulse() -> None:
@@ -205,6 +208,7 @@ class Worker:
                     try:
                         await self.queue.worker_seen(self.id)
                         await tracking.schedule()
+                        await collect_download_notices(self.db)
                         await Torrents(self.db, self.settings).schedule_cleanup()
                     except Exception:
                         logger.warning("worker_heartbeat_unavailable")

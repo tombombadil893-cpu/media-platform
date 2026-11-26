@@ -1,0 +1,20 @@
+{
+  "schema": "0018_web_client",
+  "counts": {
+    "users": 2,
+    "profiles": 3,
+    "policies": 3,
+    "watches": 2,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "status": "passed",
+  "populated_history_preserved_exactly": true,
+  "populated_title_preferences_preserved_exactly": true,
+  "active_players_closed": true,
+  "fixture_only": true
+}

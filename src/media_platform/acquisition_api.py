@@ -5,7 +5,12 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Header, Query
 
 from media_platform.acquisition import Acquisition
-from media_platform.acquisition_schemas import DiscoverySearch, Selection, WatchChange
+from media_platform.acquisition_schemas import (
+    DiscoverySearch,
+    ProviderPreview,
+    Selection,
+    WatchChange,
+)
 from media_platform.download_schemas import TransferView
 from media_platform.planning_schemas import ChallengeResult, ConfirmPlan, PlanVersion
 from media_platform.security import Principal, digest
@@ -17,6 +22,16 @@ def add_acquisition_routes(
 ) -> None:
     Current = Annotated[Principal, Depends(principal)]
     prefix = "/api/v1/acquisition/profiles/{profile_id}"
+
+    @app.post(prefix + "/provider-preview")
+    async def provider_preview(
+        profile_id: uuid.UUID, data: ProviderPreview, current: Current
+    ) -> Any:
+        from media_platform.provider_onboarding import ProviderOnboarding
+
+        return await ProviderOnboarding(service.db, service.settings).fetch(
+            profile_id, {"op": "anime_preview", **data.model_dump()}, current
+        )
 
     @app.post(prefix + "/search")
     async def search(profile_id: uuid.UUID, data: DiscoverySearch, current: Current) -> Any:

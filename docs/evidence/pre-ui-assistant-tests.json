@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-26T12:20:14.194440+00:00",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; isolated PostgreSQL 18 on WSL ext4",
+  "work_directory": "/home/media-dev/media-platform-tests/run-lbuq79rf",
+  "download_storage_data_preserved_on_upgrade": true,
+  "foundation_data_preserved_on_upgrade": true,
+  "catalogue_data_preserved_on_upgrade": true,
+  "planning_data_preserved_on_upgrade": true,
+  "migration_roundtrip_and_schema_drift": "passed",
+  "pytest_output": "..................F.........................                             [100%]\n=================================== FAILURES ===================================\n________________ test_skip_requires_review_and_stopped_transfer ________________\ntests/test_guided_chat.py:231: in test_skip_requires_review_and_stopped_transfer\n    assert (await session.scalar(select(DownloadBatch))).version == 5\nE   assert 6 == 5\nE    +  where 6 = <media_platform.models.DownloadBatch object at 0x7e2bddcc5e50>.version\n=============================== warnings summary ===============================\ntests/test_aniliberty.py::test_derived_hash_completion_recovers_offline[True]\n  /mnt/c/Users/tombo/Documents/ChatGPT/Media Server/src/media_platform/torrent_engine.py:122: DeprecationWarning: set_peer_id() is deprecated\n    session.set_peer_id(lt.sha1_hash(self.peer_id))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_guided_chat.py::test_skip_requires_review_and_stopped_transfer\n1 failed, 43 passed, 1 warning in 101.61s (0:01:41)\n",
+  "exit_code": 1,
+  "temporary_postgres_stopped": true
+}

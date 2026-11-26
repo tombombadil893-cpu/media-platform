@@ -1,0 +1,11 @@
+{
+  "application": "0.13.0",
+  "schema": "0013_sequences",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.13.0-py3-none-any.whl",
+  "wheel_sha256": "9213451e9041fd11d47449904f67f5644a9d3fd2dcc149c9ca7d7e7b1539ffae",
+  "source_package_files_match": 82,
+  "configuration_defaults": "both disabled; no endpoints, credential paths or Gemini model",
+  "ruff": "passed",
+  "format": "passed",
+  "mypy_modules": 65
+}

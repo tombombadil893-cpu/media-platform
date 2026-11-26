@@ -69,18 +69,31 @@ class Tracking:
         self.planning = self.downloads.planning
         self.catalogue = self.planning.catalogue
 
-    async def set_feed(self, data: FeedSet, actor: uuid.UUID | None) -> ProviderFeed:
+    async def set_feed(
+        self, data: FeedSet, actor: uuid.UUID | None, *, transaction: AsyncSession | None = None
+    ) -> ProviderFeed:
         validate_endpoint(data.endpoint.get_secret_value(), self.settings)
         endpoint = data.endpoint.get_secret_value()
         if data.adapter == "aniliberty_v1":
             from media_platform.aniliberty import validate_selection_endpoint
 
-            assert data.anime_selection
-            validate_selection_endpoint(endpoint, data.anime_selection)
+            for selection in data.reviewed_selections:
+                validate_selection_endpoint(endpoint, selection)
             endpoint = json.dumps(
-                {"endpoint": endpoint, "selection": data.anime_selection.model_dump(mode="json")}
+                {
+                    "endpoint": endpoint,
+                    "selections": [
+                        selection.model_dump(mode="json") for selection in data.reviewed_selections
+                    ],
+                }
             )
-        async with self.catalogue.write() as session:
+            if len(endpoint.encode("ascii")) > 1048576:
+                raise AppError(
+                    422,
+                    "provider_selection_limit",
+                    "Reduce the reviewed episode/file selection to fit the private configuration limit.",
+                )
+        async with self.catalogue.write(transaction) as session:
             await lock_key(session, "feed-config|" + str(data.record_id))
             row = await session.scalar(
                 select(ProviderFeed)
@@ -93,9 +106,9 @@ class Tracking:
             if record is None:
                 raise AppError(404, "not_found", "Source record not found.")
             if data.adapter == "aniliberty_v1" and (
-                data.anime_selection is None
+                not data.reviewed_selections
                 or record.provider != "aniliberty"
-                or record.source_id != str(data.anime_selection.release_id)
+                or record.source_id != str(data.reviewed_selections[0].release_id)
             ):
                 raise conflict("provider_identity_mismatch")
             stage, _ = await self.downloads.roots(session)
@@ -104,7 +117,7 @@ class Tracking:
                 row = ProviderFeed(record_id=record.id, provider=record.provider)
                 session.add(row)
             for key, value in data.model_dump(
-                exclude={"record_id", "version", "endpoint", "anime_selection"}
+                exclude={"record_id", "version", "endpoint", "anime_selection", "anime_selections"}
             ).items():
                 setattr(row, key, value)
             row.version = data.version + 1
@@ -127,9 +140,14 @@ class Tracking:
             return row
 
     async def feed_state(
-        self, feed_id: uuid.UUID, data: FeedState, actor: uuid.UUID
+        self,
+        feed_id: uuid.UUID,
+        data: FeedState,
+        actor: uuid.UUID,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> ProviderFeed:
-        async with self.catalogue.write() as session:
+        async with self.catalogue.write(transaction) as session:
             row = await session.get(ProviderFeed, feed_id, with_for_update=True)
             if row is None:
                 raise AppError(404, "not_found", "Feed not found.")
@@ -140,8 +158,15 @@ class Tracking:
             audit(session, "tracking.feed_state", actor, row.id, enabled=row.enabled)
             return row
 
-    async def set_watch(self, profile_id: uuid.UUID, data: WatchSet, current: Principal) -> Watch:
-        async with self.catalogue.write() as session:
+    async def set_watch(
+        self,
+        profile_id: uuid.UUID,
+        data: WatchSet,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
+    ) -> Watch:
+        async with self.catalogue.write(existing) as session:
             profile = await self.planning.profile(session, profile_id, current, owner=True)
             feed = await session.get(ProviderFeed, data.feed_id)
             if feed is None:
@@ -455,6 +480,13 @@ class Tracking:
         **details: Any,
     ) -> None:
         if watch.notifications:
+            if kind in {"download_completed", "download_failed"} and details.get("transfer_id"):
+                from media_platform.download_notices import record_notice
+
+                transfer = await session.get(Transfer, uuid.UUID(details["transfer_id"]))
+                assert transfer and transfer.profile_id == watch.profile_id
+                await record_notice(session, transfer, kind, watch.id)
+                return
             await session.execute(
                 insert(Notification)
                 .values(

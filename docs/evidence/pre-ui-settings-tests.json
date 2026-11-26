@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-26T11:56:38.525666+00:00",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; isolated PostgreSQL 18 on WSL ext4",
+  "work_directory": "/home/media-dev/media-platform-tests/run-bmlbbw7i",
+  "download_storage_data_preserved_on_upgrade": true,
+  "foundation_data_preserved_on_upgrade": true,
+  "catalogue_data_preserved_on_upgrade": true,
+  "planning_data_preserved_on_upgrade": true,
+  "migration_roundtrip_and_schema_drift": "passed",
+  "pytest_output": "FF....................                                                   [100%]\n=================================== FAILURES ===================================\n_________ test_saved_dub_preferences_review_replay_and_title_override __________\ntests/test_guided_settings.py:27: in test_saved_dub_preferences_review_replay_and_title_override\n    initial = (await session.get(ProfilePolicy, (g.t.s.profile, \"anime\"))).version\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'version'\n____________ test_saved_preferences_reject_stale_and_invalid_drafts ____________\ntests/test_guided_settings.py:53: in test_saved_preferences_reject_stale_and_invalid_drafts\n    version, rules = row.version, PolicyRules.model_validate(row.rules)\n                     ^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'version'\n=========================== short test summary info ============================\nFAILED tests/test_guided_settings.py::test_saved_dub_preferences_review_replay_and_title_override\nFAILED tests/test_guided_settings.py::test_saved_preferences_reject_stale_and_invalid_drafts\n2 failed, 20 passed in 72.60s (0:01:12)\n",
+  "exit_code": 1,
+  "temporary_postgres_stopped": true
+}

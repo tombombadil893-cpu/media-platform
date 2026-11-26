@@ -4,6 +4,7 @@ import uuid
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from media_platform.acquisition_schemas import DiscoverySearch, Selection, WatchChange
 from media_platform.batches import Batches
@@ -226,9 +227,15 @@ class Acquisition:
             return [WatchView.model_validate(row).model_dump(mode="json") for row in rows]
 
     async def change_watch(
-        self, profile_id: uuid.UUID, watch_id: uuid.UUID, data: WatchChange, current: Principal
+        self,
+        profile_id: uuid.UUID,
+        watch_id: uuid.UUID,
+        data: WatchChange,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
     ) -> WatchView:
-        async with self.db.sessions() as session:
+        async with self.planning.catalogue.write(existing) as session:
             await self.planning.profile(session, profile_id, current, owner=True)
             row = await session.get(Watch, watch_id)
             if not row or row.profile_id != profile_id:
@@ -248,4 +255,6 @@ class Acquisition:
                     "monitoring_mode": data.monitoring_mode or row.monitoring_mode,
                 }
             )
-        return WatchView.model_validate(await self.tracking.set_watch(profile_id, values, current))
+            return WatchView.model_validate(
+                await self.tracking.set_watch(profile_id, values, current, existing=session)
+            )

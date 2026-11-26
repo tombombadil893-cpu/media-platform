@@ -357,7 +357,12 @@ async def test_chat_add_watch_is_notify_only_and_replays_do_not_duplicate(
     bot.updates = [message(2, command)]
     await worker.cycle()
     assert "automatic off" in bot.sends[-1]["text"]
-    bot.updates = [message(2, command), message(3, command)]
+    async with db.sessions() as session:
+        assert not await session.scalar(select(Watch).where(Watch.profile_id == uuid.UUID(profile)))
+    approval = re.search(r"/approve [^\n]+", bot.sends[-1]["text"]).group()
+    bot.updates = [message(3, approval)]
+    await worker.cycle()
+    bot.updates = [message(3, approval), message(4, approval)]
     await worker.cycle()
     async with db.sessions() as session:
         rows = (

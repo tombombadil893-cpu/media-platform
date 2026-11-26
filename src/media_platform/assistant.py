@@ -22,6 +22,7 @@ from media_platform.models import (
     CatalogueEpisode,
     CataloguePart,
     Profile,
+    User,
 )
 from media_platform.planning import Planning
 from media_platform.security import Principal
@@ -152,8 +153,42 @@ class Assistant:
             command = f"/select {proposal['episode_id']} {proposal['candidate_id']}"
         elif action == "explain_options":
             command = f"/options {proposal['episode_id']}"
-        elif action in {"show_downloads", "show_library", "show_watches"}:
+        elif action in {
+            "show_downloads",
+            "show_library",
+            "show_watches",
+            "show_health",
+            "show_storage",
+            "show_missing",
+            "show_upcoming",
+            "show_largest",
+            "show_diagnostics",
+            "show_calendar",
+        }:
             command = "/" + action.removeprefix("show_")
+        elif action in {
+            "discover_plot",
+            "similar_titles",
+            "request_batch",
+            "find_missing",
+            "check_dub",
+            "manage_watch",
+            "manage_preferences",
+        }:
+            command = f"/assist {row.id}"
+        answer = None
+        if action in {"show_largest", "show_diagnostics", "show_calendar"}:
+            from media_platform.catalogue_schedule import calendar
+            from media_platform.chat_diagnostics import diagnostics, largest
+
+            user = await session.get(User, row.actor_id)
+            assert user
+            if action == "show_largest":
+                answer = await largest(session, Principal(user, row.session_id))
+            elif action == "show_diagnostics":
+                answer = await diagnostics(session, row.profile_id)
+            else:
+                answer = await calendar(session, row.profile_id)
         return {
             "id": str(row.id),
             "state": row.state,
@@ -162,6 +197,7 @@ class Assistant:
             "command": command,
             "error_code": row.error_code,
             "execution": "human_review_required",
+            "answer": answer,
         }
 
     async def propose(
@@ -322,6 +358,8 @@ def reply(value: dict[str, Any]) -> str:
             f"/proposal {value['id']} checks this receipt. Ordinary /search and /options remain available."
         )
     proposal = value["proposal"]
+    if value.get("answer"):
+        return value["answer"] + f"\n{value['command']} refreshes this database snapshot."
     if proposal["action"] == "clarify":
         return {
             "needs_episode": "Choose an episode with /title, then use /askep EPISODE_ID YOUR_REQUEST.",

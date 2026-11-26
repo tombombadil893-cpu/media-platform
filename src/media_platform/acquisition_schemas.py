@@ -24,6 +24,11 @@ class Selection(Input):
     candidate_id: uuid.UUID
 
 
+class ProviderPreview(Input):
+    release_id: int = Field(gt=0, le=2147483647)
+    torrent_id: int | None = Field(default=None, gt=0, le=2147483647)
+
+
 class WatchChange(Input):
     version: int = Field(ge=1)
     enabled: bool | None = None

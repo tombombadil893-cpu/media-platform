@@ -1,0 +1,30 @@
+{
+  "schema": "0017_transfer_notices",
+  "counts": {
+    "users": 1,
+    "profiles": 1,
+    "policies": 2,
+    "watches": 0,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "assistant_quarantined": true,
+  "chat_actions_invalidated": true,
+  "sequences_suspended": true,
+  "guided_menus_invalidated": true,
+  "metadata_approvals_invalidated": true,
+  "metadata_documents_preserved": true,
+  "transfer_notice_receipts_preserved": true,
+  "status": "passed",
+  "isolated_cluster": true,
+  "source_counts_preserved": true,
+  "all_constraints_valid": true,
+  "source_database_untouched": true,
+  "work_directory": "/home/media-dev/media-platform-restores/run-a57772f0014a489889013b79cf8dae54",
+  "backup": "/var/backups/media-platform/backup-20261126T125232Z-c734f5d7",
+  "temporary_postgres_stopped": true
+}

@@ -2,7 +2,7 @@
 
 End-to-end acceptance verifies a complete user workflow through the running API and background worker. It complements the isolated regression suite: a policy evaluator passing by itself does not establish that provider polling, authorization, durable jobs, media verification and import work together.
 
-For application 0.11.0's optional chat/assistant workflow, see [Phase 2 acceptance and connection operations](phase-2-acceptance.md). The [Phase 2 coverage review](phase-2-coverage.md) lists original requirements that remain open. The backend-only demonstration below remains useful for longer provider/worker observation.
+For application 0.12.0's optional chat/assistant workflow, see [Phase 2 acceptance and connection operations](phase-2-acceptance.md). The [Phase 2 coverage review](phase-2-coverage.md) lists original requirements that remain open. The backend-only demonstration below remains useful for longer provider/worker observation.
 
 ## Repeat the isolated demonstration
 
@@ -55,3 +55,25 @@ Use the [operations guide](operations.md) for schedules, rate caps, scans, backu
 When the HP ProLiant is available, record the actual storage controller, disks, filesystems, free space, CPU capabilities, network and backup destination. Validate native installation, service startup after a physical reboot, interrupted downloads, missing mounts, library scans, expected concurrent load and restoration from a separately protected backup. Test an appropriately long unattended period on that host. WSL results cannot establish those properties.
 
 AniLiberty is currently the only named acquisition adapter and operates on an explicitly reviewed episode/torrent-file selection. The local manifest fixture is not an additional anime website. TMDB remains disabled at the user's request; optional Gemini, broader named-provider coverage, automatic adoption of manually copied files, off-host/media backup policy and later graphical clients remain separate outstanding work. The [roadmap](roadmap.md) records phase approval boundaries.
+
+## Sequential batch acceptance
+
+Run the installed multi-worker sequence helper as the development user:
+
+```powershell
+wsl.exe -d MediaPlatform-Dev -u media-dev -- /opt/media-platform/current/venv/bin/python tools/acceptance_sequences.py --output docs/evidence/sequences-repeat.json
+```
+
+It creates two distinct original media files and an isolated PostgreSQL cluster, reviews/accepts a two-episode batch, pauses/resumes episode one, kills only its own workers, and verifies that episode two's first network request follows episode one's committed import. It verifies both hashes/decodes and restores its own metadata bundle into another database to check saved order and suspension. Run the existing combined Phase 2 helper alongside the targeted regression suite for chat/authorization coverage. Neither helper uses household media or external integrations. See the [Milestone 2.6 report](milestone-2-6.md).
+
+## Guided chat batch acceptance
+
+```powershell
+wsl.exe -d MediaPlatform-Dev -u media-dev -- /opt/media-platform/current/venv/bin/python tools/acceptance_guided.py --output docs/evidence/guided-repeat.json
+```
+
+This helper uses the installed wheel, an isolated database, a local simulated Bot API and two original generated files. It navigates actual callbacks, chooses a release, reviews a batch, restarts the bot before confirmation, repeats confirmation, and then exercises the sequence helper's multi-worker download/pause/crash/import/restore checks. Restored menu capabilities and outgoing keyboards must be cleared. No household integration or media is used. See the [Milestone 2.7 report](milestone-2-7.md).
+
+## Current pre-UI acceptance
+
+The current release is 0.15.0 / `0017_transfer_notices`; [Milestone 2.8](milestone-2-8.md) records 441 full-suite tests, installed pre-UI and combined chat/assistant workflows, isolated live metadata contract smoke and actual household backup restoration. Run `tools/acceptance_pre_ui.py` with installed Python as `media-dev` in the explicitly selected development distribution. It uses disposable PostgreSQL, original generated media and local simulated metadata/Bot/Gemini services. Production hardware and real bot/model accounts remain untested; consult the current [coverage review](phase-2-coverage.md).

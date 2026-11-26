@@ -291,9 +291,15 @@ class Planning:
         return title_id
 
     async def set_policy(
-        self, profile_id: uuid.UUID, scope: str, data: PolicySet, current: Principal
+        self,
+        profile_id: uuid.UUID,
+        scope: str,
+        data: PolicySet,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
     ) -> ProfilePolicy:
-        async with self.catalogue.write() as session:
+        async with self.catalogue.write(existing) as session:
             profile = await self.profile(session, profile_id, current, owner=True)
             title_id = await self._scope(session, scope)
             await lock_key(session, "dub-registry")

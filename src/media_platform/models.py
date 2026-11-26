@@ -17,7 +17,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -247,6 +247,23 @@ class SourceObservation(Identity, Created, Base):
     revision: Mapped[int] = mapped_column(Integer)
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class MetadataSnapshot(Identity, Created, Base):
+    __tablename__ = "metadata_snapshots"
+    actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    document: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    record_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("source_records.id"))
+
+
+class MetadataDocument(Base):
+    __tablename__ = "metadata_documents"
+    record_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_records.id"), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    document: Mapped[dict[str, Any]] = mapped_column(JSONB)
 
 
 class TitleMapping(Base):
@@ -599,11 +616,65 @@ class Notification(Identity, Created, Base):
         Index("ix_notification_inbox", "profile_id", "created_at"),
     )
     profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))
-    watch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("watches.id"))
+    watch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("watches.id"))
     event_key: Mapped[str] = mapped_column(String(160))
     kind: Mapped[str] = mapped_column(String(40))
     episode_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("catalogue_episodes.id"))
     details: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+class TransferNotice(Base):
+    __tablename__ = "transfer_notices"
+    transfer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transfers.id"), primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(40), primary_key=True)
+    notification_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("notifications.id"))
+
+
+class TitlePreference(Base):
+    __tablename__ = "title_preferences"
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"), primary_key=True)
+    title_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("catalogue_titles.id"), primary_key=True)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)
+    watched: Mapped[bool] = mapped_column(Boolean, default=False)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ViewingProgress(Base):
+    __tablename__ = "viewing_progress"
+    __table_args__ = (
+        CheckConstraint(
+            "position_ms >= 0 AND duration_ms > 0 AND version > 0", name="ck_viewing_progress"
+        ),
+    )
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"), primary_key=True)
+    episode_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("catalogue_episodes.id"), primary_key=True
+    )
+    position_ms: Mapped[int] = mapped_column(BigInteger, default=0)
+    duration_ms: Mapped[int] = mapped_column(BigInteger)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    active_session_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+
+
+class PlaybackSession(Identity, Created, Base):
+    __tablename__ = "playback_sessions"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    auth_session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id"))
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))
+    episode_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("catalogue_episodes.id"))
+    transfer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transfers.id"))
+    device_name: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(16), default="paused")
+    duration_ms: Mapped[int] = mapped_column(BigInteger)
+    position_ms: Mapped[int] = mapped_column(BigInteger, default=0)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class NotificationRead(Base):
@@ -638,10 +709,19 @@ class DownloadBatch(Identity, Created, Base):
     token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     token_session_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("auth_sessions.id"))
     execution_fingerprint: Mapped[str | None] = mapped_column(String(64))
+    sequential: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("false"))
+    sequence_suspended: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
 
 
 class BatchItem(Base):
     __tablename__ = "batch_items"
+    __table_args__ = (
+        UniqueConstraint("batch_id", "position", name="uq_batch_position"),
+        CheckConstraint("position IS NULL OR position > 0", name="ck_batch_position"),
+        Index("ix_batch_items_transfer", "transfer_id"),
+    )
     batch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("download_batches.id"), primary_key=True)
     episode_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("catalogue_episodes.id"), primary_key=True
@@ -650,6 +730,10 @@ class BatchItem(Base):
     plan_version: Mapped[int | None] = mapped_column(Integer)
     disposition: Mapped[str] = mapped_column(String(32))
     transfer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("transfers.id"))
+    position: Mapped[int | None] = mapped_column(Integer)
+    order_key: Mapped[list[int] | None] = mapped_column(ARRAY(Integer))
+    order_label: Mapped[str | None] = mapped_column(String(400))
+    skipped: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
 
 class TelegramState(Base):
@@ -688,6 +772,8 @@ class TelegramBinding(Identity, Created, Base):
     profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id"))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    notice_mode: Mapped[str] = mapped_column(String(16), default="all", server_default="all")
+    preference_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     notice_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     notice_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), default=lambda: uuid.UUID(int=0)
@@ -703,8 +789,19 @@ class TelegramEvent(Identity, Created, Base):
     kind: Mapped[str] = mapped_column(String(32))
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     reply: Mapped[str | None] = mapped_column(Text)
+    markup: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     state: Mapped[str] = mapped_column(String(16), default="pending")
     run_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ChatMenu(Identity, Created, Base):
+    __tablename__ = "chat_menus"
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("telegram_events.id"), unique=True)
+    binding_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("telegram_bindings.id"))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    options: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    results: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
 
 
 class AssistantControl(Base):
@@ -715,6 +812,24 @@ class AssistantControl(Base):
     next_allowed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ChatAction(Identity, Created, Base):
+    __tablename__ = "chat_actions"
+    __table_args__ = (
+        CheckConstraint(
+            "state IN ('pending','executed','invalidated')", name="ck_chat_action_state"
+        ),
+    )
+    event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("telegram_events.id"), unique=True)
+    binding_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("telegram_bindings.id"))
+    kind: Mapped[str] = mapped_column(String(32))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    snapshot_hash: Mapped[str] = mapped_column(String(64))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    state: Mapped[str] = mapped_column(String(16), default="pending")
+    result: Mapped[str | None] = mapped_column(Text)
 
 
 class AssistantTurn(Identity, Created, Base):

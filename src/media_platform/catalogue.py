@@ -115,11 +115,13 @@ class Catalogue:
             if part is None or part.title_id != title_id:
                 raise AppError(422, "invalid_part", "Part does not belong to this title.")
 
-    async def create_title(self, data: TitleCreate, actor: uuid.UUID | None) -> CatalogueTitle:
+    async def create_title(
+        self, data: TitleCreate, actor: uuid.UUID | None, *, transaction: AsyncSession | None = None
+    ) -> CatalogueTitle:
         normalized = normalize_title(data.name)
         if not normalized:
             raise AppError(422, "invalid_title", "Title must contain letters or numbers.")
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             await lock_key(
                 session, "title|" + fingerprint([normalized, data.kind, data.format, data.year])
             )
@@ -230,9 +232,14 @@ class Catalogue:
             return row
 
     async def create_part(
-        self, title_id: uuid.UUID, data: PartCreate, actor: uuid.UUID | None
+        self,
+        title_id: uuid.UUID,
+        data: PartCreate,
+        actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> CataloguePart:
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             title = await self.title(session, title_id, lock=True)
             permitted = {
                 "series": {"season", "cour", "ova", "ona", "special"},
@@ -267,9 +274,14 @@ class Catalogue:
             return part
 
     async def create_episode(
-        self, part_id: uuid.UUID, data: EpisodeCreate, actor: uuid.UUID | None
+        self,
+        part_id: uuid.UUID,
+        data: EpisodeCreate,
+        actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> CatalogueEpisode:
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             part = await session.get(CataloguePart, part_id, with_for_update=True)
             if part is None:
                 raise AppError(404, "not_found", "Part not found.")
@@ -376,9 +388,14 @@ class Catalogue:
         return record, payload
 
     async def set_mapping(
-        self, record_id: uuid.UUID, data: MappingSet, actor: uuid.UUID | None
+        self,
+        record_id: uuid.UUID,
+        data: MappingSet,
+        actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> TitleMapping:
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             record, _ = await self.snapshot(session, record_id, lock=True)
             row = await session.get(TitleMapping, record_id)
             if (
@@ -579,8 +596,10 @@ class Catalogue:
         source_episode_id: str,
         data: EpisodeMappingSet,
         actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> EpisodeMapping:
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             record, mapping, episode = await self._episode_context(
                 session, record_id, source_episode_id, True
             )
@@ -692,9 +711,14 @@ class Catalogue:
             }
 
     async def review_synopsis(
-        self, candidate_id: uuid.UUID, data: SynopsisReview, actor: uuid.UUID | None
+        self,
+        candidate_id: uuid.UUID,
+        data: SynopsisReview,
+        actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> SynopsisCandidate:
-        async with self.write() as session:
+        async with self.write(transaction) as session:
             row = await session.get(SynopsisCandidate, candidate_id, with_for_update=True)
             if row is None:
                 raise AppError(404, "not_found", "Synopsis candidate not found.")

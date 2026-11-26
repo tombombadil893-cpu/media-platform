@@ -1,0 +1,23 @@
+FINAL DESIGN VERIFICATION - 26 November 2026
+
+{
+  "html_pages": 43,
+  "local_references_checked": 2951,
+  "themes": [
+    "default.json"
+  ],
+  "theme_applied_to_every_page": true,
+  "scripts": 0,
+  "application_files_compared": 491,
+  "changed_application_files": [],
+  "errors": [],
+  "mobile_check": "Appearance, Anime and player: no horizontal overflow at 360px",
+  "preview": "Retained local server remains running at http://127.0.0.1:8768/"
+}
+
+40 page templates, 2 anime title-state variants, 1 design map.
+Only the Default theme exists. Additional palettes and theme switching are deferred.
+Appearance is a design preview; there are no production preference changes.
+Earlier screenshot/check files document previous revisions.
+No app code, config, services, data, commits or pushes changed.
+The authorized local HTTP preview remains running for user review.

@@ -1,0 +1,58 @@
+Media app design proposal — 26 November 2026
+
+USER DIRECTION
+The original Home visual direction and charcoal/amber palette were liked. Other initial screens were rejected. Research anime-site UX and use shadcn/ui component patterns. Generate Home and Anime only unless another screen is explicitly requested. The user subsequently requested the full-height individual anime detail page opened by clicking a poster; Summer in Orbit demonstrates the shared template. No application code is authorized by this design task. Work stays local; nothing committed or pushed.
+
+LATEST USER REVISION — EMBEDDED PLAYER
+The user rejected the episode-card list and supplied a player reference. anime-detail-player.png is the current proposed anime detail layout, superseding anime-detail-full.png's episode grid. It retains the full page and approved styling, with a large embedded player, season/episode selectors, Next, DUB/version selection and bottom transport/volume/subtitle/quality/fullscreen controls. Manage downloads stays a separate reviewed flow. Episode selection/Next navigate content; missing local media must show availability and a review-download action rather than silently acquire or stream an unconfigured external source. The visible source is provenance, not an embedded third-party player. Full-resolution output and exact built-in imagegen prompt are saved locally. Previous designs are retained as history; no application code changed.
+
+DELIVERABLES
+anime-detail-player.png — current full-height anime detail proposal with embedded player instead of episode cards.
+anime-detail-player-prompt.txt — exact prompt and reference roles for the current proposal.
+home.png — refined Home, preserving the approved composition.
+anime-library.png — browse-first Anime page, Library/Discover tabs, search, filters, sorting, portrait posters and downloaded-episode counts.
+anime-detail-full.png — complete individual title page, including all twelve sample episodes, synopsis, audio/quality preferences, monitoring summary and similar themes.
+generation-prompts.txt — exact Home/Anime generation and refinement prompts.
+anime-detail-prompt.txt — exact full-height detail-page prompt.
+Generation mode: built-in imagegen, using the approved Home/Anime images as references. These are raster design mockups, not rendered React components or a functional prototype. Final artifacts were inspected visually. Artwork, titles, descriptions and availability are illustrative, not live household data.
+
+RESEARCH AND APPLICATION
+AniList browse page: visually inspected its horizontal Search/Genres & Tags/Year/Season/Format filters, poster grids and named discovery sections. Adopt compact visible filtering and consistent portrait art. The app's local Library and external Discover remain distinct. Do not invent popularity/ratings feeds or enable AniList as a data provider.
+https://anilist.co/search/anime
+
+Crunchyroll: public browsing page exposes poster-led browsing with sort/filter controls. Its official help describes browsing categories and genres and filtering dubbed content. Adopt a prominent audio filter, while specifying Russian dubbed AUDIO rather than treating Russian subtitles as a match. An updated-terms banner was not accepted during inspection.
+https://www.crunchyroll.com/videos/popular
+https://help.crunchyroll.com/hc/en-us/articles/26355675707412-What-shows-are-available-on-Crunchyroll
+https://help.crunchyroll.com/hc/en-us/articles/22743917983892-How-can-I-find-dubbed-content-only
+
+HIDIVE's official January 2026 update describes curated collections, Continue Watching and related content. Retain Continue Watching prominence on Home; use matching catalogue descriptions for similar titles rather than claiming personalized recommendations the app does not implement.
+https://news.hidive.com/2026/1/21/hidive-app-improvements-are-here
+
+Crunchyroll's official episode/season help supports explicit episode- and season-level navigation on a series page. The proposed detail page makes all sample episodes visible and separates playback from availability/download review. AniList's individual title page could not be fetched; no detail-page inspection claim is made for it.
+https://help.crunchyroll.com/hc/en-us/articles/31320247305748-How-do-I-mark-episodes-seasons-and-shows-as-watched
+
+SHADCN COMPONENT MAPPING
+Shared shell: Sidebar, Input/Command search, Kbd, Avatar, DropdownMenu, Button, Separator.
+Home: AspectRatio media artwork, Card activity summaries, Progress, ScrollArea/Carousel and outline/primary Buttons.
+Anime catalogue: Tabs for Library/Discover; Input, Select and optional Combobox filters; Badge for active filters; ToggleGroup for grid/list; AspectRatio poster cards. More filters can open Sheet; no extra screen was generated for it.
+Title detail: Breadcrumb, AspectRatio hero/poster/stills, Button actions, Collapsible synopsis, Select season, Card episode gallery, Badge availability, summary Cards and reviewed preference/monitoring actions.
+These are design mappings to the official component library, not an implementation or a claim that image pixels are interactive components.
+https://ui.shadcn.com/docs/components
+https://ui.shadcn.com/docs/components/base/tabs
+https://ui.shadcn.com/docs/theming
+
+INTERACTION RULES FOR FUTURE IMPLEMENTATION
+- Clicking a poster opens the canonical title page; selecting a result never downloads media.
+- Play appears only for a verified local asset. Downloaded, available, preferred-DUB pending and unreleased are different states, with text as well as color.
+- Episode selection leads to DUB/quality/source and ordered-batch review before confirmation. The full-height mockup has no permanent checkout sidebar.
+- Episodes retain numeric sequential order; a successor waits for verified import. Pause/failure/cancellation must not silently advance a sequence.
+- Preferences and monitoring are reviewed before mutation. Enabling automatic downloads needs explicit grants. The mockup shows monitoring and automatic downloads off.
+- Synopsis is hidden by default; the detail mockup intentionally shows its expanded state to reveal the full page. Production prose requires reviewed English text and retained attribution.
+- All twelve episode cards appear once in ascending order. Unreleased thumbnails are placeholders; media art must not imply files exist.
+- Search/filter state should persist on returning from a title. Genre/year values absent from metadata remain unknown, not guessed. Russian DUB filtering uses audio evidence.
+- Desktop uses the approved sidebar. A future narrow layout collapses navigation, moves advanced filters into a Sheet and reduces poster/episode column count; no mobile screen generated.
+- Keyboard-visible focus, readable contrast, labelled icon actions, reduced-motion support and accessible component behavior require verification during later implementation. Avoid hover-only essential actions or auto-advancing banners.
+- Playback/watch progress are proposed UI features, not claims about the current backend. Telegram/Gemini and household metadata configuration are untouched. Movie/TV acquisition remains unconfigured.
+
+DESIGN TOKENS
+Background #101214; surface #191C20; border #303236; text #F1F0EC; muted text #A9ADB3; accent #E3B778. Target 8px corner radius and consistent 36–40px controls. Use the generated visuals for composition; exact component spacing, colors and accessibility will be specified and tested during implementation.

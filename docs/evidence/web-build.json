@@ -1,0 +1,21 @@
+{
+  "application": "0.16.0",
+  "schema": "0018_web_client",
+  "wheel_sha256": "1cde9e139290914ddddd4ab8c87dd790d464d3a7cd90797f50ff851060c16252",
+  "packaged_files_match_source": 107,
+  "website_assets": [
+    "media_platform/web_static/index.html",
+    "media_platform/web_static/assets/index-C07O_lRN.css",
+    "media_platform/web_static/assets/index-Cgu6-afH.js"
+  ],
+  "frontend_build": "TypeScript and Vite passed",
+  "frontend_lint": {
+    "errors": 0,
+    "advisories": 9
+  },
+  "npm_audit_vulnerabilities": 0,
+  "ruff": "passed",
+  "mypy": "82 source files passed",
+  "private_runtime_files_in_git_candidates": false,
+  "source_secret_pattern_scan": "No credential-shaped matches"
+}

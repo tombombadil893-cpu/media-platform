@@ -3,11 +3,11 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from media_platform.audit import audit
-from media_platform.batch_schemas import BatchCreate, BatchExecute
+from media_platform.batch_schemas import BatchCreate, BatchExecute, BatchSkip
 from media_platform.catalogue import conflict, fingerprint, lock_key
 from media_platform.config import Settings
 from media_platform.db import Database
@@ -20,11 +20,13 @@ from media_platform.models import (
     CataloguePart,
     DownloadBatch,
     DownloadPlan,
+    Job,
     Profile,
     Transfer,
 )
 from media_platform.planning_schemas import ConfirmPlan, PlanCreate, PlanVersion, PlanView
 from media_platform.security import Principal, digest
+from media_platform.sequences import episode_order, head, validate_enrollment
 from media_platform.storage import DownloadError
 
 
@@ -44,11 +46,19 @@ class Batches:
             .limit(1)
         )
 
-    async def create(self, data: BatchCreate, key: str, current: Principal) -> dict[str, Any]:
-        async with self.planning.catalogue.write() as session:
+    async def create(
+        self,
+        data: BatchCreate,
+        key: str,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
+    ) -> dict[str, Any]:
+        async with self.planning.catalogue.write(existing) as session:
             profile = await self.planning.profile(session, data.profile_id, current, owner=True)
             value = data.model_dump(mode="json")
             value["episode_ids"] = sorted(value["episode_ids"])
+            value["skip_episode_ids"] = sorted(value["skip_episode_ids"])
             previous = await session.scalar(
                 select(DownloadBatch).where(
                     DownloadBatch.profile_id == profile.id,
@@ -57,29 +67,48 @@ class Batches:
                 )
             )
             if previous:
-                if previous.request_fingerprint != fingerprint(value):
+                compared = dict(value)
+                if not previous.sequential and not compared["skip_episode_ids"]:
+                    compared.pop("skip_episode_ids")
+                if previous.request_fingerprint != fingerprint(compared):
                     raise conflict("idempotency_conflict")
                 return await self.view(session, previous)
             await self.planning.catalogue.title(session, data.title_id)
-            query = select(CatalogueEpisode).where(CatalogueEpisode.title_id == data.title_id)
+            query = (
+                select(CatalogueEpisode, CataloguePart)
+                .join(CataloguePart, CataloguePart.id == CatalogueEpisode.part_id)
+                .where(CatalogueEpisode.title_id == data.title_id)
+            )
             if data.scope == "episodes":
                 query = query.where(CatalogueEpisode.id.in_(data.episode_ids))
             elif data.scope == "season":
-                query = query.join(
-                    CataloguePart, CataloguePart.id == CatalogueEpisode.part_id
-                ).where(
+                query = query.where(
                     CataloguePart.season == data.season, CataloguePart.kind.in_(["season", "cour"])
                 )
-            episodes = (
-                await session.scalars(
-                    query.order_by(CatalogueEpisode.part_id, CatalogueEpisode.number).limit(201)
-                )
-            ).all()
+            pairs = sorted(
+                (await session.execute(query.order_by(CatalogueEpisode.id).limit(201))).all(),
+                key=lambda pair: episode_order(pair[1], pair[0]),
+            )
+            episodes = [episode for episode, _ in pairs]
             if not episodes or len(episodes) > 200:
                 raise AppError(
                     422, "batch_episode_limit", "Select between 1 and 200 known episodes."
                 )
             ids = {e.id for e in episodes}
+            skipped = set(data.skip_episode_ids)
+            if not skipped <= ids:
+                raise AppError(
+                    422,
+                    "batch_skip_mismatch",
+                    "Skipped episodes must belong to the reviewed selection.",
+                )
+            ranks = [
+                tuple(episode_order(part, episode))
+                for episode, part in pairs
+                if episode.id not in skipped
+            ]
+            if len(set(ranks)) != len(ranks):
+                raise conflict("batch_order_ambiguous")
             if (data.scope == "episodes" and ids != set(data.episode_ids)) or not set(
                 data.candidates
             ) <= ids:
@@ -88,7 +117,7 @@ class Batches:
                     "batch_episode_mismatch",
                     "Selection must belong to the requested title and scope.",
                 )
-            if data.mode == "manual" and set(data.candidates) != ids:
+            if data.mode == "manual" and set(data.candidates) != ids - skipped:
                 raise AppError(
                     422,
                     "batch_exact_candidates_required",
@@ -111,16 +140,30 @@ class Batches:
             await session.flush()
             await lock_key(session, "dub-registry")
             eligible = 0
-            for episode in episodes:
-                item = BatchItem(batch_id=batch.id, episode_id=episode.id, disposition="blocked")
-                existing = await self.existing(session, profile.id, episode.id)
-                if existing:
-                    item.transfer_id = existing.id
+            for position, (episode, part) in enumerate(pairs, start=1):
+                item = BatchItem(
+                    batch_id=batch.id,
+                    episode_id=episode.id,
+                    disposition="blocked",
+                    position=position,
+                    order_key=episode_order(part, episode),
+                    order_label=f"Season {part.season} / {part.name[:200]} / episode {episode.number}",
+                    skipped=episode.id in skipped,
+                )
+                if item.skipped:
+                    item.disposition = "skipped"
+                    session.add(item)
+                    continue
+                accepted = await self.existing(session, profile.id, episode.id)
+                if accepted:
+                    item.transfer_id = accepted.id
                     item.disposition = (
                         "already_downloaded"
-                        if existing.state == "completed"
+                        if accepted.state == "completed"
                         else "already_requested"
                     )
+                    if accepted.state != "completed":
+                        eligible += 1
                 else:
                     plan = await self.planning.build_plan(
                         session,
@@ -199,7 +242,24 @@ class Batches:
     ) -> bool:
         versions = {i.plan_id: i.plan_version for i in items}
         now = (await session.execute(select(func.clock_timestamp()))).scalar_one()
-        invalid = not plans or row.expires_at <= now
+        invalid = (
+            not plans
+            and not any(i.disposition == "already_requested" and not i.skipped for i in items)
+        ) or row.expires_at <= now
+        if row.sequential:
+            if row.sequence_suspended:
+                raise conflict("batch_restore_review_required")
+            if any(i.disposition == "blocked" and not i.skipped for i in items):
+                raise conflict("batch_gaps_require_review")
+            for item in items:
+                if item.skipped:
+                    continue
+                episode = await session.get(CatalogueEpisode, item.episode_id)
+                assert episode
+                part = await session.get(CataloguePart, episode.part_id)
+                assert part
+                if item.order_key != episode_order(part, episode):
+                    invalid = True
         await lock_key(session, "dub-registry")
         for plan in plans:
             if plan.state != state or plan.version != versions[plan.id]:
@@ -212,10 +272,15 @@ class Batches:
         return not invalid
 
     async def challenge(
-        self, batch_id: uuid.UUID, data: PlanVersion, current: Principal
+        self,
+        batch_id: uuid.UUID,
+        data: PlanVersion,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
     ) -> dict[str, Any]:
         result = None
-        async with self.planning.catalogue.write() as session:
+        async with self.planning.catalogue.write(existing) as session:
             row, profile, items, plans = await self.owned(session, batch_id, current)
             if row.state != "proposed" or row.version != data.version:
                 raise conflict("batch_not_proposed")
@@ -243,10 +308,16 @@ class Batches:
         return result
 
     async def confirm(
-        self, batch_id: uuid.UUID, data: ConfirmPlan, current: Principal
+        self,
+        batch_id: uuid.UUID,
+        data: ConfirmPlan,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
+        token_hash: str | None = None,
     ) -> dict[str, Any]:
         result = None
-        async with self.planning.catalogue.write() as session:
+        async with self.planning.catalogue.write(existing) as session:
             row, profile, items, plans = await self.owned(session, batch_id, current)
             if row.state != "proposed" or row.version != data.version:
                 raise conflict("batch_not_proposed")
@@ -256,7 +327,10 @@ class Batches:
                 or row.token_session_id != current.session_id
                 or not row.token_expires_at
                 or row.token_expires_at <= now
-                or not secrets.compare_digest(row.token_hash, digest(data.token.get_secret_value()))
+                or not secrets.compare_digest(
+                    row.token_hash,
+                    token_hash if token_hash is not None else digest(data.token.get_secret_value()),
+                )
             ):
                 raise AppError(403, "invalid_confirmation", "Confirmation is invalid or expired.")
             if await self.fresh(session, row, profile, items, plans, "proposed"):
@@ -282,10 +356,15 @@ class Batches:
         return result
 
     async def execute(
-        self, batch_id: uuid.UUID, data: BatchExecute, current: Principal
+        self,
+        batch_id: uuid.UUID,
+        data: BatchExecute,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
     ) -> dict[str, Any]:
         result = None
-        async with self.planning.catalogue.write() as session:
+        async with self.planning.catalogue.write(existing) as session:
             row, profile, items, plans = await self.owned(session, batch_id, current)
             receipt = fingerprint(data.model_dump(mode="json", exclude={"version"}))
             if row.state == "executed":
@@ -294,6 +373,9 @@ class Batches:
                 return await self.view(session, row)
             if row.state != "authorized" or row.version != data.version:
                 raise conflict("batch_not_authorized")
+            # Fence worker admission before attaching existing transfers to a sequence.
+            # The queue never takes owner/profile/transfer locks under this lock.
+            await session.execute(text("SELECT pg_advisory_xact_lock(719001)"))
             if not set(data.resources) <= {p.episode_id for p in plans}:
                 raise AppError(
                     422, "batch_resource_mismatch", "Resources must belong to planned episodes."
@@ -301,17 +383,17 @@ class Batches:
             if await self.fresh(session, row, profile, items, plans, "authorized"):
                 for plan in plans:
                     item = next(i for i in items if i.plan_id == plan.id)
-                    existing = await self.existing(session, profile.id, plan.episode_id)
-                    if existing:
-                        item.transfer_id = existing.id
+                    accepted = await self.existing(session, profile.id, plan.episode_id)
+                    if accepted:
+                        item.transfer_id = accepted.id
                         item.disposition = (
                             "already_downloaded"
-                            if existing.state == "completed"
+                            if accepted.state == "completed"
                             else "already_requested"
                         )
                         # A batch item can also be executed through the single-plan API.
                         # Only cancel an unused duplicate plan, never its accepted transfer's plan.
-                        if existing.plan_id != plan.id:
+                        if accepted.plan_id != plan.id:
                             plan.state, plan.version = "cancelled", plan.version + 1
                         continue
                     resource_id = data.resources.get(plan.episode_id)
@@ -331,6 +413,9 @@ class Batches:
                     row.version + 1,
                     receipt,
                 )
+                await session.flush()
+                if row.sequential:
+                    await validate_enrollment(session, profile.id, row.title_id)
                 audit(session, "batch.executed", current.user.id, row.id)
                 result = await self.view(session, row)
         if result is None:
@@ -357,24 +442,79 @@ class Batches:
             audit(session, "batch.cancelled", current.user.id, row.id)
             return await self.view(session, row)
 
+    async def skip(
+        self,
+        batch_id: uuid.UUID,
+        data: BatchSkip,
+        current: Principal,
+        *,
+        existing: AsyncSession | None = None,
+    ) -> dict[str, Any]:
+        async with self.planning.catalogue.write(existing) as session:
+            row, profile, items, _ = await self.owned(session, batch_id, current)
+            if row.state != "executed" or not row.sequential or row.version != data.version:
+                raise conflict("batch_not_executed")
+            if row.sequence_suspended:
+                raise conflict("batch_restore_review_required")
+            item = next((i for i in items if i.episode_id == data.episode_id), None)
+            if not item or item.skipped:
+                raise conflict("batch_item_not_skippable")
+            await session.execute(text("SELECT pg_advisory_xact_lock(719001)"))
+            if item.transfer_id:
+                transfer = await session.get(Transfer, item.transfer_id)
+                assert transfer
+                job = await session.get(Job, transfer.job_id) if transfer.job_id else None
+                if (job and job.state in {"queued", "running"}) or (
+                    transfer.state
+                    not in {
+                        "paused",
+                        "failed",
+                        "cancelled",
+                        "completed",
+                    }
+                    and not (job and job.state == "failed")
+                ):
+                    raise conflict("stop_download_before_skipping")
+            item.skipped, row.version = True, row.version + 1
+            await session.flush()
+            await validate_enrollment(session, profile.id, row.title_id)
+            audit(
+                session,
+                "batch.episode_skipped",
+                current.user.id,
+                row.id,
+                episode_id=str(item.episode_id),
+            )
+            return await self.view(session, row)
+
     async def view(self, session: AsyncSession, row: DownloadBatch) -> dict[str, Any]:
         items = (
             await session.scalars(
-                select(BatchItem).where(BatchItem.batch_id == row.id).order_by(BatchItem.episode_id)
+                select(BatchItem)
+                .where(BatchItem.batch_id == row.id)
+                .order_by(BatchItem.position, BatchItem.episode_id)
             )
         ).all()
-        values = []
+        values: list[dict[str, Any]] = []
         for item in items:
             plan = await session.get(DownloadPlan, item.plan_id) if item.plan_id else None
             transfer = await session.get(Transfer, item.transfer_id) if item.transfer_id else None
             values.append(
                 {
                     "episode_id": item.episode_id,
+                    "position": item.position,
+                    "label": item.order_label,
+                    "skipped": item.skipped,
                     "disposition": item.disposition,
                     "plan": PlanView.model_validate(plan) if plan else None,
                     "transfer": await self.downloads.view(session, transfer) if transfer else None,
                 }
             )
+        first = (
+            await head(session, row.profile_id, row.title_id)
+            if row.sequential and row.state == "executed" and not row.sequence_suspended
+            else None
+        )
         return {
             "id": row.id,
             "profile_id": row.profile_id,
@@ -386,4 +526,21 @@ class Batches:
             "expires_at": row.expires_at,
             "selection": row.request,
             "items": values,
+            "sequence": {
+                "mode": "sequential" if row.sequential else "legacy",
+                "suspended": row.sequence_suspended,
+                "total": len(items),
+                "completed": sum(
+                    v["transfer"] is not None
+                    and v["transfer"].state == "completed"
+                    and not v["skipped"]
+                    for v in values
+                ),
+                "skipped": sum(i.skipped for i in items),
+                "gaps": [
+                    i.episode_id for i in items if i.disposition == "blocked" and not i.skipped
+                ],
+                "next_episode_id": first["episode_id"] if first else None,
+                "next_label": first["order_label"] if first else None,
+            },
         }

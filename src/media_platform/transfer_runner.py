@@ -56,7 +56,8 @@ class Runner:
 
     async def run(self, transfer_id: uuid.UUID, claim: Claim) -> dict[str, Any]:
         try:
-            return await self._run(transfer_id, claim)
+            async with self.downloads.transfer_slot(transfer_id, claim):
+                return await self._run(transfer_id, claim)
         except Deferred:
             await self.downloads.checkpoint(
                 transfer_id, claim, state="queued", bytes_per_second=0, error_code="schedule_wait"

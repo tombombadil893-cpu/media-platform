@@ -1,0 +1,11 @@
+{
+  "application": "0.14.0",
+  "schema": "0014_guided_chat",
+  "wheel": "/home/media-dev/media-platform-builds/media_platform-0.14.0-py3-none-any.whl",
+  "wheel_sha256": "14fc197242db6072aa75e5832df3610cf1f4b34263cbd598753df6c5c33c05bf",
+  "source_package_files_match": 84,
+  "configuration_defaults": "both disabled; no endpoints, credential paths or Gemini model",
+  "ruff": "passed",
+  "format": "passed",
+  "mypy_modules": 66
+}

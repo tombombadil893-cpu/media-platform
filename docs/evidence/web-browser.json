@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-26T16:12:12.841469+00:00",
+  "environment": "Isolated PostgreSQL and generated media; never household records",
+  "browser": "Chromium in-app browser",
+  "desktop": "default viewport",
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "horizontal_overflow": false,
+    "viewport_reset": true
+  },
+  "checks": [
+    "cookie login and logout",
+    "unified Anime catalogue with availability filters",
+    "retained Watched labels",
+    "profile preferences save with confirmation",
+    "per-title policy view",
+    "profile sharing controls load",
+    "sequential batch prepare, challenge and atomic confirmation",
+    "generated HTTP worker download completed",
+    "native video decoded to end at 4.0315 seconds without error",
+    "viewing history and watched badge persisted",
+    "admin accounts/providers/metadata/storage/schedule/integrations/backups/system/audit loaded",
+    "mobile navigation sheet and title selectors",
+    "no browser console warnings or errors in final checks"
+  ],
+  "fixture_audio_is_not_speech_evidence": true,
+  "screenshots": [
+    "web/home-desktop.jpg",
+    "web/title-desktop.jpg",
+    "web/anime-mobile.jpg",
+    "web/title-mobile.jpg"
+  ]
+}

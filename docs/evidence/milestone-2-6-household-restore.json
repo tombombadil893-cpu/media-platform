@@ -1,0 +1,26 @@
+{
+  "schema": "0013_sequences",
+  "counts": {
+    "users": 1,
+    "profiles": 1,
+    "policies": 2,
+    "watches": 0,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "assistant_quarantined": true,
+  "chat_actions_invalidated": true,
+  "sequences_suspended": true,
+  "status": "passed",
+  "isolated_cluster": true,
+  "source_counts_preserved": true,
+  "all_constraints_valid": true,
+  "source_database_untouched": true,
+  "work_directory": "/home/media-dev/media-platform-restores/run-0535916f7ac048008ac354819709889f",
+  "backup": "/var/backups/media-platform/backup-20261126T105732Z-554f1ed1",
+  "temporary_postgres_stopped": true
+}

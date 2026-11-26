@@ -60,6 +60,8 @@ class TransferView(Output):
     completed_at: datetime | None
     attempts: int = 0
     job_state: str | None = None
+    waiting_for_episode_id: uuid.UUID | None = None
+    waiting_for_label: str | None = None
 
 
 class AssetView(Output):

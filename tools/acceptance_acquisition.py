@@ -136,8 +136,15 @@ def workflow(a, bot, report):
     )
     require(transfer["id"] in command("/library"), "chat library receipt")
     require(a.watch in command("/watches"), "watch list")
-    require("future_only" in command(f"/watchmode {a.watch} 2 future_only"), "versioned watch mode")
-    require("enabled False" in command(f"/unwatch {a.watch} 3"), "disable watch")
+    review = command(f"/watchmode {a.watch} 2 future_only")
+    require(
+        "future_only" in command(re.search(r"/approve [^\n]+", review).group()),
+        "versioned watch mode",
+    )
+    review = command(f"/unwatch {a.watch} 3")
+    require(
+        "enabled False" in command(re.search(r"/approve [^\n]+", review).group()), "disable watch"
+    )
     require(
         a.rows("SELECT automatic, enabled FROM watches WHERE id=%s", (a.watch,))[0]
         == (False, False),

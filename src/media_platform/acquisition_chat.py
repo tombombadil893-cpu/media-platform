@@ -217,15 +217,10 @@ class AcquisitionChat:
                 current,
             )
             return f"Download {transfer.state}; version {transfer.version}. /status {transfer.id}"
-        if kind == "acq_watch":
-            row = await service.tracking.set_watch(
-                profile, WatchSet.model_validate(payload), current
+        if kind in {"acq_watch", "acq_change"}:
+            raise AppError(
+                409, "chat_review_required", "Review and approve this monitoring change."
             )
-            return f"Watch {row.id}; version {row.version}; {row.monitoring_mode}; automatic off."
-        if kind == "acq_change":
-            data = WatchChange.model_validate({k: v for k, v in payload.items() if k != "watch_id"})
-            row = await service.change_watch(profile, uuid.UUID(payload["watch_id"]), data, current)
-            return f"Watch {row.id}; version {row.version}; enabled {row.enabled}; {row.monitoring_mode}."
         rows = await service.watches(profile, current)
         return (
             "\n\n".join(

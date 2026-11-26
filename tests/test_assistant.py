@@ -168,6 +168,22 @@ async def no_effects(db):
             assert await session.scalar(select(func.count()).select_from(model)) == 0, model
 
 
+@pytest.mark.parametrize(
+    "action, command",
+    [
+        ("show_health", "/health"),
+        ("show_storage", "/storage"),
+        ("show_missing", "/missing"),
+        ("show_upcoming", "/upcoming"),
+    ],
+)
+async def test_summary_proposals_only_offer_commands(assistant, gemini, db, action, command):
+    gemini.proposal = {"action": action}
+    result = await propose(assistant)
+    assert result["command"] == command and result["execution"] == "human_review_required"
+    await no_effects(db)
+
+
 async def test_disabled_assistant_has_no_outbound_io_or_receipts(
     setup, db, settings, monkeypatch, client
 ):

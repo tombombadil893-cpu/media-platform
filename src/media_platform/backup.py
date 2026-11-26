@@ -305,6 +305,8 @@ def restore_database(bundle: Path, target: Settings) -> dict[str, Any]:
         target,
         """BEGIN;
 UPDATE auth_sessions SET revoked_at=clock_timestamp() WHERE revoked_at IS NULL;
+UPDATE playback_sessions SET closed_at=clock_timestamp(), state='closed', version=version+1 WHERE closed_at IS NULL;
+UPDATE viewing_progress SET active_session_id=NULL;
 UPDATE provider_feeds SET enabled=false, version=version+1;
 UPDATE watches SET enabled=false, version=version+1;
 UPDATE job_attempts SET outcome='interrupted', error_code='restore_review_required', finished_at=clock_timestamp() WHERE outcome='running';
@@ -320,6 +322,11 @@ UPDATE telegram_events SET state='dropped', reply=NULL, payload='{}'::jsonb WHER
 INSERT INTO assistant_control (id,suspended,next_allowed_at) VALUES (1,true,clock_timestamp())
   ON CONFLICT (id) DO UPDATE SET suspended=true;
 UPDATE assistant_turns SET state='invalidated', proposal='{}'::jsonb, error_code='restore_review_required';
+UPDATE chat_actions SET state='invalidated', token_hash=NULL, result=NULL;
+UPDATE download_batches SET sequence_suspended=true WHERE sequential;
+UPDATE chat_menus SET token_hash=NULL, options='[]'::jsonb, results='{}'::jsonb;
+UPDATE metadata_snapshots SET document='{}'::jsonb, expires_at=clock_timestamp();
+UPDATE telegram_events SET markup=NULL;
 COMMIT;""",
     )
     counts = json.loads(

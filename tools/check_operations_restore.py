@@ -94,7 +94,7 @@ def main():
         assert sql(target, "SELECT count(*) FROM pg_constraint WHERE NOT convalidated;") == "0"
         assert sql(target, "SELECT count(*) FROM provider_feeds WHERE enabled;") == "0"
         assert sql(target, "SELECT count(*) FROM watches WHERE enabled;") == "0"
-        if SCHEMA_REVISION == "0011_assistant":
+        if int(SCHEMA_REVISION.split("_")[0]) >= 11:
             assert sql(target, "SELECT suspended FROM assistant_control WHERE id=1;") == "t"
             assert (
                 sql(
@@ -104,6 +104,71 @@ def main():
                 == "0"
             )
             report["assistant_quarantined"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 12:
+            assert (
+                sql(
+                    target,
+                    "SELECT count(*) FROM chat_actions WHERE state <> 'invalidated' OR token_hash IS NOT NULL OR result IS NOT NULL;",
+                )
+                == "0"
+            )
+            report["chat_actions_invalidated"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 13:
+            assert (
+                sql(
+                    target,
+                    "SELECT count(*) FROM download_batches WHERE sequential AND NOT sequence_suspended;",
+                )
+                == "0"
+            )
+            report["sequences_suspended"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 14:
+            assert (
+                sql(
+                    target,
+                    "SELECT count(*) FROM chat_menus WHERE token_hash IS NOT NULL OR options <> '[]'::jsonb OR results <> '{}'::jsonb",
+                )
+                == "0"
+            )
+            assert (
+                sql(target, "SELECT count(*) FROM telegram_events WHERE markup IS NOT NULL") == "0"
+            )
+            report["guided_menus_invalidated"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 16:
+            assert (
+                sql(
+                    target,
+                    "SELECT count(*) FROM metadata_snapshots WHERE document <> '{}'::jsonb OR expires_at > clock_timestamp();",
+                )
+                == "0"
+            )
+            assert sql(target, "SELECT count(*) FROM metadata_documents;") == sql(
+                settings, "SELECT count(*) FROM metadata_documents;"
+            )
+            report["metadata_approvals_invalidated"] = True
+            report["metadata_documents_preserved"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 17:
+            assert sql(target, "SELECT count(*) FROM transfer_notices;") == sql(
+                settings, "SELECT count(*) FROM transfer_notices;"
+            )
+            report["transfer_notice_receipts_preserved"] = True
+        if int(SCHEMA_REVISION.split("_")[0]) >= 18:
+            assert (
+                sql(target, "SELECT count(*) FROM playback_sessions WHERE closed_at IS NULL;")
+                == "0"
+            )
+            assert (
+                sql(
+                    target,
+                    "SELECT count(*) FROM viewing_progress WHERE active_session_id IS NOT NULL;",
+                )
+                == "0"
+            )
+            for table in ("title_preferences", "viewing_progress"):
+                assert sql(target, f"SELECT count(*) FROM {table};") == sql(
+                    settings, f"SELECT count(*) FROM {table};"
+                )
+            report["viewing_history_preserved_players_closed"] = True
         report.update(
             status="passed",
             isolated_cluster=True,

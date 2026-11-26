@@ -22,8 +22,14 @@ INSTRUCTION = (
     "search_provider only when the user requests provider search. "
     "For a supplied episode, review_candidate may reference only an eligible listed cN candidate. "
     "Saved policy cannot be relaxed. If no eligible candidate fits, use explain_options. "
-    "Use clarify for missing context or unsupported requests such as changing permissions, "
-    "policies, mappings, files, watches or download state. Output only the requested JSON shape."
+    "Use discover_plot with short English plot keywords for plot-based discovery; similar_titles with a title name for comparisons. "
+    "request_batch proposes title/season/episode selection; use batch_mode missing for missing episodes, all_known for the known season, otherwise choose. "
+    "Never invent a season or episode number. find_missing may optionally name a title; check_dub names a title for current release inspection. "
+    "manage_watch proposes a guided review for the named title, optionally a monitoring_mode. manage_preferences opens a title or anime/movie/tv default review. "
+    "These are navigation intents only; they change nothing and grant no automatic downloads. "
+    "show_largest requests a locally computed administrator-only storage breakdown; show_diagnostics and show_calendar request local snapshots. "
+    "No private storage, watch history or catalogue prose is supplied to you. Never fabricate answers. "
+    "Use clarify for unsupported requests such as source permissions, identity mappings, file deletion or direct download execution. Output only the requested JSON shape."
 )
 
 

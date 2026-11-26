@@ -18,6 +18,10 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+node_modules/
+/src/media_platform/web_static/
+!docs/design/website-prototype/dist/
+!docs/design/website-prototype/dist/**
 
 # Private deployment settings and backup/credential material
 /config.toml

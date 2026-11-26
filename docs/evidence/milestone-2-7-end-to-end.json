@@ -1,0 +1,69 @@
+{
+  "timestamp": "2026-11-26T11:32:27.799644+00:00",
+  "application": "0.14.0",
+  "schema": "0014_guided_chat",
+  "status": "passed",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "installed_wheel": true,
+  "work_directory": "/home/media-dev/media-platform-acceptance/phase2-52b856dce401e3cd",
+  "real_external_services_or_media": false,
+  "harness_hashes": {
+    "acceptance_phase2.py": "f0bab99d4c9c3ae10b6f88a919a47f885e7e436125f24f227815759aebd55670",
+    "acceptance_assistant.py": "4cb5b40d3ecdab1bc3ce59d5c75f4fc527c330d8a0912196f7bf6a45bb3b9d5e",
+    "acceptance_platform.py": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578"
+  },
+  "workflow": {
+    "ambiguous_titles_explicit": true,
+    "strict_dub_and_profile_isolation": true,
+    "ai_creates_zero_plans_or_transfers": true,
+    "explicit_confirmation": true,
+    "versioned_pause_resume": true,
+    "parent_crash_child_stopped": true,
+    "checkpoint_bytes": 524288,
+    "range_resume": true,
+    "job_attempts": [
+      "expired",
+      "succeeded"
+    ],
+    "verified_import": true,
+    "duplicate_confirmation_one_transfer": true,
+    "notify_only_watch": true,
+    "monitoring_review_restart_and_replay": true,
+    "cancellation_review_and_stale_rejection": true,
+    "completion_notices": 1
+  },
+  "chat_summaries": {
+    "health": true,
+    "admin_storage_redacted": true,
+    "member_storage_forbidden": true,
+    "synopsis_review_and_spoilers": true,
+    "synopsis_complete_pagination": true,
+    "missing_upcoming_profile_scoped": true,
+    "snapshots_labelled": true,
+    "no_extra_transfers": true
+  },
+  "failures": {
+    "model_outage_ordinary_controls_work": true,
+    "model_calls": 3,
+    "no_automatic_model_retries": true,
+    "bot_retry_after_respected": true,
+    "uncertain_delivery_not_replayed": true,
+    "revoked_profile_silent": true
+  },
+  "restore": {
+    "backup_validated": true,
+    "profiles_policies_history_preserved": true,
+    "source_database_and_media_untouched": true,
+    "old_sessions_revoked": true,
+    "unsent_reply_dropped": true,
+    "assistant_proposals_invalidated": true,
+    "chat_actions_invalidated": true,
+    "both_integrations_blocked_before_network": true,
+    "explicit_review_then_fresh_pairing": true,
+    "fresh_request_only": true,
+    "automatic_work_disabled": true
+  },
+  "redaction": "passed",
+  "temporary_processes_stopped": true,
+  "duration_seconds": 168.73
+}

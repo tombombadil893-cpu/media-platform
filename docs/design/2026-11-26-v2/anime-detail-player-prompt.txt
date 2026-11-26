@@ -1,0 +1,38 @@
+Generated with the built-in imagegen tool. Image 1: previous full-height detail mockup (edit target). Image 2: user-supplied player screenshot (layout reference). Static design only; no application code generated.
+
+Use case: ui-mockup / precise design edit.
+INPUTS:
+Image 1 is the EDIT TARGET: the existing full-height "Summer in Orbit" anime detail page in the Media app.
+Image 2 is a PLAYER LAYOUT REFERENCE ONLY, supplied by the user: episode selection and Next/source controls along the top of a large video player, standard playback controls at the bottom.
+USER REQUEST: Replace the entire episode-card list/grid with a large embedded player arranged like Image 2. Keep the established app styling. Show the complete revised anime detail page from top to footer in ONE full-height image. Do not generate Home, library, extra pages or multiple variants.
+
+PRESERVE from Image 1:
+The Media sidebar, navigation with Anime selected, top search/profile bar, charcoal/ivory/warm amber palette, shadcn/ui-style controls, Summer in Orbit branding, original blue-sky astronomer/radio-observatory artwork, hero poster and title information, revealed Synopsis, audio/quality and monitoring summary cards, Similar themes row, and footer. Keep the fictional story and artwork. No new branding. Keep the "1 of 12 downloaded" example. Typography should be sharp and readable. Use matte surfaces, subtle 1px borders, 8px corners, solid amber primary accents and clean Lucide-style outline icons.
+
+REPLACE the entire "Episodes" section and its twelve cards:
+Remove ALL twelve episode cards, all episode thumbnails outside the player, Select episodes toolbar and the episode-grid instructions. Do not leave a shortened list, horizontal episode-card strip or duplicate episode table anywhere.
+In their place put a section heading "Watch" with a quiet supporting line "Season 1 · Episode 1 — First Signal".
+Under the heading place a LARGE, broad 16:9 EMBEDDED VIDEO PLAYER that dominates the central portion of the page. Its visual interaction hierarchy closely follows reference Image 2, restyled for this app. The player has a restrained near-black border/background, not a separate checkout panel. It displays an ORIGINAL anime scene from Summer in Orbit: the young astronomy enthusiast standing beside the coastal observatory at blue hour, warm light in the observatory windows. Do not copy the snow scene or character from Image 2. No captions, Japanese watermark, provider logos, ads or unrelated imagery.
+
+PLAYER TOP TOOLBAR:
+A slim dark bar inside the player's top edge, with compact shadcn Select/outline Button controls aligned horizontally, closely analogous to the reference:
+- "Season 1" with dropdown chevron.
+- "Episode 1" with dropdown chevron.
+- "Next" with right chevron.
+- "Russian DUB · Example studio" with dropdown chevron.
+Keep the DUB/source selection on this top toolbar, not in an episode list or big form. At far right a small subtle badge "Local file". No open dropdown overlay in this resting view. All episode choices would be inside the dropdown.
+
+PLAYER BOTTOM CONTROLS:
+A bottom black translucent control strip matching the reference's functional layout but using the app's amber accent.
+Left-to-right: clearly recognizable Play triangle, current time "00:02", a long horizontal seek Slider with tiny amber played segment and muted buffered segment, total duration "24:10", volume icon plus short volume slider, subtitles icon, a Select labelled "1080p · Original", settings gear, picture-in-picture icon and fullscreen icon. No 360p default or automatic downgrade label. No large fake loading spinner. Playback is paused near the start; only Play is shown, not simultaneous contradictory Pause.
+Controls must be readable and sensibly spaced, not dozens of random icons. The player has genuine 16:9 proportions and normal player framing.
+
+BELOW PLAYER:
+One compact, understated information/action row:
+"From your library · Russian DUB · AniLiberty"
+and a right-aligned outline Button with download icon "Manage downloads".
+This action leads to the separately reviewed acquisition workflow; no confirmation drawer is open. Do not imply that the episode selector automatically downloads unavailable episodes or embeds a third-party streaming site. The screenshot should simply show a local downloaded episode ready to play.
+Then continue directly to the EXISTING Audio & quality and Follow this anime cards, followed by the existing Similar themes posters and full footer. Maintain their sample values and clearly legible review actions. Remove the old sequential-download info banner from the viewing area; it belongs in download management.
+
+COMPOSITION:
+One FULL-PAGE, tall portrait desktop-app mockup, approximately 1536 x 2400 pixels, showing all sections with no cropped bottom. The overall page can be shorter than Image 1 now that twelve cards are removed; do not stretch empty space to preserve the old height. Keep sensible 32px gutters and comfortable spacing. Main content at least 75% of image width. The embedded video should be visually large and central; it must not become a tiny card or an episode thumbnail. Do not change the rest of the approved page layout unnecessarily. Tiny footer "Design concept · Sample content · Planned interface".

@@ -75,6 +75,8 @@ def bot():
                 result = {"url": state.webhook}
             elif method == "getUpdates":
                 result = [u for u in state.updates if u["update_id"] >= payload["offset"]]
+            elif method == "answerCallbackQuery":
+                result = True
             else:
                 state.sends.append(payload)
                 result = {"message_id": len(state.sends)}
@@ -317,6 +319,14 @@ async def test_controls_reuse_existing_versions_and_ignore_replayed_updates(
     for number, action in ((3, "resume"), (4, "cancel")):
         bot.updates = [message(number, f"/{action} {d.transfer.id} {version}")]
         await worker.cycle()
+        if action == "cancel":
+            import re
+
+            async with db.sessions() as session:
+                assert (await session.get(Transfer, d.transfer.id)).state == "queued"
+            approval = re.search(r"/approve [^\n]+", bot.sends[-1]["text"]).group()
+            bot.updates = [message(5, approval)]
+            await worker.cycle()
         async with db.sessions() as session:
             row = await session.get(Transfer, d.transfer.id)
             assert row.state == ("queued" if action == "resume" else "cancelled")

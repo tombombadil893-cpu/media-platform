@@ -1,5 +1,7 @@
 # Optional Gemini assistant — Milestone 2.3
 
+This page retains the initial assistant contract; [0.15.0 pre-UI controls](pre-ui-controls.md) add guided batch/watch/preferences intents and locally computed retrieval, storage and schedule answers.
+
 Application 0.11.0 adds **read-only structured proposals** through the API and optional Telegram controls. Gemini and Telegram remain disabled and unconfigured on the household installation. No endpoint, personal key, destination or Gemini model is built into the defaults. Core search, policies, watches and downloads work independently of the assistant.
 
 ## What the assistant can suggest
@@ -8,6 +10,7 @@ Application 0.11.0 adds **read-only structured proposals** through the API and o
 - A release to review from the explicitly supplied canonical episode's current candidate options.
 - Opening the episode's options to inspect eligibility/rejection reasons.
 - Opening downloads, library or watches.
+- Opening health, administrator-only storage, missing episodes or upcoming announcements (0.12.0). These are navigation suggestions; the model receives no corresponding private summaries and ordinary command authorization still applies.
 - A fixed clarification when an episode is missing, the request is unclear, or an action is unsupported.
 
 Gemini cannot create identities/mappings, grant permissions, change policy, add watches, control transfers or confirm downloads. Its response is parsed into a strict allowlisted contract; arbitrary commands, tool calls, URLs, extra fields and invented candidate references are rejected. No raw model explanation is rendered as an application instruction. The application builds the next command itself from validated data.
@@ -77,3 +80,7 @@ The default allowance is twenty requests per hour per owner, shared across that 
 Schema `0011_assistant` adds `assistant_control` and `assistant_turns`. Restore suspends assistant calls, invalidates prior proposals and revokes sessions before use. Operator review/reactivation and new user input are required; restored requests never resume themselves. Populated assistant state refuses a lossy downgrade. API/bot shutdown, installation and backups retain the existing native maintenance workflow. Keys remain outside ordinary metadata bundles and must be managed separately.
 
 Development acceptance uses local simulated Gemini/Bot HTTP services and original generated media. It validates protocol handling and application boundaries, not the language quality or availability of a real Gemini model.
+
+## Broader guided intents in 0.15.0
+
+Validated batch/missing/DUB, plot/similar, calendar, watch and preferences intents now open the existing guided selection/review flow. Exact title/episode mapping and separate acquisition/automation approval remain mandatory. `/assist TURN_ID` resumes a current actor/profile/session-bound proposal. Administrator storage and diagnostics answers are computed from local records, with no private totals or synopsis prose sent as model context. Plot/similar results use current reviewed English metadata and may be empty. See the [pre-UI controls](pre-ui-controls.md) for commands, limits and evidence. Live model quality remains untested while Gemini is unconfigured.

@@ -25,6 +25,7 @@ class AnimeSelection(Input):
 class FeedSet(Input):
     adapter: Literal["manifest_v1", "aniliberty_v1"] = "manifest_v1"
     anime_selection: AnimeSelection | None = None
+    anime_selections: list[AnimeSelection] = Field(default_factory=list, max_length=200)
     record_id: uuid.UUID
     version: int = Field(default=0, ge=0)
     endpoint: SecretStr = Field(min_length=1, max_length=8192)
@@ -39,8 +40,36 @@ class FeedSet(Input):
 
     @model_validator(mode="after")
     def permission(self) -> FeedSet:
-        if (self.adapter == "aniliberty_v1") != (self.anime_selection is not None):
+        if self.anime_selection and self.anime_selections:
+            raise ValueError("Use one selection form, not both")
+        selections = self.reviewed_selections
+        if (self.adapter == "aniliberty_v1") != bool(selections):
             raise ValueError("AniLiberty requires a reviewed episode and torrent file selection")
+        if selections:
+            keys = [(s.episode_id, s.torrent_id, s.file_index) for s in selections]
+            if (
+                len(keys) != len(set(keys))
+                or len({s.release_id for s in selections}) != 1
+                or len({s.torrent_id for s in selections}) > 8
+            ):
+                raise ValueError(
+                    "Choose unique episode/file selections from one release and at most eight torrents"
+                )
+            episode_numbers: dict[uuid.UUID, int] = {}
+            selected_files: dict[tuple[int, int], uuid.UUID] = {}
+            for selection in selections:
+                if (
+                    selection.episode_id in episode_numbers
+                    and episode_numbers[selection.episode_id] != selection.ordinal
+                ):
+                    raise ValueError("One source episode cannot have conflicting ordinals")
+                key = (selection.torrent_id, selection.file_index)
+                if key in selected_files and selected_files[key] != selection.episode_id:
+                    raise ValueError(
+                        "One torrent file cannot be mapped to different source episodes"
+                    )
+                episode_numbers[selection.episode_id] = selection.ordinal
+                selected_files[key] = selection.episode_id
         if self.adapter == "aniliberty_v1" and not self.trust_release_metadata:
             raise ValueError("AniLiberty voice evidence requires explicit publisher trust")
         now = datetime.now(UTC)
@@ -61,6 +90,10 @@ class FeedSet(Input):
             ):
                 raise ValueError("Use a public HTTPS evidence URL without credentials or query")
         return self
+
+    @property
+    def reviewed_selections(self) -> list[AnimeSelection]:
+        return [self.anime_selection] if self.anime_selection else self.anime_selections
 
 
 class FeedState(Input):

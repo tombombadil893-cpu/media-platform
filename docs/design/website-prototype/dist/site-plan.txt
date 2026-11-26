@@ -1,0 +1,943 @@
+MEDIAHOUSE — COMPLETE WEBSITE PLAN
+26 November 2026
+40 screen templates + 2 anime title-state variants + design map
+
+DESIGN ONLY. No application code or runtime changes.
+
+ANIME REVISION: One combined catalogue. Downloaded badges mark local files; Watched badges remain after completed titles have no local files. No separate discovery destination.
+Title-state examples: anime-detail-unavailable.html and anime-detail-watched.html
+
+SHARED ELEMENTS
+- Default theme applied across every page through one design-only token definition. Appearance shows the current theme; additional themes are reserved for the user's later designs.
+- Desktop Sidebar with Home, Anime, Movies, TV, Watchlist, Downloads and secondary calendar/notifications/history/devices/assistant links.
+- Top search, current profile/account menu, notification action, breadcrumbs where nested; Settings and server-status affordance.
+- Skip-to-content link, semantic headings, visible focus, native labelled inputs, text-plus-icon status, reduced-motion support and responsive navigation.
+- Admin pages visibly role-labelled; real authority checks remain server-side. Profile switching never merges viewing progress.
+- Review/confirmation, expiry/staleness, busy/empty/error states and success feedback; no optimistic false success for destructive actions.
+- Static prototype ribbon, Design map and page-spec links. These review-only controls are not product UI.
+
+BOUNDARIES
+- This is a complete page-template plan and linked HTML/CSS design prototype, not a running media application.
+- Each canonical title/profile/transfer reuses a template. Do not create a unique HTML file for every real catalogue item.
+- Embedded player replaces the rejected episode grid. Fullscreen/PiP and audio/seek affordances are design states; no playable media or backend is loaded.
+- HTML links navigate; native controls and details disclose content. Filters, playback, saving and acquisition are not implemented and cannot affect the app.
+- No JavaScript, application imports, API calls, external fonts/CDNs, analytics, live credentials, real messages or model calls.
+- Telegram, Gemini and metadata remain unconfigured on the household server. Movie/TV acquisition is explicitly unconfigured; sample local libraries do not imply providers exist.
+- Viewing history, playback sessions, device pairing and some web setup flows require later backend/UI implementation; they are planned screens.
+- Physical deployment, off-host/media backup choices and broad maintenance/adoption/retention remain documented follow-up work.
+- No standalone Android/TV/desktop client screens in this website plan. Device support can expose future clients when actually implemented.
+
+========================================================================
+01. Sign in [login.html]
+Enter the private household application.
+Group: Access
+Access: Unauthenticated
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. App identity and local-server indicator
+  2. Username label/input
+  3. Password label/input with visibility affordance
+  4. Sign-in action
+  5. Generic authentication error
+  6. Session-expired explanation
+  7. Local administrator recovery guidance; no invented email reset
+  8. First-run setup link only while uninitialized
+  9. Privacy note and keyboard focus
+
+States: Empty | Submitting | Invalid credentials | Rate limited | Server unavailable | Session expired
+Dialogs/behavior: No external social login or public registration
+
+========================================================================
+02. First-run setup [setup.html]
+Initialize a new installation with the local administrator.
+Group: Access
+Access: Local setup authority
+Readiness: Existing CLI foundations; web setup orchestration planned
+
+Required elements:
+  1. Step indicator
+  2. Local setup authorization/code
+  3. Administrator name/password/confirmation
+  4. Server label and timezone
+  5. First profile
+  6. Storage roots with identity/access/capacity checks
+  7. Optional integrations skipped by default
+  8. Configuration review
+  9. Complete setup action
+  10. Retry/back navigation
+
+States: Uninitialized | Validation failures | Storage unavailable | Already initialized redirect | Complete
+Dialogs/behavior: Review changes; stale review; success/error feedback
+
+========================================================================
+03. Choose a profile [profiles.html]
+Select an owned viewing profile without conflating it with an account.
+Group: Access
+Access: Profile owner
+Readiness: Profile foundations exist; viewing-state UX planned
+
+Required elements:
+  1. Account identity
+  2. Profile avatar/name cards
+  3. Last-used profile
+  4. Choose-profile action
+  5. Manage profiles link
+  6. Add/edit profile fields
+  7. Profile language and subtitle preferences
+  8. Sign out
+  9. Clear profile-isolation explanation
+
+States: One profile | Multiple profiles | No accessible profile | Revoked ownership
+Dialogs/behavior: Create/edit profile review; account sign out
+
+========================================================================
+04. Home [index.html]
+Resume viewing and see relevant library activity.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Library/download core exists; playback progress and resume planned
+
+Required elements:
+  1. Shared sidebar/header/profile switcher
+  2. Cinematic resume hero and title
+  3. Season/episode and selected audio/quality
+  4. Resume and view-title actions
+  5. Playback progress
+  6. Continue Watching rail
+  7. Recently Added posters
+  8. New-episode notices
+  9. Compact active-download card and queue link
+  10. Quiet server status
+  11. Empty-library call to browse
+
+States: Populated | Empty library | No watch progress | Provider offline with local playback available
+Dialogs/behavior: Title navigation; playback unavailable
+
+========================================================================
+05. Search [search.html]
+Find exact local identities across media kinds.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Search input/query
+  2. All/Anime/Movies/TV tabs
+  3. Result count
+  4. Title/year/type/poster results
+  5. Alias or matching-description context
+  6. Library availability
+  7. Filters and clear
+  8. Sort
+  9. Pagination
+  10. Optional explicit external-discovery action
+  11. Ambiguous identities stay separate
+
+States: Query empty | Results | No matches | Loading | Remote discovery unavailable
+Dialogs/behavior: Open exact title; no implicit mapping or acquisition
+
+========================================================================
+06. Anime catalogue [anime.html]
+Browse downloaded and not-downloaded anime together in one place, retaining viewing history after files are removed.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Catalogue/acquisition core exists; unified browsing aggregation and persistent viewing history require later UI/backend work
+
+Required elements:
+  1. Page title and single combined catalogue; no Library/Discover split
+  2. One search across known catalogue titles and explicit configured-source results
+  3. Genre/audio filters
+  4. Independent availability and viewing-state filters
+  5. More-filters panel: year, season, format, DUB group, quality, catalogue source and source health
+  6. Active filter chips and clear
+  7. Sort
+  8. Grid/list view
+  9. Portrait poster grid
+  10. Downloaded badge over posters with at least one local episode
+  11. Partial-season count separate from the Downloaded badge
+  12. Watched badge when completed viewing history exists but no local media remains
+  13. Unwatched nonlocal titles have no availability badge and say Not downloaded
+  14. Title, year, format and voice evidence
+  15. Profile-scoped watchlist affordance
+  16. Pagination
+  17. Source preview for unresolved identity or mapping
+  18. Reviewed plot/similar search within the same catalogue
+
+States: Mixed catalogue | Downloaded | Partially downloaded | Not downloaded | Watched with no local files | Watched and still downloaded | Filtered-empty | Unknown identity | Source offline with local titles retained | Loading
+Dialogs/behavior: More filters; exact title page; unavailable player and download-again states. Viewing completion is profile-scoped and independent of local file existence; no automatic deletion is introduced.
+
+========================================================================
+07. Anime · title & player [anime-detail.html]
+Watch and manage one canonical anime through the approved embedded-player layout.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Catalogue/acquisition core exists; streaming, playback sessions and retained viewing history planned
+
+Required elements:
+  1. Breadcrumb and poster/banner
+  2. Title/year/format/genres
+  3. Downloaded count
+  4. Play, watchlist and overflow actions
+  5. English synopsis reveal/hide and source attribution
+  6. Season selector
+  7. Episode dropdown with per-episode availability
+  8. Next navigation
+  9. DUB/version selector
+  10. Large 16:9 local-media player
+  11. Play/pause, seek, time, volume, subtitles, original quality, settings, PiP, fullscreen
+  12. Unavailable-episode panel
+  13. Manage downloads action
+  14. Per-title audio/quality summary
+  15. Monitoring summary
+  16. Related metadata matches
+
+States: Local playable | Not downloaded | Watched with files removed | Unavailable episode | Downloading | Preferred DUB pending | Unreleased | Missing file | Unsupported codec | Resume conflict | Synopsis hidden/unreviewed
+Dialogs/behavior: Track/subtitle/quality settings; expanded player; unavailable episode; reviewed download/preferences/monitoring. No episode-card grid. Download-again explicitly preserves prior watched history.
+
+========================================================================
+08. Movie library [movies.html]
+Browse movies already represented in the household library.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Generic catalogue core; movie acquisition unconfigured
+
+Required elements:
+  1. Page title
+  2. Search
+  3. Genre/year/audio/quality filters
+  4. Sort and view toggle
+  5. Portrait cards with runtime and availability
+  6. Watchlist
+  7. Empty state
+  8. Acquisition-source status; unconfigured
+  9. Pagination
+
+States: Local movies | Empty | Filtered-empty | Acquisition unconfigured
+Dialogs/behavior: Review changes; stale review; success/error feedback
+
+========================================================================
+09. Movie · title & player [movie-detail.html]
+Watch a local movie and inspect available versions.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Catalogue core; movie acquisition unconfigured; playback planned
+
+Required elements:
+  1. Poster/backdrop/title/year/runtime
+  2. Synopsis reveal and attribution
+  3. Play/watchlist actions
+  4. Version/audio selection
+  5. Embedded player and full transport controls
+  6. Subtitle and original-quality choices
+  7. File availability
+  8. Audio/quality summary
+  9. Source-unconfigured message
+  10. Similar themes
+
+States: Local playable | No local file | Multiple versions | Unsupported codec | Acquisition unconfigured
+Dialogs/behavior: Track/quality settings; unavailable media; no season selector
+
+========================================================================
+10. TV library [tv.html]
+Browse local television series.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Generic catalogue core; TV acquisition unconfigured
+
+Required elements:
+  1. Page title
+  2. Search
+  3. Genre/year/status/audio filters
+  4. Sort and view toggle
+  5. Poster cards
+  6. Season and downloaded counts
+  7. Watchlist action
+  8. Acquisition-source status
+  9. Pagination
+
+States: Local series | Empty | Partial series | Source unconfigured
+Dialogs/behavior: Review changes; stale review; success/error feedback
+
+========================================================================
+11. TV · title & player [tv-detail.html]
+Watch local television episodes using the same player pattern.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Catalogue core; TV acquisition unconfigured; playback planned
+
+Required elements:
+  1. Series hero and identity
+  2. Synopsis reveal
+  3. Season selector
+  4. Episode dropdown and Next
+  5. Audio/version selector
+  6. Embedded original-quality player
+  7. Episode availability
+  8. Manage downloads with source status
+  9. Profile progress
+  10. Watchlist and monitoring
+  11. Related metadata
+
+States: Local playable | Missing episode | Source unconfigured | Unknown episode mapping
+Dialogs/behavior: Player controls; unavailable episode; exact season/episode navigation
+
+========================================================================
+12. Source preview [source-preview.html]
+Inspect source evidence before linking it to a canonical title.
+Group: Watch & browse
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Source/provider identity and observation date
+  2. Poster/title aliases/year/format
+  3. Synopsis-review status and attribution
+  4. Episode count/numbering
+  5. Existing canonical match when confirmed
+  6. Separate candidate identities
+  7. View known title action
+  8. Administrator review-mapping link
+  9. Import-observation review
+  10. Explicit acquisition-not-approved note
+
+States: Confirmed mapping | Unmapped | Ambiguous | Stale revision | Preview expired
+Dialogs/behavior: Import evidence review; link to administrator mapping workspace
+
+========================================================================
+13. Watchlist [watchlist.html]
+Organize viewing intent separately from acquisition monitoring.
+Group: Personal
+Access: Profile owner
+Readiness: Monitoring core exists; viewing-list states/progress planned
+
+Required elements:
+  1. Planned/Watching/Completed/On hold/Dropped tabs
+  2. Search and sort
+  3. Poster/title cards
+  4. Personal progress
+  5. Change viewing-status control
+  6. Monitoring mode/automatic-grant summary
+  7. Open title
+  8. Review monitoring
+  9. Remove-from-list action
+  10. Empty state
+
+States: Populated | Empty tab | Monitoring off | Preferred DUB pending
+Dialogs/behavior: Viewing-status change; remove-list confirmation; monitoring remains a separate choice
+
+========================================================================
+14. Monitoring review [watch-detail.html]
+Review a title-specific watch and its automation grant.
+Group: Personal
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Canonical title and selected feed
+  2. Existing/future/both mode
+  3. Enabled state
+  4. Notify setting
+  5. Explicit automatic-acquisition opt-in
+  6. Effective DUB/quality policy
+  7. Existing cutoff/backlog explanation
+  8. Preferred-DUB upgrade setting and retained originals
+  9. Permission/source health
+  10. Review current vs proposed values
+  11. Save/cancel
+
+States: New notify-only watch | Disabled watch | Source unavailable | Explicit automatic grant | Stale dependencies
+Dialogs/behavior: Time-limited monitoring review; automation consequence; no silent re-enable
+
+========================================================================
+15. Release calendar [calendar.html]
+Show mapped air dates and their uncertainty.
+Group: Personal
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Month/week navigation
+  2. Profile-watch/all-local-title scope
+  3. Timezone label
+  4. Calendar grid or agenda
+  5. Episode/title links
+  6. Air date with source attribution
+  7. Fresh/stale marker
+  8. Unknown schedule state
+  9. Distinguish broadcast from DUB availability
+  10. Review monitoring link
+
+States: Scheduled | No dates | Stale data | Provider unavailable | Unknown DUB timing
+Dialogs/behavior: Episode/title preview; dates do not authorize downloads
+
+========================================================================
+16. Notifications [notifications.html]
+Read durable profile events independently of external delivery.
+Group: Personal
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Unread/all/type filters
+  2. Event title/episode/DUB
+  3. Kind and timestamp
+  4. Read/unread marker
+  5. Related title/download/watch link
+  6. Mark-visible-read action
+  7. Delivery preference link
+  8. Provider recovery/failure notices
+  9. Empty state
+  10. Pagination
+
+States: Unread | Read | Empty | External delivery muted | Uncertain delivery
+Dialogs/behavior: Read markers are profile-specific; no automatic uncertain resend
+
+========================================================================
+17. Viewing & download history [history.html]
+Inspect profile viewing progress and acquisition history without exposing other profiles.
+Group: Personal
+Access: Profile owner
+Readiness: Transfer history exists; viewing history/progress planned
+
+Required elements:
+  1. Viewing/download tabs
+  2. Date and title filters
+  3. Title/episode
+  4. Progress or result
+  5. Device or source
+  6. Timestamp
+  7. Resume/open receipt action
+  8. Retained versions
+  9. Pagination
+  10. Clear-viewing-history review; never media deletion
+
+States: Viewing history | Transfer history | Empty | Failed receipt | Shared physical file
+Dialogs/behavior: Clear-viewing-history review; retention policy noted
+
+========================================================================
+18. Download manager [downloads.html]
+Understand active work, waits and failures at a glance.
+Group: Acquisition
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Active/waiting/paused/completed/attention tabs
+  2. Title filter
+  3. Current speed and remaining bytes
+  4. Grouped title batches
+  5. Per-episode state/progress
+  6. Explicit predecessor waits
+  7. Pause/resume/cancel controls
+  8. Open batch/transfer receipts
+  9. Schedule/bandwidth link
+  10. Snapshot time
+  11. History pagination
+
+States: Downloading | Queued | Verifying | Importing | Paused | Failed | Cancelled | Completed | Schedule/capacity blocked
+Dialogs/behavior: Pause/cancel review; failed predecessor holds successors; no media deletion
+
+========================================================================
+19. Review downloads [download-review.html]
+Confirm exactly the selected episodes, releases and numeric order.
+Group: Acquisition
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Canonical title/season
+  2. Episode selection checklist
+  3. Existing-download indication
+  4. DUB/provider/quality choice
+  5. Rejection reasons
+  6. Planned order
+  7. Missing/unavailable gaps
+  8. Explicit skip acknowledgement
+  9. Size/capacity summary
+  10. Permission/current-source check
+  11. Separate final confirmation
+  12. Back/cancel
+  13. Review-expiry/stale state
+
+States: Eligible | Partial selection | Gap | Existing transfer | Source/policy changed | Resource unavailable | Expired
+Dialogs/behavior: Single-use confirmation; zero acquisition before confirmation
+
+========================================================================
+20. Sequential request [batch.html]
+Inspect and control one saved ordered batch.
+Group: Acquisition
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Title and request receipt
+  2. Completed/active/waiting counts
+  3. Saved ordered positions
+  4. Shared transfer indicators
+  5. Actual progress
+  6. Predecessor explanation
+  7. Review pause/cancel
+  8. Explicit skip/review
+  9. Open individual transfer
+  10. Created/updated timestamps
+  11. Retained history
+
+States: Running | Predecessor paused/failed/cancelled | Explicitly skipped | Finished | Restore suspended
+Dialogs/behavior: Stop-before-skip; skipping does not delete or cancel shared media
+
+========================================================================
+21. Download details [transfer.html]
+Explain one transfer's progress, verification and recovery.
+Group: Acquisition
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Title/episode/source/DUB/quality
+  2. Transfer/job state and version
+  3. Bytes/speed/time estimates
+  4. Verification/import/cleanup stages
+  5. Retry/checkpoint history
+  6. Human-readable errors
+  7. Schedule/capacity wait
+  8. Current dependency/permission status
+  9. Library asset link
+  10. Pause/resume/cancel review
+
+States: Running | Verifying | Recovery | Failed | Imported/cleaned | Missing resource
+Dialogs/behavior: Versioned control review; library file preserved
+
+========================================================================
+22. Devices & playback sessions [devices.html]
+Select a device and manage independent profile playback.
+Group: Personal
+Access: Profile owner
+Readiness: Future playback-session/device-pairing work
+
+Required elements:
+  1. Current profile
+  2. Available/offline devices
+  3. Pair-device action and short-lived code
+  4. Device capabilities
+  5. Active session title/episode/position/audio/subtitles
+  6. Open or resume-on-device action
+  7. Stop session
+  8. Revoke device
+  9. Last seen
+  10. Conflict explanation
+
+States: No devices | Paired | Offline | Pairing expired | Two sessions conflict | Unsupported playback
+Dialogs/behavior: Pair approval; revoke confirmation; resume conflict. Android/TV clients are later phases.
+
+========================================================================
+23. Assistant [assistant.html]
+Make an explicit optional AI request with ordinary review boundaries.
+Group: Personal
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Connection-off state
+  2. What is sent explanation
+  3. Explicit prompt input/send
+  4. Suggested example intents
+  5. Structured result/proposal cards
+  6. Exact title selection
+  7. Review/open ordinary workflow action
+  8. Budget/cooldown/error feedback
+  9. No automatic forwarding
+  10. Plain local search alternative
+
+States: Disabled | Ready | Pending | Clarification | Proposal | Invalid output | Uncertain request | Rate limited
+Dialogs/behavior: No model authority; no silent retry; original request context is not a permanent chat transcript
+
+========================================================================
+24. Settings [settings.html]
+Locate personal preferences and administration without mixing authority.
+Group: Settings
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Personal settings group
+  2. Administration group
+  3. Searchable settings index concept
+  4. Current account/profile
+  5. Cards linking every settings page
+  6. Optional connection states
+  7. Admin-only labels
+  8. Help/version link
+
+States: Owner | Administrator | Restricted member
+Dialogs/behavior: Role gating in implementation; prototype labels admin pages
+
+========================================================================
+25. Profile & playback [profile-settings.html]
+Configure personal appearance, languages and viewing behavior.
+Group: Settings
+Access: Profile owner
+Readiness: Profile/language core; playback and persisted theme preferences planned
+
+Required elements:
+  1. Appearance section
+  2. Default theme selected with palette preview
+  3. Shared theme tokens for future user-designed themes; no alternative theme yet
+  4. Profile avatar/name
+  5. Preferred audio/subtitle language
+  6. Spoiler protection
+  7. Default profile
+  8. Resume behavior
+  9. Autoplay next episode
+  10. Direct/original-quality preference
+  11. Subtitle size/style
+  12. Reduced motion and display density
+  13. Account/session link
+  14. Review/reset actions
+
+States: Default theme only | Inherited preferences | Custom preferences | Invalid values | Unsaved changes
+Dialogs/behavior: Only the approved Default theme exists. Additional themes and switching wait for the user's designs; no production theme setting is changed by this prototype.
+
+========================================================================
+26. DUB & quality rules [audio-quality.html]
+Review all supported policy fields with inherited and title-specific scopes.
+Group: Settings
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Scope selector anime/movie/TV/title
+  2. Inheritance indicator
+  3. Any voice/preferred only/upgrade later/custom priority/original audio modes
+  4. Voice language and canonical group
+  5. Ordered tiers and wait periods
+  6. Original-retention upgrade rules
+  7. Resolution preference order
+  8. Video/audio codecs
+  9. HDR rule
+  10. Size limit
+  11. Subtitle requirement/language
+  12. HTTP/torrent permissions
+  13. Provider allowlist/priority
+  14. Queue priority
+  15. Deferred probe opt-in
+  16. Automatic acquisition and upgrade opt-ins
+  17. Review/save/reset
+
+States: Valid draft | Invalid tier order | Missing group | Inherited | Stale registry/policy | Source ineligible
+Dialogs/behavior: Full paginated review before persistence; unknown groups cannot be invented
+
+========================================================================
+27. Notification preferences [notification-settings.html]
+Control delivery without muting the underlying durable inbox.
+Group: Settings
+Access: Profile owner
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. All/important/muted mode
+  2. Event-type explanation
+  3. In-app inbox behavior
+  4. Optional Telegram binding state
+  5. Per-watch notification link
+  6. Uncertain-delivery explanation
+  7. Review current/proposed mode
+  8. Save/reset
+
+States: All | Important | Muted | Bot unconfigured | Revoked binding
+Dialogs/behavior: Queued external deliveries recheck preference; muting does not disable monitoring
+
+========================================================================
+28. Accounts & access [accounts.html]
+Manage accounts, profile ownership and revocable sessions.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Account list/search/roles/active state
+  2. Create account
+  3. Profile assignments
+  4. Administrator/member role distinction
+  5. Session/device list
+  6. Revoke-session action
+  7. Disable account
+  8. Password reset local flow
+  9. Last administrator guard
+  10. Audit link
+  11. Review controls
+
+States: Admin | Member forbidden | Disabled owner | Last-admin guard | Revoked session
+Dialogs/behavior: Role/ownership change review; no public self-registration
+
+========================================================================
+29. Acquisition providers [providers.html]
+Inspect only supported, explicitly reviewed source connections.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Provider cards and capabilities
+  2. Metadata vs acquisition separation
+  3. AniLiberty feed state
+  4. Movie/TV source unconfigured
+  5. Permission basis/expiry
+  6. Last success/cooldown/failures
+  7. Pending mappings
+  8. Episode/file selection count
+  9. Add/review source link
+  10. Enable/disable review
+
+States: Unconfigured | Configured disabled | Enabled | Permission expired | Cooldown | Mapping attention
+Dialogs/behavior: Acquisition permission remains independent of source access
+
+========================================================================
+30. Provider enrollment [provider-setup.html]
+Review source episodes against exact torrent files.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Release search/selection
+  2. Source release metadata
+  3. Torrent info/quality
+  4. Exact file index/name/size/hash
+  5. Explicit episode-to-file mapping rows
+  6. Existing selections retained
+  7. Permission basis and expiry
+  8. Voice evidence trust
+  9. Canonical mapping status
+  10. Complete review
+  11. Save disabled
+  12. Separate enable-polling review
+
+States: Preview | Ambiguous numbering | Conflicting file | Stale mapping | Permission pending | Saved disabled | Enabled
+Dialogs/behavior: Saving does not enable polling; activation can trigger existing automatic grants
+
+========================================================================
+31. Catalogue & metadata review [metadata.html]
+Review identity, episode numbering and English synopsis provenance.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Source record/revision/timestamp
+  2. Search preview/import
+  3. Title aliases/kind/format/year
+  4. Candidate canonical matches
+  5. Create distinct identity choice
+  6. Explicit title mapping
+  7. Episode mapping/numbered-season outline
+  8. Special/cour ambiguity handling
+  9. Full synopsis and attribution/language review
+  10. Schedule freshness
+  11. Review/save
+  12. Stale-record feedback
+
+States: Unmapped | Ambiguous | Current | Stale | Synopsis unreviewed | Truncated outline | Source disabled
+Dialogs/behavior: Observation import, title mapping, episode mapping and English review are separate approvals
+
+========================================================================
+32. Storage & library health [storage.html]
+Inspect space and integrity without destructive cleanup by default.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Storage-root cards/capacity/reservations
+  2. Root identity/mount health
+  3. Largest-title table with shared-byte caveat
+  4. Scan request and progress
+  5. Healthy/missing/corrupt/unknown-file results
+  6. Reattachment review
+  7. Staging/cleanup status
+  8. No automatic adoption/deletion
+  9. Backup-media policy link
+
+States: Healthy | Low capacity | Missing mount | Scan pending | Unknown file | Corrupt/missing asset | Offline root
+Dialogs/behavior: Scan non-destructive; reattachment requires quiescent work; adoption/retention remain backlog
+
+========================================================================
+33. Scheduling & bandwidth [schedules.html]
+Choose download windows and budgets without changing numeric sequence order.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Timezone
+  2. Weekly day/time windows
+  3. Overnight/DST explanation
+  4. Outside-window behavior
+  5. Global/HTTP/torrent speed limits
+  6. Active-transfer slot limit
+  7. Capacity reserve
+  8. Next eligible window
+  9. Preview impact
+  10. Review/save
+
+States: Unlimited | Scheduled | Outside window | DST transition | Capacity blocked
+Dialogs/behavior: Admission deferrals do not consume retry budgets
+
+========================================================================
+34. Optional integrations [integrations.html]
+Configure optional services later without built-in personal destinations or keys.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Telegram/Gemini/TVmaze cards
+  2. Disabled/unconfigured defaults
+  3. Capability and privacy explanation
+  4. Configurable endpoint fields
+  5. Private credential-file references; never reveal secrets
+  6. Explicit Gemini model choice
+  7. Test-connection action
+  8. Bot pairing/revocation
+  9. Limits/cooldown
+  10. Restore quarantine review
+  11. TMDB disabled note
+
+States: Disabled | Configured untested | Connected | Failure | Missing credentials/model | Restore suspended
+Dialogs/behavior: Credential fields disabled in prototype; no real test, message or model call
+
+========================================================================
+35. Backup & restore [backups.html]
+Inspect metadata backups and plan separate-database recovery.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Backup schedule/status
+  2. Create metadata backup action
+  3. Bundle list/date/version/schema/size
+  4. Integrity verification
+  5. Media-excluded label
+  6. Protected destination status
+  7. Separate restore target
+  8. Compatibility and quarantine review
+  9. Restore-validation checklist
+  10. Operator reactivation steps
+  11. No automatic prune
+
+States: Ready | Running | Failed | Verified | Incompatible schema | Quarantined restore | Off-host destination absent
+Dialogs/behavior: Restore into separate empty DB; no overwrite of live database; media policy explicit
+
+========================================================================
+36. System health [system.html]
+Explain service/provider/storage health with actionable diagnostics.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. API/database/worker heartbeat cards
+  2. Version/schema
+  3. Provider last success/backoff
+  4. Queue wait/error summary
+  5. Storage/backup alerts
+  6. Recent failures
+  7. Redacted diagnostic export concept
+  8. Recovery guidance
+  9. Native service/update status
+  10. Audit link
+
+States: Ready | Worker stale | Provider outage | Storage unavailable | Backup failed | Maintenance
+Dialogs/behavior: No arbitrary shell execution or private-path disclosure to viewers
+
+========================================================================
+37. Audit log [audit.html]
+Inspect sensitive changes and durable receipts.
+Group: Administration
+Access: Administrator
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Actor/action/time/result filters
+  2. Paginated audit table
+  3. Before/after summary
+  4. Receipt correlation
+  5. Authentication/review outcome
+  6. Source/mapping/policy/automation changes
+  7. Redacted details
+  8. Read-only export concept
+  9. Retention policy notice
+
+States: Populated | Empty | Filtered-empty | Restricted
+Dialogs/behavior: No credentials, signed URLs, raw model prompts or arbitrary SQL
+
+========================================================================
+38. Help & keyboard shortcuts [help.html]
+Explain normal workflows and recovery choices.
+Group: Support
+Access: All signed-in users
+Readiness: Existing core; new web presentation
+
+Required elements:
+  1. Workflow links
+  2. Keyboard shortcuts
+  3. Download state glossary
+  4. DUB vs subtitles explanation
+  5. Sequential queue rules
+  6. Original-quality playback explanation
+  7. Integration setup links
+  8. Local administrator contact guidance
+  9. Version/environment
+  10. Accessibility notes
+
+States: Online | Local offline help | Feature unavailable
+Dialogs/behavior: Guidance does not enable optional services
+
+========================================================================
+39. Empty, error & confirmation states [states.html]
+Review the shared interface states that are part of every page.
+Group: Support
+Access: Design review
+Readiness: UI-only specimens; implementation must map authoritative backend errors
+
+Required elements:
+  1. Loading/skeleton
+  2. Empty library
+  3. No results
+  4. Provider offline
+  5. 403 and 404
+  6. Session expired
+  7. Player unavailable/unsupported
+  8. Missing storage
+  9. Review expired/stale
+  10. Unsaved changes
+  11. Confirm cancellation
+  12. Restore suspended
+  13. Toast/live region
+  14. Retry/back/alternative actions
+
+States: Each state shown as a static specimen
+Dialogs/behavior: Shared state gallery is a design artifact, not a product navigation destination
+
+========================================================================
+40. Your account & security [account-settings.html]
+Manage the signed-in account and its own sessions without administrator access.
+Group: Settings
+Access: Signed-in account owner
+Readiness: Authentication foundations; personal security web flow planned
+
+Required elements:
+  1. Current username and role
+  2. Owned profiles link
+  3. Local password-change fields: current, new and confirmation
+  4. Password visibility and requirements
+  5. Current session
+  6. Other owned login sessions with last activity
+  7. Revoke a session
+  8. Sign out current/all sessions review
+  9. Local recovery guidance
+  10. Administrator account-management link shown only to administrators
+
+States: Current account | Reauthentication required | Invalid password | Session revoked | Other sessions signed out | Administrator/member
+Dialogs/behavior: Reauthenticate for credential changes; review session revocation; never disclose or edit another account

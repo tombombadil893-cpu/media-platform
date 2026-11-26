@@ -1,0 +1,23 @@
+{
+  "html_pages": 43,
+  "page_templates": 40,
+  "anime_title_state_variants": 2,
+  "design_maps": 1,
+  "local_references_checked": 2907,
+  "reachable_pages": 43,
+  "scripts": 0,
+  "forms_with_submission": 0,
+  "application_files_compared": 491,
+  "changed_application_files": [],
+  "errors": [],
+  "groups": {
+    "Access": 3,
+    "Watch & browse": 9,
+    "Personal": 7,
+    "Acquisition": 4,
+    "Settings": 5,
+    "Administration": 10,
+    "Support": 2
+  },
+  "element_groups": 432
+}

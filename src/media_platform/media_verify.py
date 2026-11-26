@@ -222,6 +222,7 @@ async def verify(
             if s.get("codec_type") == "audio"
         ],
         "decode_checked": True,
+        "selected_audio_index": audio["index"],
         "voice_evidence": "publisher_attestation_bound_to_torrent"
         if deferred
         else "candidate_attestation_bound_to_checksum",

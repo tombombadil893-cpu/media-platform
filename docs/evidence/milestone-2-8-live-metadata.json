@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-26T12:52:12.960467+00:00",
+  "application": "0.15.0",
+  "schema": "0017_transfer_notices",
+  "status": "passed",
+  "provider": "tvmaze",
+  "live_public_requests": true,
+  "installed_child_process": true,
+  "household_configuration_and_database_untouched": true,
+  "harness_sha256": "2a07fffd62e8e56946661ada32b62250c8f6796f8143114e9b725192d925c54c",
+  "search_results": 1,
+  "preview_source_id": "32956",
+  "source_episodes": 12,
+  "synopsis_candidates": 1,
+  "schedule_entries": 12,
+  "truncated": false,
+  "attribution_preserved": true,
+  "canonical_import_or_acquisition": false,
+  "temporary_postgres_stopped": true
+}

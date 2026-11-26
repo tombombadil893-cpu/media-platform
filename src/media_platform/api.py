@@ -32,6 +32,8 @@ from media_platform.downloads import Downloads
 from media_platform.errors import AppError
 from media_platform.integrations_api import add_integration_routes
 from media_platform.jobs import Queue
+from media_platform.metadata import Metadata
+from media_platform.metadata_api import add_metadata_routes
 from media_platform.models import (
     AuditEvent,
     AuthSession,
@@ -53,6 +55,7 @@ from media_platform.schemas import (
     LoginResult,
     PasswordChange,
     ProfileCreate,
+    ProfileMemberAdd,
     ProfileUpdate,
     ProfileView,
     SessionView,
@@ -65,6 +68,8 @@ from media_platform.storage import DownloadError
 from media_platform.telegram_service import Telegram
 from media_platform.tracking import Tracking
 from media_platform.tracking_api import add_tracking_routes
+from media_platform.web_api import COOKIE, UNSAFE, add_web_routes, add_website, browser_origin
+from media_platform.web_provider import add_web_provider_routes
 
 logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
@@ -181,6 +186,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
     app.state.db = db
+    app.state.settings = settings
     app.state.security = security
     app.state.queue = queue
     app.state.catalogue = Catalogue(db)
@@ -231,11 +237,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return error_response(500, "internal_error", "An internal error occurred.", request_id)
 
     async def principal(
+        request: Request,
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     ) -> Principal:
-        if credentials is None:
+        token = credentials.credentials if credentials else request.cookies.get(COOKIE)
+        if token is None:
             raise AppError(401, "unauthorized", "A valid login session is required.")
-        result = await security.authenticate(credentials.credentials)
+        if credentials is None and request.method in UNSAFE:
+            browser_origin(request)
+        result = await security.authenticate(token)
         await security.rate_limit(f"api:user:{result.user.id}", settings.api_user_limit)
         return result
 
@@ -448,6 +458,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 member_id=str(user_id),
             )
 
+    @app.get("/api/v1/profiles/{profile_id}/members")
+    async def profile_members(profile_id: uuid.UUID, current: Current) -> Any:
+        async with db.sessions() as session:
+            await app.state.planning.profile(session, profile_id, current, owner=True)
+            users = (
+                await session.scalars(
+                    select(User)
+                    .join(ProfileMembership)
+                    .where(ProfileMembership.profile_id == profile_id)
+                    .order_by(User.username)
+                )
+            ).all()
+            return [
+                {"id": user.id, "username": user.username, "active": user.active} for user in users
+            ]
+
+    @app.post("/api/v1/profiles/{profile_id}/members", status_code=204)
+    async def invite_member(
+        profile_id: uuid.UUID, data: ProfileMemberAdd, current: Current
+    ) -> Response:
+        async with db.sessions() as session:
+            await app.state.planning.profile(session, profile_id, current, owner=True)
+            user_id = await session.scalar(
+                select(User.id).where(User.username == data.username, User.active.is_(True))
+            )
+            if user_id is None:
+                raise AppError(404, "not_found", "Active household account not found.")
+        await membership(profile_id, user_id, current, False)
+        return Response(status_code=204)
+
     @app.put("/api/v1/profiles/{profile_id}/members/{user_id}", status_code=204)
     async def grant(profile_id: uuid.UUID, user_id: uuid.UUID, current: Current) -> Response:
         await membership(profile_id, user_id, current, False)
@@ -575,4 +615,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     add_integration_routes(app, Telegram(db, settings), principal, admin)
     add_acquisition_routes(app, Acquisition(db, settings), principal)
     add_assistant_routes(app, Assistant(db, settings), principal)
+    add_metadata_routes(app, Metadata(db, settings), principal)
+    add_web_routes(app, principal, admin)
+    add_web_provider_routes(app, admin)
+    add_website(app)
     return app

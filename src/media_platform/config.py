@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 from sqlalchemy.engine import make_url
 
 from media_platform.integration_config import GeminiSettings, TelegramSettings
+from media_platform.metadata_schemas import MetadataSettings
 from media_platform.schedule import DownloadOperations
 
 
@@ -56,6 +57,7 @@ class Settings(BaseSettings):
     download_operations: DownloadOperations = Field(default_factory=DownloadOperations)
     telegram: TelegramSettings = Field(default_factory=TelegramSettings)
     gemini: GeminiSettings = Field(default_factory=GeminiSettings)
+    metadata: MetadataSettings = Field(default_factory=MetadataSettings)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @classmethod

@@ -47,6 +47,8 @@ class LocalBot:
                     result = {"url": ""}
                 elif method == "getUpdates":
                     result = [u for u in bot.updates if u["update_id"] >= body["offset"]]
+                elif method == "answerCallbackQuery":
+                    result = True
                 elif method == "sendMessage":
                     bot.attempts.append((time.monotonic(), bot.mode, body))
                     if bot.mode in {"rate_limit", "rate_limit_once"}:
@@ -171,6 +173,36 @@ class Phase2:
             pairing = client.call("POST", f"/integrations/telegram/profiles/{profile}/pairing")
             require("Profile linked" in self.command("/link " + pairing["code"], chat), "pairing")
 
+    def approved_control(self, command):
+        before = self.a.rows(
+            "SELECT id, version, enabled, monitoring_mode, automatic FROM watches ORDER BY id"
+        )
+        review = self.command(command)
+        require("No change yet" in review, "control requires separate review")
+        require(
+            before
+            == self.a.rows(
+                "SELECT id, version, enabled, monitoring_mode, automatic FROM watches ORDER BY id"
+            ),
+            "review has no watch effects",
+        )
+        approval = re.search(r"/approve [^\n]+", review).group()
+        self.a.stop(self.process)
+        self.process = self.a.start("telegram")
+        result = self.command(approval)
+        after = self.a.rows(
+            "SELECT id, version, enabled, monitoring_mode, automatic FROM watches ORDER BY id"
+        )
+        require(self.command(approval) == result, "duplicate approval returns durable receipt")
+        require(
+            after
+            == self.a.rows(
+                "SELECT id, version, enabled, monitoring_mode, automatic FROM watches ORDER BY id"
+            ),
+            "duplicate approval has no watch effects",
+        )
+        return result
+
     def download(self):
         a = self.a
         prompt = "Help me find the original lighthouse animation"
@@ -235,10 +267,19 @@ class Phase2:
         transfer = a.transfers()[0]
         a.transfer = transfer["id"]
         require("not_found" in self.command("/status " + a.transfer, 222), "profile isolation")
+        cancellation = self.command(f"/cancel {a.transfer} {transfer['version']}")
+        require(
+            "No change yet" in cancellation and a.transfers()[0]["state"] == "queued",
+            "cancel requires review",
+        )
+        cancellation = re.search(r"/approve [^\n]+", cancellation).group()
+        require("not_found" in self.command(cancellation, 222), "approval cannot cross profiles")
         require(
             "paused" in self.command(f"/pause {a.transfer} {transfer['version']}"),
             "pause queued transfer",
         )
+        require("Request stopped:" in self.command(cancellation), "stale cancellation rejected")
+        require(a.transfers()[0]["state"] == "paused", "stale cancellation preserves transfer")
         require(
             "Request stopped:" in self.command(f"/resume {a.transfer} {transfer['version']}"),
             "stale control rejected",
@@ -299,11 +340,11 @@ class Phase2:
         require("completed" in self.command(self.confirm), "confirmation replay after restart")
         require(a.counts()["transfers"] == a.counts()["library_assets"] == 1, "one asset/transfer")
         require(
-            "enabled False" in self.command(f"/watchmode {a.watch} 2 existing_and_future"),
+            "enabled False" in self.approved_control(f"/watchmode {a.watch} 2 existing_and_future"),
             "mode edit keeps watch disabled",
         )
         require(
-            "enabled True" in self.command(f"/rewatch {a.watch} 3"),
+            "enabled True" in self.approved_control(f"/rewatch {a.watch} 3"),
             "explicit monitoring activation",
         )
         wait_for(
@@ -342,7 +383,126 @@ class Phase2:
             verified_import=True,
             duplicate_confirmation_one_transfer=True,
             notify_only_watch=True,
+            monitoring_review_restart_and_replay=True,
+            cancellation_review_and_stale_rejection=True,
             completion_notices=1,
+        )
+
+    def chat_summaries(self):
+        a = self.a
+        require("database available" in self.command("/health", 222), "member health summary")
+        storage = self.command("/storage")
+        require("GiB" in storage and str(a.work) not in storage, "redacted administrator storage")
+        require("forbidden" in self.command("/storage", 222), "member cannot read shared storage")
+        require("No matching episodes" in self.command("/upcoming", 222), "empty profile snapshot")
+        source, part = a.rows(
+            "SELECT record_id, part_id FROM title_mappings WHERE title_id=%s", (self.title,)
+        )[0]
+        second = a.admin.call("POST", f"/catalogue/parts/{part}/episodes", {"number": 2})["id"]
+        synopsis = "An original lighthouse keeper follows a signal across the sea. " * 30
+        observation = dict(a.fixture.body["observation"])
+        observation["observed_at"] = datetime.now(UTC).isoformat()
+        observation["episodes"] = observation["episodes"] + [
+            {
+                "source_episode_id": "episode-2",
+                "number": "2",
+                "kind": "regular",
+                "numbering": "local",
+            }
+        ]
+        observation["synopses"] = [
+            {
+                "text": synopsis,
+                "language": "en",
+                "attribution": "Original acceptance fixture, written for this test.",
+            }
+        ]
+        a.admin.call("POST", "/catalogue/observations", observation)
+        resolution = a.admin.call("GET", f"/catalogue/sources/{source}/resolution")
+        a.admin.call(
+            "PUT",
+            f"/catalogue/sources/{source}/episodes/episode-2/mapping",
+            {
+                "episode_id": second,
+                "observation_revision": resolution["observation_revision"],
+                "mapping_version": resolution["mapping_version"],
+                "reason": "Original owned acceptance episode.",
+            },
+        )
+        a.admin.call(
+            "POST",
+            "/planning/candidates",
+            a.release
+            | {
+                "record_id": str(source),
+                "source_episode_id": "episode-2",
+                "release_id": "original-announced-2",
+                "observation_revision": resolution["observation_revision"],
+                "mapping_version": resolution["mapping_version"],
+                "episode_mapping_version": 1,
+                "observed_at": datetime.now(UTC).isoformat(),
+            },
+        )
+        require(
+            "No current reviewed" in self.command(f"/synopsis {self.title} reveal"),
+            "unreviewed English hidden",
+        )
+        candidate = a.admin.call("GET", f"/catalogue/sources/{source}/synopses")[0]
+        a.admin.call(
+            "PUT",
+            f"/catalogue/synopses/{candidate['id']}/review",
+            {"review": "verified_english", "version": candidate["version"]},
+        )
+        hidden = self.command(f"/synopsis {self.title}")
+        require("hidden" in hidden and "keeper" not in hidden, "spoiler default")
+        pages = [
+            self.command(f"/synopsis {self.title} reveal {offset}")
+            for offset in range(0, len(synopsis.strip()), 1200)
+        ]
+        recovered = "".join(
+            page.split("synopsis\n", 1)[1].split("\nSource:", 1)[0] for page in pages
+        )
+        require(recovered == synopsis.strip(), "full synopsis without truncation")
+        require(
+            all(
+                "Original acceptance fixture" in page and len(page.encode("utf-16-le")) // 2 < 4096
+                for page in pages
+            ),
+            "attributed bounded pages",
+        )
+        wait_for(
+            "announced episode reconciled",
+            lambda: (
+                a.rows(
+                    "SELECT count(*) FROM tracking_episodes WHERE watch_id=%s AND episode_id=%s AND status='announced'",
+                    (a.watch, second),
+                )[0][0]
+                == 1
+            ),
+            90,
+        )
+        missing, upcoming = self.command("/missing"), self.command("/upcoming")
+        require(
+            second in missing
+            and second in upcoming
+            and "Last checked" in upcoming
+            and "release dates are not supplied" in upcoming,
+            "timestamped missing and announced views",
+        )
+        require(second not in self.command("/missing", 222), "episode snapshot profile isolation")
+        require(
+            a.counts()["transfers"] == a.counts()["library_assets"] == 1,
+            "summaries create no downloads",
+        )
+        self.report["chat_summaries"] = dict(
+            health=True,
+            admin_storage_redacted=True,
+            member_storage_forbidden=True,
+            synopsis_review_and_spoilers=True,
+            synopsis_complete_pagination=True,
+            missing_upcoming_profile_scoped=True,
+            snapshots_labelled=True,
+            no_extra_transfers=True,
         )
 
     def failures(self):
@@ -428,6 +588,10 @@ class Phase2:
             ("telegram_states", "NOT suspended"),
             ("assistant_control", "NOT suspended"),
             ("assistant_turns", "state <> 'invalidated' OR proposal <> '{}'::jsonb"),
+            (
+                "chat_actions",
+                "state <> 'invalidated' OR token_hash IS NOT NULL OR result IS NOT NULL",
+            ),
             ("telegram_events", "state IN ('pending','ready','sending')"),
             ("watches", "enabled"),
             ("provider_feeds", "enabled"),
@@ -532,6 +696,7 @@ class Phase2:
             old_sessions_revoked=True,
             unsent_reply_dropped=True,
             assistant_proposals_invalidated=True,
+            chat_actions_invalidated=True,
             both_integrations_blocked_before_network=True,
             explicit_review_then_fresh_pairing=True,
             fresh_request_only=True,
@@ -597,7 +762,14 @@ def main():
     suite = Phase2(acceptance, bot, gemini, report)
     started = time.monotonic()
     try:
-        for step in (suite.prepare, suite.download, suite.failures, suite.restore, suite.redaction):
+        for step in (
+            suite.prepare,
+            suite.download,
+            suite.chat_summaries,
+            suite.failures,
+            suite.restore,
+            suite.redaction,
+        ):
             step()
             print(json.dumps({"stage": step.__name__, "status": "passed"}), flush=True)
         report["status"] = "passed"
