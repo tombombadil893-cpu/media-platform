@@ -2,7 +2,7 @@
 
 Phase 1 was approved on 23 November 2026. Milestone completion requires evidence; a working intermediate MVP is not completion of the whole phase.
 
-This page records the Phase 1 acceptance baseline. The current release is **0.11.0**, with [Phase 2 Milestone 2.3](milestone-2-3.md) accepted and both optional connections left disabled/unconfigured.
+This page records the Phase 1 acceptance baseline. The current release is **0.11.0**, with [Phase 2 Milestone 2.4](milestone-2-4.md) development acceptance recorded and both optional connections left disabled/unconfigured. The [Phase 2 coverage review](phase-2-coverage.md) keeps its remaining original requirements explicit.
 
 Current status: **Milestone 1.10 passes development acceptance for the implemented backend**, using installed application **0.8.0**; see the [report](milestone-1-10.md). The installed-wheel demonstration passed crash recovery, profile isolation, a ten-minute unattended/provider-outage check, duplicate prevention, restart/scanning and fresh metadata restore. Eleven native recovery/backup tests were rerun successfully; the unchanged application's prior full regression baseline remains **269 passing tests**. Today's missed backup caught up after WSL startup, and that actual household bundle restored successfully into an isolated cluster. The real Russian-dubbed episode remains healthy, with zero household watches. Physical-server validation and the deferred scope below remain open; this is not completion of every original Phase 1 requirement.
 

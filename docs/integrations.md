@@ -74,4 +74,6 @@ The [operations guide](operations.md) remains the authority for database/media r
 
 ## Development validation
 
+The [combined Phase 2 acceptance and operating guide](phase-2-acceptance.md) covers installed processes, crash recovery, delivery failures and fresh restore/reactivation using local fixtures. The [requirements review](phase-2-coverage.md) distinguishes current command support from the remaining chat/assistant features.
+
 Run `tools/test_foundation.py --pytest-args tests/test_telegram.py tests/test_backup.py` in the Linux development environment against its disposable database. Tests use an original synthetic token, a local simulated HTTP Bot API and generated media. They do not create a real Telegram bot, contact Telegram/Gemini or send messages to people. WSL evidence does not establish live-service or physical-server acceptance.
