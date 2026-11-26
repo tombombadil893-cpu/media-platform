@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-11-26T09:17:26.740331+00:00",
+  "application": "0.11.0",
+  "schema": "0011_assistant",
+  "status": "passed",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "installed_wheel": true,
+  "work_directory": "/home/media-dev/media-platform-acceptance/phase2-6b5221ccd1a78e66",
+  "real_external_services_or_media": false,
+  "harness_hashes": {
+    "acceptance_phase2.py": "879579a4c570863e19367ddb6689cd105cc4837d1b97654d9813d8c2309b3b95",
+    "acceptance_assistant.py": "4cb5b40d3ecdab1bc3ce59d5c75f4fc527c330d8a0912196f7bf6a45bb3b9d5e",
+    "acceptance_platform.py": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578"
+  },
+  "workflow": {
+    "ambiguous_titles_explicit": true,
+    "strict_dub_and_profile_isolation": true,
+    "ai_creates_zero_plans_or_transfers": true,
+    "explicit_confirmation": true,
+    "versioned_pause_resume": true,
+    "parent_crash_child_stopped": true,
+    "checkpoint_bytes": 524288,
+    "range_resume": true,
+    "job_attempts": [
+      "expired",
+      "succeeded"
+    ],
+    "verified_import": true,
+    "duplicate_confirmation_one_transfer": true,
+    "notify_only_watch": true,
+    "completion_notices": 1
+  },
+  "failures": {
+    "model_outage_ordinary_controls_work": true,
+    "model_calls": 3,
+    "no_automatic_model_retries": true,
+    "bot_retry_after_respected": true,
+    "uncertain_delivery_not_replayed": true,
+    "revoked_profile_silent": true
+  },
+  "restore": {
+    "backup_validated": true,
+    "profiles_policies_history_preserved": true,
+    "source_database_and_media_untouched": true,
+    "old_sessions_revoked": true,
+    "unsent_reply_dropped": true,
+    "assistant_proposals_invalidated": true,
+    "both_integrations_blocked_before_network": true,
+    "explicit_review_then_fresh_pairing": true,
+    "fresh_request_only": true,
+    "automatic_work_disabled": true
+  },
+  "redaction": "passed",
+  "temporary_processes_stopped": true,
+  "duration_seconds": 104.34
+}

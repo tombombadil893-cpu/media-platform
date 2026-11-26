@@ -1,0 +1,24 @@
+{
+  "schema": "0011_assistant",
+  "counts": {
+    "users": 1,
+    "profiles": 1,
+    "policies": 2,
+    "watches": 0,
+    "assets": 1,
+    "runnable_jobs": 0
+  },
+  "automatic_work_disabled": true,
+  "sessions_revoked": true,
+  "storage_reattachment_required": true,
+  "media_restored": false,
+  "assistant_quarantined": true,
+  "status": "passed",
+  "isolated_cluster": true,
+  "source_counts_preserved": true,
+  "all_constraints_valid": true,
+  "source_database_untouched": true,
+  "work_directory": "/home/media-dev/media-platform-restores/run-9474df2b970a4e078999df2be5262e0f",
+  "backup": "/var/backups/media-platform/backup-20261126T091346Z-06841627",
+  "temporary_postgres_stopped": true
+}

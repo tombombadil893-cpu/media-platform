@@ -1,0 +1,48 @@
+{
+  "application": "0.11.0",
+  "schema": "0011_assistant",
+  "ready": true,
+  "provider": "aniliberty",
+  "adapter": "aniliberty_v1",
+  "transfer_id": "2838e966-a29c-4e43-87bf-beedc06633aa",
+  "state": "completed",
+  "media_path": "/var/lib/media-platform/library/f83de7e0edf567fa10c39857e2845bfc144632bd0fa1d3ca1d93918dd57b189a.mkv",
+  "media_report": {
+    "hdr": "sdr",
+    "sha256": "f83de7e0edf567fa10c39857e2845bfc144632bd0fa1d3ca1d93918dd57b189a",
+    "container": "mkv",
+    "resolution": 720,
+    "size_bytes": 295290777,
+    "video_codec": "h264",
+    "audio_binding": "publisher_attestation_and_unique_language_stream",
+    "audio_streams": [
+      {
+        "codec": "aac",
+        "index": 1,
+        "tagged_language": "ru"
+      },
+      {
+        "codec": "aac",
+        "index": 2,
+        "tagged_language": "ja"
+      }
+    ],
+    "decode_checked": true,
+    "voice_evidence": "publisher_attestation_bound_to_torrent",
+    "integrity_basis": "bittorrent_v1",
+    "duration_seconds": 1470.08,
+    "sha256_provenance": "computed_after_piece_verification",
+    "torrent_info_hash": "c37c5f78b7194b036d984565902ddfefe3583581",
+    "torrent_file_index": 6,
+    "selected_audio_index": 1
+  },
+  "stopped_at": "2026-11-24T11:31:21.520754+00:00",
+  "imported_at": "2026-11-24T11:33:48.377223+00:00",
+  "cleaned_at": "2026-11-24T11:33:48.454617+00:00",
+  "owned_torrent_data_removed": true,
+  "library_sha256_rechecked": true,
+  "speech_recognition_performed": false,
+  "environment": "WSL Ubuntu; not the physical Gen8",
+  "installed_package_files_match": 77,
+  "private_credentials_mode": "0600"
+}

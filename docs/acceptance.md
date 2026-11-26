@@ -2,6 +2,8 @@
 
 End-to-end acceptance verifies a complete user workflow through the running API and background worker. It complements the isolated regression suite: a policy evaluator passing by itself does not establish that provider polling, authorization, durable jobs, media verification and import work together.
 
+For application 0.11.0's optional chat/assistant workflow, see [Phase 2 acceptance and connection operations](phase-2-acceptance.md). The [Phase 2 coverage review](phase-2-coverage.md) lists original requirements that remain open. The backend-only demonstration below remains useful for longer provider/worker observation.
+
 ## Repeat the isolated demonstration
 
 From PowerShell in the repository, run the installed release against a **new disposable database**:

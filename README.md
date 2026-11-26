@@ -4,7 +4,7 @@ A private household media platform for anime, movies, and TV, targeting native U
 
 The architecture and Phase 1 roadmap were approved on 23 November 2026. The backend supports HTTP/torrent downloads, AniLiberty, four DUB strategies, retained upgrades, schedules, bandwidth budgets, library scans and metadata backup/restore. It has downloaded and verified one real Russian-dubbed episode through its API and worker. [Milestone 1.10](docs/milestone-1-10.md) recorded backend acceptance against version 0.8.0, including crash recovery, profile isolation and unattended/restore checks. Development uses `MediaPlatform-Dev` Ubuntu WSL; the production HP ProLiant Gen8 remains unavailable.
 
-**Current release: 0.11.0 — Milestone 2.3.** Phase 2 is approved. The API and optional Telegram controls support title discovery, episode/DUB/quality selection, reviewed download confirmation and watches. The optional Gemini assistant now proposes validated searches, navigation or eligible releases; the user still selects, reviews and confirms through the ordinary controls. Both integrations remain **disabled and unconfigured**, with user-supplied connections to be set later. See the [current report](docs/milestone-2-3.md), [assistant guide](docs/assistant.md), [acquisition guide](docs/interactive-acquisition.md) and [connection guide](docs/integrations.md); **353 regression tests** and installed-process generated-media acceptance pass. New provider titles still need explicit operator identity/file review. Milestone 2.4 acceptance is next.
+**Current release: 0.11.0 — Milestone 2.4 development acceptance.** Phase 2 is approved. The API and optional Telegram controls support title discovery, episode/DUB/quality selection, reviewed download confirmation and watches. Gemini proposes bounded searches/navigation or eligible releases; normal user review/confirmation remains mandatory. The combined installed-process demonstration now passes crash recovery, profile isolation, delivery/model failures and restore/reactivation. The full regression baseline remains **353 tests**, with **68 targeted tests** rerun for this acceptance. Both integrations remain **disabled and unconfigured**. See the [current report](docs/milestone-2-4.md), [remaining Phase 2 requirements](docs/phase-2-coverage.md) and [acceptance/connection operations](docs/phase-2-acceptance.md). Milestone 2.5 addresses everyday chat gaps; the full original Phase 2 is not yet complete.
 
 - [Approved decisions](docs/decisions.md)
 - [Foundation operating guide](docs/foundation.md)
@@ -18,6 +18,8 @@ The architecture and Phase 1 roadmap were approved on 23 November 2026. The back
 - [Operations and restore guide](docs/operations.md)
 - [Optional Telegram/Gemini connections](docs/integrations.md)
 - [Phase 2 roadmap](docs/phase-2-roadmap.md)
+- [Optional Gemini assistant](docs/assistant.md)
+- [Milestone 2.3 report](docs/milestone-2-3.md)
 - [Milestone 2.2 report](docs/milestone-2-2.md)
 - [Milestone 2.1 report](docs/milestone-2-1.md)
 - [Repeatable backend acceptance and operator checks](docs/acceptance.md)
