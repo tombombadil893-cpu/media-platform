@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from media_platform import SCHEMA_REVISION, __version__
 from media_platform.config import load_settings
 from media_platform.db import Database
+from media_platform.gemini_settings import public as gemini_public
 from media_platform.models import (
     AssistantControl,
     AssistantTurn,
@@ -66,12 +67,13 @@ async def snapshot(settings):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--expect-private-gemini-key", action="store_true")
     parser.add_argument(
         "--expected-config-hash",
         default="f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51",
     )
     args = parser.parse_args()
-    assert __version__ == "0.18.0" and SCHEMA_REVISION == "0020_search_grouping"
+    assert __version__ == "0.18.1" and SCHEMA_REVISION == "0020_search_grouping"
     settings = load_settings()
     assert (
         hashlib.sha256(Path("/etc/media-platform/config.toml").read_bytes()).hexdigest()
@@ -84,9 +86,13 @@ def main():
             and connection.credential_file is None
         )
     assert settings.gemini.model is None
+    runtime = gemini_public(settings)
+    assert not runtime["enabled"] and not runtime["free_project_confirmed"]
+    assert runtime["has_key"] == args.expect_private_gemini_key
     before, profile = asyncio.run(snapshot(settings))
     assert before["transfers"] == before["library_assets"] == 1
-    assert all(v == 0 for k, v in before.items() if k not in {"transfers", "library_assets"})
+    assert before["assistant_control"] in {0, 1}
+    assert all(v == 0 for k, v in before.items() if k not in {"transfers", "library_assets", "assistant_control"})
     private = Path("/var/lib/media-platform/live-test/credentials.json")
     assert private.stat().st_mode & 0o777 == 0o600
     client = Client(json.loads(private.read_text()))
@@ -97,6 +103,8 @@ def main():
         "configuration_byte_for_byte_preserved": True,
         "configured_anime_sites": settings.anime_sites,
         "household_counts": before,
+        "private_gemini_key_saved": runtime["has_key"],
+        "live_gemini_disabled_pending_free_project_confirmation": True,
     }
     try:
         status = client.call("GET", "/integrations")

@@ -1,5 +1,6 @@
 """Optional connection settings. Endpoints and personal credentials have no defaults."""
 
+import json
 import os
 import re
 import stat
@@ -67,6 +68,8 @@ class TelegramSettings(Connection):
 
 
 class GeminiSettings(Connection):
+    # Internal snapshot of the private, atomically replaced Settings document.
+    runtime_revision: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
     search_grouping: bool = False
     free_project_confirmed: bool = False
     requests_per_day: int = Field(default=50, ge=1, le=1000)
@@ -98,15 +101,31 @@ def credential(connection: Connection, *, telegram: bool = False) -> str:
                 or info.st_nlink != 1
                 or info.st_uid != os.getuid()
                 or info.st_mode & 0o077
-                or not 1 <= info.st_size <= 1024
+                or not 1
+                <= info.st_size
+                <= (
+                    16384
+                    if isinstance(connection, GeminiSettings) and connection.runtime_revision
+                    else 1024
+                )
             ):
                 raise IntegrationError("integration_credential_unsafe")
-            value = os.read(fd, 1025).decode("ascii").strip()
+            value = os.read(fd, 16385).decode("ascii").strip()
         finally:
             os.close(fd)
     except OSError, UnicodeError, ValueError:
         raise IntegrationError("integration_credential_unavailable") from None
-    pattern = r"[0-9]{1,20}:[A-Za-z0-9_-]{20,100}" if telegram else r"[A-Za-z0-9_-]{16,200}"
+    if isinstance(connection, GeminiSettings) and connection.runtime_revision:
+        try:
+            document = json.loads(value)
+            if document["revision"] != connection.runtime_revision:
+                raise IntegrationError("gemini_configuration_changed")
+            value = document["api_key"]
+            if not isinstance(value, str):
+                raise ValueError
+        except ValueError, TypeError, KeyError:
+            raise IntegrationError("integration_credential_invalid") from None
+    pattern = r"[0-9]{1,20}:[A-Za-z0-9_-]{20,100}" if telegram else r"[A-Za-z0-9_.-]{16,200}"
     if not re.fullmatch(pattern, value):
         raise IntegrationError("integration_credential_invalid")
     return value

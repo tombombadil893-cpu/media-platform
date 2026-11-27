@@ -26,6 +26,7 @@ from media_platform.db import Database
 from media_platform.download_schemas import TransferAction
 from media_platform.downloads import Downloads
 from media_platform.errors import AppError
+from media_platform.gemini_settings import enabled as gemini_enabled
 from media_platform.guided_chat import GuidedChat, callback, parse_guided
 from media_platform.integration_config import IntegrationError, credential
 from media_platform.models import (
@@ -327,7 +328,7 @@ class Telegram:
                 kind, payload = extra
             elif assistant_command:
                 kind, payload = assistant_command
-                if kind == "assistant_ask" and not self.settings.gemini.enabled:
+                if kind == "assistant_ask" and not gemini_enabled(self.settings):
                     kind, payload = "assistant_disabled", {}
             elif acquisition:
                 kind, payload = acquisition

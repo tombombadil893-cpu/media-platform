@@ -11,6 +11,7 @@ from media_platform import anime_grouping as grouping
 from media_platform.catalogue import fingerprint
 from media_platform.config import Settings
 from media_platform.errors import AppError
+from media_platform.gemini_settings import effective, unchanged
 from media_platform.gemini_transport import generate_groups
 from media_platform.integration_config import IntegrationError
 from media_platform.models import AssistantControl, AssistantTurn
@@ -26,7 +27,10 @@ async def group_results(
     entries: list[dict[str, Any]],
 ) -> tuple[list[list[int]], str]:
     fallback = grouping.fallback(entries)
-    config = settings.gemini
+    try:
+        config = effective(settings)
+    except IntegrationError:
+        return fallback, "title_matching"
     if (
         not (
             config.enabled
@@ -57,6 +61,7 @@ async def group_results(
                 for e in entries
             ],
             "model": config.model,
+            "configuration_revision": config.runtime_revision,
             "endpoint": config.base_url,
             "session": str(current.session_id),
         }
@@ -70,7 +75,7 @@ async def group_results(
         assert control
         now = await session.scalar(select(func.clock_timestamp()))
         assert now
-        if control.suspended:
+        if control.suspended or not unchanged(settings, config):
             return fallback, "title_matching"
         prior = await session.scalar(
             select(AssistantTurn).where(
@@ -135,7 +140,7 @@ async def group_results(
             loaded = await session.get(AssistantTurn, receipt, with_for_update=True)
             assert loaded and control
             row = loaded
-            if control.suspended or row.state != "requesting":
+            if control.suspended or row.state != "requesting" or not unchanged(settings, config):
                 row.state, row.proposal = "invalidated", {}
                 return fallback, "title_matching"
             if failure:

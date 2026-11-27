@@ -78,3 +78,8 @@ The approved inventory also describes future enhancements: rich poster metadata,
 ### Grouped anime search (0.18.0)
 
 The unified search now includes optional AniDUB, AniStar and Animevost adapters alongside AniLiberty. Matching entries open season and episode selectors, followed by provider availability and an explicit provider choice. Downloaded/Watched state remains current and profile-scoped; existing library titles retain their player page. First-use source selection reviews publisher trust, exact episode/file and canonical mapping before the normal download review. Movies, OVA/ONA and specials remain separate. Gemini is optional and currently unconfigured; ordinary title matching is active. See [provider, matching, security and cache contracts](anime-providers.md).
+
+
+## Gemini settings editor (0.18.1)
+
+Settings > Optional connections lets an administrator replace/remove the private Gemini key, edit its API base URL and model, opt into grouping and adjust bounded request limits. Values take effect without rebuilding the website; saved keys are never returned. Enabling requires an explicit billing-disabled/free-tier confirmation; saving sends no model request. [Details and restore behavior](gemini-settings.md).

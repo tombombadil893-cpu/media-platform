@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { api, bytes, date, label, useQuery } from "@/lib/api";
 import { useHousehold } from "@/lib/context";
+import { GeminiSettings } from "@/components/gemini-settings";
 import {
   Action,
   Confirm,
@@ -595,15 +596,16 @@ function IntegrationsPage() {
                 <Status value={data[name].enabled ? "enabled" : "disabled"} />
                 <Structured data={data[name]} />
                 <p>
-                  Connection credentials and endpoint settings belong in private
-                  server configuration. No personal links or model are built
-                  into the website.
+                  {name === "gemini"
+                    ? "Manage the private API key, endpoint, model and request limits below."
+                    : "Telegram credentials and endpoint settings belong in private server configuration."}
                 </p>
               </article>
             ))}
           </div>
         )}
       </Load>
+      <GeminiSettings onSaved={query.refresh} />
       <section className="panel space-top">
         <h2>Your Telegram links</h2>
         <Load query={bindings}>

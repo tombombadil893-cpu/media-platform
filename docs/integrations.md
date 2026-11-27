@@ -91,3 +91,8 @@ Application 0.14.0 supports private inline callback queries in addition to ordin
 ## Pre-UI extension
 
 Application 0.15.0 adds reviewed `/preferences`, `/monitor`, `/notifications`, `/progress`, `/history`, `/diagnostics`, administrator `/largest`, `/metadata`, `/sources`, `/anime`, `/plot`, `/similar` and `/calendar` flows. See [pre-UI controls](pre-ui-controls.md). Metadata is a separate opt-in public TVmaze connection without credentials, not a Gemini dependency or acquisition grant. Household connections remain unchanged/disabled. Notification modes filter delivery without deleting the persistent inbox; restore retains preferences under revoked bindings.
+
+
+## Editable Gemini connection
+
+Application 0.18.1 adds private runtime Gemini settings in the administrator UI. See [the connection, credential and recovery contract](gemini-settings.md). Native Telegram configuration is unchanged. The runtime Gemini document is separately managed credential material and excluded from metadata backup bundles.

@@ -1,0 +1,20 @@
+{
+  "release": "/opt/media-platform/releases/03c3a5d9353d7698",
+  "wheel_sha256": "03c3a5d9353d7698b0c24ceab9ce3d10e3a6cb7b51e8b56a75419d511b7758bd",
+  "api": {
+    "status": "ready",
+    "version": "0.18.1"
+  },
+  "services": {
+    "media-platform-api.service": "active",
+    "media-platform-worker.service": "active"
+  },
+  "database_auth": "Unix socket peer; non-superuser media-platform role",
+  "admin_account": "No default login created",
+  "environment": "Ubuntu 26.04.1 LTS",
+  "media_tools": {
+    "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+    "ffprobe": "ffprobe version 8.0.1-3ubuntu2 Copyright (c) 2007-2025 the FFmpeg developers"
+  },
+  "native_libtorrent": "2.0.12.0"
+}

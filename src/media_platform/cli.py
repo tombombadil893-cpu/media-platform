@@ -36,6 +36,7 @@ app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 @app.command()
 def integration_status() -> None:
     """Show redacted connection configuration; make no network request."""
+    from media_platform.gemini_settings import effective
     from media_platform.integration_config import connection_status
 
     settings = settings_or_exit()
@@ -43,7 +44,7 @@ def integration_status() -> None:
         json.dumps(
             {
                 "telegram": connection_status(settings.telegram, True),
-                "gemini": connection_status(settings.gemini, True),
+                "gemini": connection_status(effective(settings), True),
             }
         )
     )

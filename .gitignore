@@ -27,6 +27,8 @@ node_modules/
 /config.toml
 /config.local.toml
 **/credentials.json
+**/integrations/gemini.json
+**/integrations/.gemini-*
 **/secrets/
 *.key
 *.pem

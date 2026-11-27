@@ -11,7 +11,7 @@ from media_platform.models import Base
 
 
 @pytest.fixture
-def settings():
+def settings(tmp_path):
     url = os.environ.get("MEDIA_TEST_DATABASE_URL")
     if not url or make_url(url).database != "media_platform_test":
         pytest.fail(
@@ -19,6 +19,7 @@ def settings():
         )
     configured = Settings(
         database_url=url,
+        state_dir=tmp_path,
         worker_poll_seconds=0.05,
         worker_lease_seconds=3,
         worker_shutdown_seconds=0,

@@ -3,13 +3,23 @@ from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Query, Response
-from sqlalchemy import select
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert
 
+from media_platform import gemini_settings
 from media_platform.audit import audit
 from media_platform.errors import AppError
 from media_platform.gemini_transport import configured
 from media_platform.integration_config import IntegrationError, connection_status, credential
-from media_platform.models import AssistantControl, TelegramBinding, TelegramEvent, TelegramState
+from media_platform.models import (
+    AssistantControl,
+    AssistantTurn,
+    AuthSession,
+    TelegramBinding,
+    TelegramEvent,
+    TelegramState,
+    User,
+)
 from media_platform.schemas import Input
 from media_platform.security import Principal
 from media_platform.telegram_service import Telegram, bot_key
@@ -26,11 +36,74 @@ def add_integration_routes(
     Admin = Annotated[Principal, Depends(admin)]
     prefix = "/api/v1/integrations"
 
+    @app.get(prefix + "/gemini/settings")
+    async def gemini_settings_get(current: Admin) -> Any:
+        try:
+            return gemini_settings.public(service.settings)
+        except IntegrationError as error:
+            raise AppError(409, error.code, "Private Gemini settings could not be read.") from None
+
+    @app.put(prefix + "/gemini/settings")
+    async def gemini_settings_put(data: gemini_settings.GeminiUpdate, current: Admin) -> Any:
+        try:
+            async with service.db.sessions.begin() as session:
+                user = await session.get(User, current.user.id, with_for_update=True)
+                auth = await session.get(AuthSession, current.session_id, with_for_update=True)
+                now = await session.scalar(select(func.clock_timestamp()))
+                assert now
+                if (
+                    not user
+                    or not user.active
+                    or user.role != "admin"
+                    or not auth
+                    or auth.user_id != user.id
+                    or auth.revoked_at
+                    or auth.expires_at <= now
+                ):
+                    raise AppError(403, "forbidden", "An active administrator session is required.")
+                await session.execute(
+                    insert(AssistantControl).values(id=1, suspended=False).on_conflict_do_nothing()
+                )
+                await session.get(AssistantControl, 1, with_for_update=True)
+                result = gemini_settings.save(service.settings, data)
+                await session.execute(
+                    update(AssistantTurn)
+                    .where(AssistantTurn.state.in_(["requesting", "proposed"]))
+                    .values(
+                        state="invalidated", proposal={}, error_code="gemini_configuration_changed"
+                    )
+                )
+                audit(
+                    session,
+                    "gemini.settings_updated",
+                    current.user.id,
+                    enabled=data.enabled,
+                    search_grouping=data.search_grouping,
+                    key_replaced=data.api_key is not None,
+                    key_removed=data.remove_key,
+                )
+            return result
+        except IntegrationError as error:
+            messages = {
+                "gemini_settings_conflict": "Settings changed elsewhere. Reload this page before saving.",
+                "gemini_endpoint_requires_new_key": "Enter a new key or remove the saved key when changing the endpoint.",
+                "gemini_free_configuration_required": "Add an endpoint, model and key, and confirm the project has billing disabled before enabling Gemini.",
+            }
+            raise AppError(
+                409,
+                error.code,
+                messages.get(
+                    error.code,
+                    "Gemini settings could not be saved. Check the fields and try again.",
+                ),
+            ) from None
+
     @app.post(prefix + "/gemini/reactivate")
     async def gemini_reactivate(data: Reactivate, current: Admin) -> Any:
         try:
-            configured(service.settings.gemini)
-            credential(service.settings.gemini)
+            config = gemini_settings.effective(service.settings)
+            configured(config)
+            credential(config)
         except IntegrationError as error:
             raise AppError(
                 409, error.code, "Configure Gemini before reviewing activation."
@@ -59,6 +132,10 @@ def add_integration_routes(
 
     @app.get(prefix)
     async def status(current: Admin) -> Any:
+        try:
+            gemini_status = connection_status(gemini_settings.effective(service.settings), True)
+        except IntegrationError as error:
+            gemini_status = {"enabled": False, "implemented": True, "state": error.code}
         async with service.db.sessions() as session:
             last_poll = await session.scalar(
                 select(TelegramState.last_poll_at)
@@ -72,7 +149,7 @@ def add_integration_routes(
                 "last_poll_at": last_poll,
             },
             "gemini": {
-                **connection_status(service.settings.gemini, True),
+                **gemini_status,
                 "restore_review_required": bool(assistant_control and assistant_control.suspended),
             },
         }

@@ -14,6 +14,7 @@ from media_platform.catalogue import conflict, fingerprint
 from media_platform.config import Settings
 from media_platform.db import Database
 from media_platform.errors import AppError
+from media_platform.gemini_settings import effective, unchanged
 from media_platform.gemini_transport import configured, generate
 from media_platform.integration_config import IntegrationError
 from media_platform.models import (
@@ -204,7 +205,8 @@ class Assistant:
         self, profile_id: uuid.UUID, data: AssistantRequest, key: str, current: Principal
     ) -> dict[str, Any]:
         try:
-            configured(self.settings.gemini)
+            config = effective(self.settings)
+            configured(config)
         except IntegrationError as error:
             raise AppError(
                 409, error.code, "Assistant unavailable; ordinary commands remain available."
@@ -213,8 +215,9 @@ class Assistant:
             {
                 "message": data.message.get_secret_value(),
                 "episode_id": str(data.episode_id),
-                "endpoint": self.settings.gemini.base_url,
-                "model": self.settings.gemini.model,
+                "endpoint": config.base_url,
+                "model": config.model,
+                "configuration_revision": config.runtime_revision,
             }
         )
         async with self.planning.catalogue.write() as session:
@@ -224,6 +227,8 @@ class Assistant:
             )
             control = await session.get(AssistantControl, 1, with_for_update=True)
             assert control
+            if not unchanged(self.settings, config):
+                raise conflict("gemini_configuration_changed")
             if control.suspended:
                 raise AppError(
                     409,
@@ -264,16 +269,14 @@ class Assistant:
             )
             if (
                 control.next_allowed_at > now
-                or (count or 0) >= self.settings.gemini.requests_per_hour
-                or (daily or 0) >= self.settings.gemini.requests_per_day
+                or (count or 0) >= config.requests_per_hour
+                or (daily or 0) >= config.requests_per_day
             ):
                 raise AppError(
                     429, "assistant_rate_limited", "Wait before requesting another proposal."
                 )
             context = await self.context(session, profile, data.episode_id)
-            control.next_allowed_at = now + timedelta(
-                seconds=self.settings.gemini.min_interval_seconds
-            )
+            control.next_allowed_at = now + timedelta(seconds=config.min_interval_seconds)
             row = AssistantTurn(
                 profile_id=profile_id,
                 actor_id=current.user.id,
@@ -284,7 +287,7 @@ class Assistant:
                 state="requesting",
                 proposal={},
                 expires_at=now + timedelta(minutes=10),
-                deadline=now + timedelta(seconds=self.settings.gemini.timeout_seconds + 15),
+                deadline=now + timedelta(seconds=config.timeout_seconds + 15),
             )
             session.add(row)
             await session.flush()
@@ -293,7 +296,7 @@ class Assistant:
         proposal, failure = {}, None
         try:
             output = await generate(
-                self.settings.gemini,
+                config,
                 {"request": data.message.get_secret_value(), "context": context["public"]},
             )
             proposal = self.validate(output, context, data.episode_id)
@@ -306,7 +309,7 @@ class Assistant:
                 loaded = await session.get(AssistantTurn, turn_id, with_for_update=True)
                 assert loaded and control
                 row = loaded
-                if control.suspended:
+                if control.suspended or not unchanged(self.settings, config):
                     row.state, row.proposal, row.error_code = (
                         "invalidated",
                         {},
