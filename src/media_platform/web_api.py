@@ -16,6 +16,7 @@ from sqlalchemy import func, select, text
 from starlette.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
+from media_platform import playback
 from media_platform.batch_schemas import BatchExecute
 from media_platform.catalogue_schedule import calendar
 from media_platform.download_schemas import TransferView
@@ -27,6 +28,7 @@ from media_platform.models import (
     CatalogueTitle,
     DownloadPlan,
     ImportJournal,
+    Job,
     LibraryAsset,
     PlaybackSession,
     StorageRoot,
@@ -81,27 +83,7 @@ class PlaybackWrite(Input):
 
 
 def playback_compatibility(report: dict[str, Any]) -> str | None:
-    streams = report.get("audio_streams", [])
-    if len(streams) != 1:
-        return "This file needs a player that can select its verified audio track."
-    selected = report.get("selected_audio_index", streams[0].get("index"))
-    if selected != streams[0].get("index"):
-        return "The selected audio track is not available for browser playback."
-    if (
-        report.get("container") == "mp4"
-        and report.get("video_codec") in {"h264", "av1"}
-        and streams[0].get("codec") in {"aac", "mp3", "opus"}
-    ):
-        return None
-    if (
-        report.get("container") == "webm"
-        and report.get("video_codec") in {"av1", "vp9", "vp8"}
-        and streams[0].get("codec") in {"opus", "vorbis"}
-    ):
-        return None
-    return (
-        "This original format needs a compatible native player; browser conversion is not enabled."
-    )
+    return playback.compatibility(report)
 
 
 def byte_range(header: str | None, size: int) -> tuple[int, int, int]:
@@ -573,11 +555,20 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
             progress = await session.get(ViewingProgress, (profile.id, plan.episode_id))
             if owner and progress and progress.active_session_id:
                 active = await session.get(PlaybackSession, progress.active_session_id)
+                preparing = (
+                    await session.get(Job, active.preparation_job_id)
+                    if active and active.preparation_job_id
+                    else None
+                )
                 if (
                     active
                     and active.closed_at is None
                     and active.expires_at > now
-                    and active.updated_at > now - timedelta(minutes=2)
+                    and (
+                        active.updated_at > now - timedelta(minutes=2)
+                        or preparing
+                        and preparing.state in {"queued", "running"}
+                    )
                 ):
                     if not data.take_over:
                         raise AppError(
@@ -601,6 +592,11 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
                 state="paused",
             )
             session.add(row)
+            if not playback.direct_play(report) or report.get("subtitle_streams"):
+                job = await playback.prepare(
+                    session, settings, transfer, asset, report, current.user.id
+                )
+                row.preparation_job_id = job.id
             if owner:
                 if progress is None:
                     progress = ViewingProgress(
@@ -615,6 +611,7 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
                 "position_ms": row.position_ms,
                 "saves_progress": owner,
                 "media_url": prefix + f"/playback/{row.id}/media",
+                "preparation": "queued" if row.preparation_job_id else "ready",
             }
 
     @app.patch(prefix + "/playback/{playback_id}")
@@ -703,7 +700,12 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
             row.version += 1
 
     @app.api_route(prefix + "/playback/{playback_id}/media", methods=["GET", "HEAD"])
-    async def media(playback_id: uuid.UUID, request: Request, current: Current) -> Response:
+    async def media(
+        playback_id: uuid.UUID,
+        request: Request,
+        current: Current,
+        subtitle: int | None = Query(default=None, ge=0, le=1024),
+    ) -> Response:
         async with db.sessions() as session:
             row = await session.get(PlaybackSession, playback_id)
             now = await session.scalar(select(func.clock_timestamp()))
@@ -721,14 +723,23 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
             root = await session.get(StorageRoot, asset.root_id)
             if root is None or playback_compatibility(report):
                 raise AppError(409, "media_unavailable", "Media cannot be played in this browser.")
+            job = await session.get(Job, row.preparation_job_id) if row.preparation_job_id else None
+            if job and (
+                job.fingerprint != playback.fingerprint(asset, report)
+                or job.state != "succeeded"
+                or not job.result
+            ):
+                raise AppError(
+                    409,
+                    "playback_not_ready",
+                    "Playback preparation is not ready. Reopen the player if preparation failed.",
+                )
+            if not job and (not playback.direct_play(report) or subtitle is not None):
+                raise AppError(
+                    409, "media_unavailable", "Reopen the player to prepare this format."
+                )
         size = asset.size_bytes
-        try:
-            start, end, status = byte_range(request.headers.get("range"), size)
-        except ValueError, OverflowError:
-            return Response(
-                status_code=416,
-                headers={"Content-Range": f"bytes */{size}", "Accept-Ranges": "bytes"},
-            )
+        content_type = "video/mp4" if transfer.container == "mp4" else "video/webm"
         try:
             with storage.root(root) as root_fd:
                 fd = open_file(root_fd, asset.relative_name)
@@ -736,16 +747,39 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
             if info.st_nlink != 1 or info.st_size != size:
                 os.close(fd)
                 raise DownloadError("unsafe_storage_file")
+            if job:
+                os.close(fd)
+                assert job.result
+                item = (
+                    job.result["media"]
+                    if subtitle is None
+                    else next((s for s in job.result["subtitles"] if s["index"] == subtitle), None)
+                )
+                if item is None:
+                    raise AppError(404, "not_found", "Subtitle track not found.")
+                with playback.cache(settings) as cache_fd:
+                    fd = playback.open_output(cache_fd, job, item)
+                size = item["size"]
+                content_type = "text/vtt" if subtitle is not None else "video/" + item["suffix"]
         except OSError:
             raise DownloadError("storage_unavailable") from None
+        try:
+            start, end, status = byte_range(request.headers.get("range"), size)
+        except ValueError, OverflowError:
+            os.close(fd)
+            return Response(
+                status_code=416,
+                headers={"Content-Range": f"bytes */{size}", "Accept-Ranges": "bytes"},
+            )
         headers = {
             "Accept-Ranges": "bytes",
             "Content-Length": str(end - start + 1),
             "Content-Disposition": "inline",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
         }
         if status == 206:
             headers["Content-Range"] = f"bytes {start}-{end}/{size}"
-        content_type = "video/mp4" if transfer.container == "mp4" else "video/webm"
         if request.method == "HEAD":
             os.close(fd)
             return Response(status_code=status, headers=headers, media_type=content_type)
@@ -788,6 +822,65 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
         )
         response.descriptor = fd
         return response
+
+    @app.get(prefix + "/playback/{playback_id}/status")
+    async def playback_status(playback_id: uuid.UUID, current: Current) -> Any:
+        async with db.sessions() as session:
+            row = await session.get(PlaybackSession, playback_id)
+            now = await session.scalar(select(func.clock_timestamp()))
+            if (
+                not row
+                or row.user_id != current.user.id
+                or row.auth_session_id != current.session_id
+                or row.closed_at
+                or row.expires_at <= now
+            ):
+                raise AppError(404, "not_found", "Player session not found.")
+            _, asset, report, _, _ = await transfer_asset(session, row.transfer_id, current)
+            job = await session.get(Job, row.preparation_job_id) if row.preparation_job_id else None
+            if not job:
+                return {
+                    "state": "ready",
+                    "subtitles": [],
+                    "unsupported_subtitles": 0,
+                    "audio_copied": True,
+                }
+            state, error = job.state, None
+            if job.fingerprint != playback.fingerprint(asset, report):
+                state, error = "failed", "The media verification changed. Reopen the player."
+            elif state == "succeeded":
+                if playback.cached(settings, job):
+                    state = "ready"
+                else:
+                    state, error = (
+                        "failed",
+                        "The playback copy is no longer available. Reopen the player.",
+                    )
+            elif state in {"failed", "cancelled"}:
+                error = {
+                    "playback_cache_full": "There is not enough playback cache space. Close other players or adjust the cache limit.",
+                    "playback_preparation_timeout": "Playback preparation timed out. Reopen the player to retry.",
+                    "playback_closed": "This player was closed or its access changed. Reopen it to continue.",
+                }.get(
+                    job.error_code or "",
+                    "Playback preparation failed. The original is preserved; reopen the player to retry.",
+                )
+            result = job.result if state == "ready" and job.result else {}
+            return {
+                "state": state,
+                "error": error,
+                "audio_copied": result.get("audio_copied", True),
+                "unsupported_subtitles": result.get("unsupported_subtitles", 0),
+                "subtitles": [
+                    {
+                        "index": s["index"],
+                        "language": s["language"],
+                        "label": s["label"],
+                        "url": prefix + f"/playback/{row.id}/media?subtitle={s['index']}",
+                    }
+                    for s in result.get("subtitles", [])
+                ],
+            }
 
 
 def add_website(app: FastAPI) -> None:

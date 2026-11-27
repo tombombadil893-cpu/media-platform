@@ -102,7 +102,12 @@ def media(tmp_path_factory):
 
 
 @pytest.fixture
-async def playable(setup, app, db, settings, tmp_path, server, media):
+def media_format():
+    return "mp4", 1
+
+
+@pytest.fixture
+async def playable(setup, app, db, settings, tmp_path, server, media, media_format):
     s = setup
     settings.download_staging_dir, settings.download_library_dir = (
         tmp_path / "staging",
@@ -119,9 +124,16 @@ async def playable(setup, app, db, settings, tmp_path, server, media):
             "version": 1,
             "observed_at": s.data.observed_at + timedelta(seconds=1),
             "content_sha256": hashlib.sha256(media).hexdigest(),
-            "container": "mp4",
+            "container": media_format[0],
             "size_bytes": len(media),
-            "audio": [s.data.audio[0].model_copy(update={"stream_index": 1})],
+            "audio": [
+                s.data.audio[0].model_copy(
+                    update={
+                        "stream_index": media_format[1],
+                        "codec": media_format[2] if len(media_format) > 2 else "aac",
+                    }
+                )
+            ],
         }
     )
     s.candidate = await s.p.ingest_release(s.data, None)
@@ -269,6 +281,7 @@ async def test_media_links_ambiguous_audio_and_takeover(playable, client, db, ap
         journal = await session.get(ImportJournal, d.transfer.id)
         journal.media_report = {
             **journal.media_report,
+            "selected_audio_index": None,
             "audio_streams": [*journal.media_report["audio_streams"], {"index": 2, "codec": "aac"}],
         }
     assert (await client.get(second["media_url"], headers=headers)).status_code == 409
@@ -286,8 +299,15 @@ def test_ranges_and_compatibility():
     for value in ("bytes=-0", "bytes=-", "bytes=2-1", "nonsense", "bytes=100-101"):
         with pytest.raises(ValueError):
             byte_range(value, 100)
-    assert playback_compatibility(
-        {"container": "mkv", "audio_streams": [{"index": 1, "codec": "aac"}], "video_codec": "h264"}
+    assert (
+        playback_compatibility(
+            {
+                "container": "mkv",
+                "audio_streams": [{"index": 1, "codec": "aac"}],
+                "video_codec": "h264",
+            }
+        )
+        is None
     )
 
 

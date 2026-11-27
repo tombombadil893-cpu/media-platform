@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import BigInteger, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from media_platform.audit import audit
@@ -222,7 +222,27 @@ class Downloads:
             for fd in (stage_fd, library_fd):
                 info = os.fstatvfs(fd)
                 free = info.f_bavail * info.f_frsize
-                if free < (reserved + size) * multiplier + self.settings.download_free_margin_bytes:
+                playback_reserved = (
+                    await session.scalar(
+                        select(
+                            func.coalesce(
+                                func.sum(Job.payload["reservation_bytes"].astext.cast(BigInteger)),
+                                0,
+                            )
+                        ).where(
+                            Job.kind == "playback.prepare",
+                            Job.state == "running",
+                            Job.payload["filesystem_id"].astext == str(info.f_fsid),
+                        )
+                    )
+                    or 0
+                )
+                if (
+                    free
+                    < (reserved + size) * multiplier
+                    + playback_reserved
+                    + self.settings.download_free_margin_bytes
+                ):
                     raise DownloadError("insufficient_storage")
 
     async def find_resource(

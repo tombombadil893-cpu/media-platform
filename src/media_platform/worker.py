@@ -45,13 +45,22 @@ async def dispatch(claim: Claim, settings: Settings | None = None) -> dict[str, 
             )
         finally:
             await db.close()
-    if claim.kind in {"http.download", "torrent.download", "provider.poll", "library.scan"}:
+    if claim.kind in {
+        "http.download",
+        "torrent.download",
+        "provider.poll",
+        "library.scan",
+        "playback.prepare",
+    }:
         if settings is None:
             raise ValueError("Download settings required")
         provider = claim.kind == "provider.poll"
         scanning = claim.kind == "library.scan"
+        preparing = claim.kind == "playback.prepare"
         runner = (
-            "media_platform.provider_runner"
+            "media_platform.playback"
+            if preparing
+            else "media_platform.provider_runner"
             if provider
             else (
                 "media_platform.operations"
@@ -61,8 +70,12 @@ async def dispatch(claim: Claim, settings: Settings | None = None) -> dict[str, 
                 else "media_platform.transfer_runner"
             )
         )
-        object_id = uuid.UUID(
-            claim.payload["feed_id" if provider else "scan_id" if scanning else "transfer_id"]
+        object_id = (
+            claim.id
+            if preparing
+            else uuid.UUID(
+                claim.payload["feed_id" if provider else "scan_id" if scanning else "transfer_id"]
+            )
         )
         env = dict(os.environ)
         for key, value in settings.model_dump(mode="json").items():

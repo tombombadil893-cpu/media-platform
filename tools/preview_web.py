@@ -24,6 +24,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument(
+        "--playback-fixture",
+        action="store_true",
+        help="Exercise MKV preparation and text subtitles",
+    )
     args = parser.parse_args()
     if sys.platform != "linux" or os.getuid() == 0:
         raise SystemExit("Run unprivileged in MediaPlatform-Dev")
@@ -61,6 +66,34 @@ def main():
             str(mp4),
         )
         media = mp4.read_bytes()
+        if args.playback_fixture:
+            subtitles = work / "generated.srt"
+            subtitles.write_text(
+                "1\n00:00:00,000 --> 00:00:03,800\nGenerated playback fixture\n", encoding="utf-8"
+            )
+            mkv = work / "browser-fixture.mkv"
+            acceptance.run(
+                "/usr/bin/ffmpeg",
+                "-v",
+                "error",
+                "-nostdin",
+                "-i",
+                str(work / "original.mkv"),
+                "-i",
+                str(subtitles),
+                "-map",
+                "0:v",
+                "-map",
+                "0:a",
+                "-map",
+                "1:s",
+                "-c",
+                "copy",
+                "-metadata:s:s:0",
+                "language=eng",
+                str(mkv),
+            )
+            media = mkv.read_bytes()
         acceptance.fixture = Fixture(media)
         acceptance.sha = hashlib.sha256(media).hexdigest()
         acceptance.api_port = args.port
@@ -70,6 +103,7 @@ def main():
             provider_origins=[acceptance.fixture.origin],
         )
         acceptance.settings = Settings(**acceptance.values)
+        acceptance.settings.state_dir.mkdir(mode=0o700, exist_ok=True)
         acceptance.write_config(acceptance.config, acceptance.values)
         acceptance.api = acceptance.start("serve")
         acceptance.admin = acceptance.client()
@@ -89,7 +123,7 @@ def main():
             },
         )
         acceptance.release.update(
-            container="mp4",
+            container="mkv" if args.playback_fixture else "mp4",
             availability="available",
             url=acceptance.fixture.origin + "/media?secret=" + acceptance.secret,
             url_expires_at=(datetime.now(UTC) + timedelta(hours=1)).isoformat(),

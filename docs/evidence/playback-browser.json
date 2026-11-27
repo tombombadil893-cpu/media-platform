@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "fixture_only": true,
+  "browser": "Codex in-app browser",
+  "generated_video_duration_seconds": 4.0315,
+  "seek_position_seconds": 1.877167,
+  "resumed_position_observed_seconds": 2.050776,
+  "ready_state": 4,
+  "text_subtitles_visible": true,
+  "subtitle_off_on_verified": true,
+  "desktop_viewport": [
+    1360,
+    960
+  ],
+  "mobile_viewport": [
+    390,
+    844
+  ],
+  "mobile_document_width": 375,
+  "viewport_reset": true,
+  "preparation_and_retry_ui_observed": true,
+  "preview_state_directory_omission_corrected": true,
+  "screenshots": [
+    "playback/player-desktop.jpg",
+    "playback/player-mobile.jpg"
+  ],
+  "independent_speech_recognition": false
+}

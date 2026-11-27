@@ -447,7 +447,7 @@ function HelpPage() {
         {[
           [
             "Watching",
-            "Open a title, choose its season and episode, then choose a downloaded audio version. The player streams the original file. MP4/H.264/AAC and supported WebM files can play directly; other formats need a compatible native player. Browser conversion and arbitrary embedded audio/subtitle switching are not enabled.",
+            "Open a title, choose its season and episode, then choose a downloaded audio version. Compatible MP4 and WebM files play directly. MKV with H.264 or AV1 video can be prepared as a browser copy, preserving the selected audio or converting that audio to AAC. Preparation may take a moment; originals stay unchanged. Use Subtitles to choose an available text track. Image subtitles and other video codecs need a compatible native player. Subtitle styling may differ from the original.",
           ],
           [
             "Your catalogue",

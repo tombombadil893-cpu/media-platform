@@ -1,0 +1,31 @@
+# Browser playback preparation — 0.17.0
+
+Milestone 3.2 adds browser copies for MKV with H.264/AV1 video and an explicitly verified audio track. Start playback from the title page; the player displays preparation, failure/retry, or the ready video. Seeking and saved progress use the same revocable session as direct playback. The existing downloaded audio-version selector chooses a verified transfer; unverified embedded audio is never offered as another DUB.
+
+Compatible single-track MP4/WebM without recorded subtitles still play directly. Other supported files go through one durable `playback.prepare` worker job. H.264/AV1 video is copied; AAC/MP3/Opus audio is copied, while supported incompatible audio is converted to AAC at 192 kbps. The worker maps the exact selected audio index from that transfer's import journal, not a shared asset report or FFmpeg's default selection. It checks the original SHA-256, stream identity, output codecs/duration, and stores output hashes. No original is modified or replaced.
+
+Text subtitles are converted to WebVTT and remain off until selected. Up to eight text tracks are supported, with a 4 MiB limit per track and a 60-second extraction limit. Unsupported or unusable tracks are counted without preventing valid audio/video playback. ASS styling/fonts and image-based subtitles are not reproduced. Language tags identify subtitle metadata; they do not establish spoken language or a DUB group. Older direct-play imports without a subtitle inventory remain direct-only; MKV preparation probes its inventory regardless of import age.
+
+These choices follow FFmpeg's explicit [stream mapping and stream-copy contracts](https://ffmpeg.org/ffmpeg.html), its [MP4 faststart behavior](https://www.ffmpeg.org/ffmpeg-formats.html), and the browser [WebVTT track contract](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track). Native browser decoding remains codec/device-dependent. HEVC and other video codecs, video transcoding, HDR tone mapping, hardware acceleration, bitrate switching, native desktop/Android/TV players, and arbitrary audio-track switching remain future work.
+
+## Private cache and execution
+
+Derived files live under `state_dir/playback-cache`, normally `/var/lib/media-platform/playback-cache`. The existing private state directory must exist; systemd creates it for the installed service. Cache names are generated from job IDs. Directory/file traversal rejects symlinks, foreign ownership, public permissions and multiple hard links. Only owned derived files can be pruned. Library and staging roots are never created by playback workers.
+
+Defaults are `playback_cache_bytes = 10737418240` (10 GiB) and `playback_prepare_seconds = 1800`. These are optional top-level native settings; existing configuration bytes need not change. Preparation checks disk headroom, accounts for outstanding download reservations, and records a same-filesystem reservation that download admission and storage status include. A full cache produces a recoverable player error. Copies with unexpired open players are retained; inactive files become eligible under pressure or after 24 hours, checked on subsequent preparation. This is a bounded cache, not media retention or library deletion.
+
+Admission allows one preparing job across workers and bounds the waiting queue to 32 jobs. An OS lock fences actual conversion/cleanup through child shutdown. FFmpeg uses explicit local descriptor inputs, bounded allocation/output, two codec threads, a 2 GiB address-space ceiling, and the existing worker service memory limit. There is no network input. Parent death, lease loss, closed/revoked players, or lost profile access stop processing. A flushed receipt lets a retried attempt hash completed outputs without repeating conversion; unfinished owned files are removed before a new attempt. At retry exhaustion the UI can explicitly create another preparation job.
+
+The admission/cache lock is `719003`. Cache pruning holds it while inspecting open-player references. Capacity changes also acquire the existing `download-storage` lock; do not reverse this order. Source hashing runs outside database locks, and cancellation waits for the hashing thread before closing its descriptor.
+
+## Authority and restore
+
+`POST /api/v1/web/playback` returns the existing player receipt plus preparation state. `GET /api/v1/web/playback/{id}/status` exposes only status, safe track labels, and session-bound subtitle routes. Media and subtitle requests require the same active login, accessible profile, completed transfer, healthy original asset and current verification fingerprint. Their routes preserve single-byte-range behavior and streamed authorization checks. There are no public cache URLs, source paths, credentials or provider URLs in responses.
+
+Schema `0019_playback_preparation` adds a nullable player-to-job reference, retaining previous direct players and viewing history. Backup archives exclude derived media. Restore closes players, clears progress ownership and cancels pending/running jobs through existing quarantine. A restored ready job is reusable only if its local copies still exist and current media/access checks pass; otherwise a new player prepares again. Populated downgrade is refused.
+
+## Reproduce checks
+
+Run `tools/test_foundation.py --pytest-args tests/test_playback.py tests/test_web.py tests/test_downloads.py tests/test_jobs.py tests/test_operations.py` in the isolated WSL venv. It uses generated tone/video/subtitle fixtures and its own PostgreSQL cluster. `tools/preview_web.py --playback-fixture --port 8770 --receipt .local/playback-preview.json` supplies a disposable browser fixture, followed by `tools/acceptance_web_restore.py` for populated history restoration.
+
+`tools/acceptance_playback_household.py` is an explicit operator check for the already imported single household episode. It asks the installed application to prepare playback, verifies authenticated MP4 ranges, decodes three seconds, compares selected audio packet hashes and checks the original file hash. It starts no download and performs no independent speech recognition. Run it as the service account using the installed wheel and private configuration.

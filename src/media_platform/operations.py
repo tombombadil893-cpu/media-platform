@@ -233,6 +233,13 @@ class Operations:
         async with self.db.sessions() as session:
             roots = (await session.scalars(select(StorageRoot))).all()
             reserved = await session.scalar(select(func.sum(Transfer.reservation_bytes))) or 0
+            preparing = (
+                await session.scalars(
+                    select(Job.payload).where(
+                        Job.kind == "playback.prepare", Job.state == "running"
+                    )
+                )
+            ).all()
             managed = await session.scalar(select(func.sum(LibraryAsset.size_bytes))) or 0
         result = []
         for root in roots:
@@ -241,12 +248,19 @@ class Operations:
                 with self.storage.root(root) as fd:
                     stats = os.fstatvfs(fd)
                 free = stats.f_bavail * stats.f_frsize
+                playback_reserved = sum(
+                    int(p.get("reservation_bytes", 0))
+                    for p in preparing
+                    if p.get("filesystem_id") == str(stats.f_fsid)
+                )
                 item.update(
                     free_bytes=free,
                     total_bytes=stats.f_blocks * stats.f_frsize,
-                    reserved_bytes=reserved,
+                    reserved_bytes=reserved + playback_reserved,
+                    playback_reserved_bytes=playback_reserved,
                     managed_library_bytes=managed,
-                    warning=free < reserved + self.settings.download_free_margin_bytes,
+                    warning=free
+                    < reserved + playback_reserved + self.settings.download_free_margin_bytes,
                 )
             except DownloadError as error:
                 item.update(error_code=error.code, warning=True)

@@ -662,6 +662,7 @@ class ViewingProgress(Base):
 
 class PlaybackSession(Identity, Created, Base):
     __tablename__ = "playback_sessions"
+    preparation_job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id"), index=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
     auth_session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id"))
     profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))

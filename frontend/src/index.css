@@ -1732,3 +1732,6 @@ details > summary {
     transition: none !important;
   }
 }
+.player-track-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; font-size: .85rem; color: var(--muted-foreground); }
+.player-track-controls label { display: flex; gap: .65rem; align-items: center; }
+.player-track-controls select { background: var(--background); color: var(--foreground); border: 1px solid var(--border); border-radius: .5rem; padding: .5rem; max-width: 18rem; }

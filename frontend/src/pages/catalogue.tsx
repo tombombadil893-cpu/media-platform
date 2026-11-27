@@ -433,6 +433,8 @@ function Player({
 }) {
   const { notice } = useHousehold();
   const [session, setSession] = useState<any>(null),
+    [preparation, setPreparation] = useState<any>(null),
+    [subtitle, setSubtitle] = useState("off"),
     [takeover, setTakeover] = useState(false),
     [error, setError] = useState("");
   const video = useRef<HTMLVideoElement>(null),
@@ -444,6 +446,11 @@ function Player({
   const start = async (takeOver = false) => {
     if (!version) return;
     try {
+      if (live.current) {
+        await api("/web/playback/" + live.current.id, "DELETE");
+        live.current = null;
+        setSession(null);
+      }
       const next = await api("/web/playback", "POST", {
         transfer_id: version.transfer_id,
         take_over: takeOver,
@@ -455,6 +462,8 @@ function Player({
       }
       live.current = next;
       setSession(next);
+      setPreparation({ state: next.preparation, subtitles: [] });
+      setSubtitle("off");
       setError("");
     } catch (e) {
       if (e instanceof ApiError && e.code === "playback_active")
@@ -502,6 +511,27 @@ function Player({
     };
   }, []);
   useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const result = await api("/web/playback/" + session.id + "/status");
+        if (cancelled) return;
+        setPreparation(result);
+        if (["queued", "running"].includes(result.state)) timer = setTimeout(poll, 2000);
+      } catch (e) {
+        if (!cancelled) setPreparation({ state: "failed", error: (e as Error).message, subtitles: [] });
+      }
+    };
+    void poll();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [session]);
+  useEffect(() => {
+    const tracks = video.current?.textTracks;
+    if (tracks) for (let i = 0; i < tracks.length; i++) tracks[i].mode = String(i) === subtitle ? "showing" : "disabled";
+  }, [subtitle]);
+  useEffect(() => {
     const leaving = () => {
       const active = live.current;
       if (!active) return;
@@ -515,7 +545,7 @@ function Player({
         },
         body: JSON.stringify({
           version: active.version,
-          position_ms: Math.round((video.current?.currentTime ?? 0) * 1000),
+          position_ms: video.current ? Math.round(video.current.currentTime * 1000) : lastPosition.current,
           state: "closed",
         }),
       });
@@ -526,7 +556,18 @@ function Player({
   return (
     <>
       <div className="video-stage">
-        {session ? (
+        {session && preparation?.state !== "ready" ? (
+          <div className="player-idle" role="status" aria-live="polite">
+            <Play size={44} />
+            <h3>{preparation?.state === "failed" || preparation?.state === "cancelled" ? "Playback needs attention" : "Preparing your episode"}</h3>
+            <p>{preparation?.error ?? (preparation?.state === "running" ? "Preparing the selected audio and subtitles. Your original download is preserved." : "Waiting for the playback worker. This page will start the player when it’s ready.")}</p>
+            {(preparation?.state === "failed" || preparation?.state === "cancelled") && <Action action={() => start()}>Retry playback</Action>}
+            <Action variant="outline" action={async () => {
+              await api("/web/playback/" + session.id, "DELETE");
+              live.current = null; setSession(null); setPreparation(null);
+            }}>Close player</Action>
+          </div>
+        ) : session ? (
           <video
             ref={video}
             src={session.media_url}
@@ -547,18 +588,20 @@ function Player({
               );
               if (Date.now() - lastSave.current > 15000) {
                 lastSave.current = Date.now();
-                save("playing");
+                save(video.current?.paused ? "paused" : "playing");
               }
             }}
             onPause={() => save("paused")}
             onEnded={() => save("ended")}
             onError={() => {
               setError(
-                "This browser could not decode the original file. Try a compatible media version.",
+                "This browser could not decode this media version. Try another compatible version.",
               );
               notice("Playback failed; your download has been preserved.");
             }}
-          />
+          >
+            {preparation?.subtitles?.map((track: any) => <track key={track.index} kind="subtitles" src={track.url} srcLang={track.language} label={`${track.label} (${track.language})`} />)}
+          </video>
         ) : (
           <div className="player-idle">
             <Play size={44} />
@@ -584,6 +627,19 @@ function Player({
           </div>
         )}
       </div>
+      {session && preparation?.state === "ready" && (
+        <div className="player-track-controls">
+          <span>Audio: {version?.audio?.language ?? "Selected track"} · {version?.audio?.group?.name ?? "Verified version"}{preparation.audio_copied === false ? " · AAC playback copy" : ""}</span>
+          <label>Subtitles
+            <select aria-label="Subtitles" value={subtitle} onChange={e => setSubtitle(e.target.value)}>
+              <option value="off">Off</option>
+              {preparation.subtitles.map((track: any, index: number) => <option key={track.index} value={String(index)}>{track.label} ({track.language})</option>)}
+            </select>
+          </label>
+          {!preparation.subtitles.length && <small>No supported text subtitles in this file.</small>}
+          {preparation.unsupported_subtitles > 0 && <small>{preparation.unsupported_subtitles} subtitle track(s) need a native player or exceed the track limit.</small>}
+        </div>
+      )}
       {error && (
         <div className="callout bad" role="alert">
           {error}

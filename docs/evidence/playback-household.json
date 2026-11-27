@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "application": "0.17.0",
+  "schema": "0019_playback_preparation",
+  "environment": "MediaPlatform-Dev WSL; installed native API and worker",
+  "existing_household_episode_only": true,
+  "new_downloads": 0,
+  "source_file_unchanged": true,
+  "selected_audio_packets_identical": true,
+  "prepared_mp4_range_response": 206,
+  "prepared_video_audio_decode_seconds": 3,
+  "subtitle_tracks": 0,
+  "elapsed_seconds": 37.12,
+  "independent_speech_recognition": false
+}

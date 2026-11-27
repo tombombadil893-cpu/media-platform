@@ -1,0 +1,11 @@
+{
+  "application": "0.17.0",
+  "schema": "0019_playback_preparation",
+  "wheel_sha256": "6a6153cf4152c5b392e29768572ce12773ce24f303cd1a2399f7700c7d2aef8f",
+  "source_wheel_installed_files_identical": 108,
+  "typescript_and_frontend_build": "passed",
+  "ruff": "passed",
+  "mypy_modules": 83,
+  "frontend_lint_errors": 0,
+  "existing_frontend_lint_advisories": 9
+}

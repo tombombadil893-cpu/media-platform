@@ -134,6 +134,13 @@ class Queue:
             network_allowed = allowed(self.settings.download_operations)
             exclude_downloads = (running or 0) >= self.settings.download_operations.max_concurrent
             conditions = []
+            preparing = await session.scalar(
+                select(Job.id)
+                .where(Job.kind == "playback.prepare", Job.state == "running")
+                .limit(1)
+            )
+            if preparing:
+                conditions.append(Job.kind != "playback.prepare")
             if exclude_downloads or not network_allowed:
                 conditions.append(Job.kind.not_in(["http.download", "torrent.download"]))
             job = await session.scalar(

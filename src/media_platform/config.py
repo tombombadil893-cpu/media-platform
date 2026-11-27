@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     worker_shutdown_seconds: int = Field(default=10, ge=0, le=120)
     worker_concurrency: int = Field(default=2, ge=1, le=8)
     state_dir: Path = Path("/var/lib/media-platform")
+    playback_cache_bytes: int = Field(default=10737418240, ge=1048576, le=1099511627776)
+    playback_prepare_seconds: int = Field(default=1800, ge=10, le=14400)
     download_staging_dir: Path = Path("/var/lib/media-platform/staging")
     download_library_dir: Path = Path("/var/lib/media-platform/library")
     download_origins: list[str] = []

@@ -1,4 +1,4 @@
-# Mediahouse web client — 0.16.0
+# Mediahouse web client — 0.17.0
 
 The approved website is implemented in `frontend/` and served by the native FastAPI application at `/`. The user approved implementation and pushing all accumulated project changes on 26 November 2026. The earlier static prototype remains in `docs/design/website-prototype/` as a design reference, not the live application.
 
@@ -31,11 +31,11 @@ For another LAN device, provide a trusted HTTPS reverse proxy and explicitly con
 
 Playback authorizes a completed transfer belonging to an accessible profile, not a global deduplicated asset ID. Media opens through the enrolled storage root with link and size checks, keeps the validated descriptor open, supports a single byte range and rechecks authorization during long streams. File paths and source URLs never leave the server.
 
-This increment directly serves original MP4 (H.264/AV1 with AAC/MP3/Opus) or WebM (VP8/VP9/AV1 with Opus/Vorbis) with one unambiguous verified audio track. Actual decoding also depends on the browser. MKV, incompatible codecs and multiple audio tracks show an unavailable-format state. There is no conversion, alternate subtitle extraction, server-side quality switching, desktop/native player, Android or TV client in this release. Existing imported media is preserved. A future bounded remux/transcode path must maintain the verified selected audio track.
+Compatible MP4/WebM can play directly. Milestone 3.2 also prepares MKV with H.264/AV1 video, preserving the verified selected audio or converting that audio to AAC. The player waits for its durable preparation job, then supports seeking, resume and text-subtitle selection. Originals remain unchanged. The private bounded cache, stream selection, cancellation, storage reservations and codec limits are documented in [the playback guide](playback.md). Video transcoding, image subtitles, quality switching and native desktop/Android/TV players remain future work.
 
 The profile owner’s progress is saved periodically, on pause/end and on navigation. Competing players require explicit takeover and use version checks. Completion is retained at 95% and survives rewind or media loss; explicitly marking unwatched clears completion. Watched and saved-title preferences are independent of file availability. Shared members may play without modifying the owner’s progress. A sudden browser/process/network failure may lose the last checkpoint interval (up to approximately 15 seconds); page-exit saving is best effort.
 
-Schema `0018_web_client` adds title preferences, viewing progress and playback sessions. Restores retain saved/history records but close playback sessions and remove active progress ownership. Existing auth and provider/chat approval quarantine remains in force. A populated downgrade is refused.
+Schema `0018_web_client` adds title preferences, viewing progress and playback sessions; `0019_playback_preparation` links players to durable preparation jobs. Restores retain saved/history records but close playback sessions, cancel unfinished jobs and remove active progress ownership. Derived media is excluded from backups. Existing auth and provider/chat approval quarantine remains in force. A populated downgrade is refused.
 
 ## Acquisition boundaries
 
@@ -63,4 +63,4 @@ After browser checks, `tools/acceptance_web_restore.py --receipt .local/web-prev
 
 ## Coverage limits
 
-The approved inventory also describes future enhancements: rich poster metadata, additional genre/year filters, extracted subtitles, native playback/conversion, library-file deletion, richer per-episode selection, and browser editing of privileged deployment settings. These are not represented as working controls. Current catalogue/admin lists have bounded pages; source/identity administration currently shows up to 100 records per chooser. The web release does not complete every original multi-platform requirement. Physical ProLiant, storage/reboot/performance, off-host/media backup and real optional integrations retain their earlier acceptance gates.
+The approved inventory also describes future enhancements: rich poster metadata, additional genre/year filters, native playback/video transcoding, library-file deletion, richer per-episode selection, and browser editing of privileged deployment settings. These are not represented as working controls. Current catalogue/admin lists have bounded pages; source/identity administration currently shows up to 100 records per chooser. The web release does not complete every original multi-platform requirement. Physical ProLiant, storage/reboot/performance, off-host/media backup and real optional integrations retain their earlier acceptance gates.
