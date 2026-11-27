@@ -39,6 +39,7 @@ import { HouseholdContext, type Session, useHousehold } from "@/lib/context";
 import { api, type Profile, useQuery } from "@/lib/api";
 import { Empty, Failure, Heading, Loading } from "@/components/common";
 import { Browse, HomePage, TitlePage, SourcePreview } from "@/pages/catalogue";
+import { AnimeGroup } from "@/pages/anime-group";
 import {
   BatchPage,
   DownloadReview,
@@ -339,6 +340,10 @@ function Shell({ logout }: { logout: () => Promise<void> }) {
               <>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/anime" element={<Browse kind="anime" />} />
+                <Route
+                  path="/anime/groups/:snapshot/:group"
+                  element={<AnimeGroup />}
+                />
                 <Route path="/movies" element={<Browse kind="movie" />} />
                 <Route path="/tv" element={<Browse kind="tv" />} />
                 <Route path="/search" element={<Browse />} />

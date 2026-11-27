@@ -74,3 +74,7 @@ After browser checks, `tools/acceptance_web_restore.py --receipt .local/web-prev
 ## Coverage limits
 
 The approved inventory also describes future enhancements: rich poster metadata, additional genre/year filters, native playback/video transcoding, library-file deletion, richer per-episode selection, and browser editing of privileged deployment settings. These are not represented as working controls. Current catalogue/admin lists have bounded pages; source/identity administration currently shows up to 100 records per chooser. The web release does not complete every original multi-platform requirement. Physical ProLiant, storage/reboot/performance, off-host/media backup and real optional integrations retain their earlier acceptance gates.
+
+### Grouped anime search (0.18.0)
+
+The unified search now includes optional AniDUB, AniStar and Animevost adapters alongside AniLiberty. Matching entries open season and episode selectors, followed by provider availability and an explicit provider choice. Downloaded/Watched state remains current and profile-scoped; existing library titles retain their player page. First-use source selection reviews publisher trust, exact episode/file and canonical mapping before the normal download review. Movies, OVA/ONA and specials remain separate. Gemini is optional and currently unconfigured; ordinary title matching is active. See [provider, matching, security and cache contracts](anime-providers.md).

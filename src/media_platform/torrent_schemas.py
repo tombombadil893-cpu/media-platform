@@ -16,6 +16,7 @@ class TorrentInspect(Input):
 
 
 class TorrentResourceCreate(TorrentInspect):
+    https_seed: SecretStr | None = Field(default=None, max_length=8192)
     candidate_id: uuid.UUID
     candidate_version: int = Field(ge=1)
     peers: list[Peer] = Field(default_factory=list, max_length=100)

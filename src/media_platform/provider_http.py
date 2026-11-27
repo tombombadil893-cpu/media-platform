@@ -60,10 +60,13 @@ def fetch(
     *,
     binary: bool = False,
     allow_chunked: bool = False,
+    html: bool = False,
 ) -> Fetch:
     headers = {
         "Accept": "application/x-bittorrent, application/octet-stream"
         if binary
+        else "text/html"
+        if html
         else "application/json"
     }
     if etag:
@@ -87,6 +90,8 @@ def fetch(
             types = (
                 {"application/x-bittorrent", "application/octet-stream"}
                 if binary
+                else {"text/html"}
+                if html
                 else {"application/json"}
             )
             if response.getheader("Content-Type", "").split(";")[0].strip() not in types:

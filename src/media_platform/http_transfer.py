@@ -102,6 +102,11 @@ def _connect(
                 "GET",
                 path,
                 headers={
+                    "Host": (
+                        (f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname)
+                        if port == (443 if parsed.scheme == "https" else 80)
+                        else parsed.netloc
+                    ),
                     "Accept-Encoding": "identity",
                     "Connection": "close",
                     "User-Agent": "MediaPlatform/0.4",

@@ -67,6 +67,9 @@ class TelegramSettings(Connection):
 
 
 class GeminiSettings(Connection):
+    search_grouping: bool = False
+    free_project_confirmed: bool = False
+    requests_per_day: int = Field(default=50, ge=1, le=1000)
     model: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]{1,100}$")
     timeout_seconds: int = Field(default=20, ge=2, le=60)
     max_output_tokens: int = Field(default=512, ge=128, le=2048)

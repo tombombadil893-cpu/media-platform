@@ -45,10 +45,12 @@ class Settings(BaseSettings):
     download_attempt_timeout: int = Field(default=21600, ge=10, le=172800)
     download_verify_timeout: int = Field(default=21600, ge=10, le=86400)
     provider_origins: list[str] = []
+    anime_sites: list[Literal["anidub", "anistar", "animevost"]] = []
     provider_allow_loopback_http: bool = False
     provider_timeout_seconds: int = Field(default=20, ge=2, le=60)
     provider_max_bytes: int = Field(default=1048576, ge=1024, le=2097152)
     torrent_enabled: bool = False
+    torrent_https_seed_enabled: bool = False
     torrent_allow_public_peers: bool = False
     torrent_allow_loopback_peers: bool = False
     torrent_tracker_origins: list[str] = []

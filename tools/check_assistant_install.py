@@ -66,11 +66,16 @@ async def snapshot(settings):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--expected-config-hash",
+        default="f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51",
+    )
     args = parser.parse_args()
-    assert __version__ == "0.17.1" and SCHEMA_REVISION == "0019_playback_preparation"
+    assert __version__ == "0.18.0" and SCHEMA_REVISION == "0020_search_grouping"
     settings = load_settings()
-    assert hashlib.sha256(Path("/etc/media-platform/config.toml").read_bytes()).hexdigest() == (
-        "f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51"
+    assert (
+        hashlib.sha256(Path("/etc/media-platform/config.toml").read_bytes()).hexdigest()
+        == args.expected_config_hash
     )
     for connection in (settings.telegram, settings.gemini):
         assert (
@@ -90,6 +95,7 @@ def main():
         "application": __version__,
         "schema": SCHEMA_REVISION,
         "configuration_byte_for_byte_preserved": True,
+        "configured_anime_sites": settings.anime_sites,
         "household_counts": before,
     }
     try:

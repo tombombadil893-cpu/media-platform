@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-11-27T11:51:09Z",
+  "application": "0.18.0",
+  "environment": "Installed MediaPlatform-Dev WSL application; in-app browser",
+  "status": "passed",
+  "final_wheel_sha256": "c6fa70ee7451d911c5366c0532689d6425974e330049137e4a11a2db9986ebe0",
+  "observed_season_choices": [1, 2, 3],
+  "episode_selection_changes_provider_heading": true,
+  "selected_episode_provider_choices": ["AniDUB", "AniStar", "Animevost"],
+  "anistar_release_dropdown_excludes_other_episode_pack": true,
+  "movies_and_ova_cards_separate_from_series_group": true,
+  "earlier_018_browser_checks": {
+    "one_downloaded_title_combines_four_providers": true,
+    "library_player_link_preserved": true,
+    "animevost_exact_file_review_reached": true
+  },
+  "horizontal_overflow": false,
+  "browser_errors": [],
+  "source_permission_confirmed": false,
+  "new_household_downloads": 0,
+  "live_model_requests": 0,
+  "live_catalogue_dumps_or_screenshots_committed": false
+}

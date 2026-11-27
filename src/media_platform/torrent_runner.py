@@ -195,14 +195,30 @@ class TorrentRunner(Runner):
             atomic_write(fd, "finished", row.sha256.encode("ascii"))
             await self.stopped(row, claim, row.size_bytes, 0)
             return None
-        if resource.expires_at.timestamp() <= time.time():
-            raise DownloadError("resource_expired")
-        if not allowed(self.settings.download_operations):
-            raise Deferred()
         torrents = Torrents(self.db, self.settings)
         meta, private = torrents.read(stage, resource)
         peers, trackers = torrents.routes(meta, private)
         atomic_write(fd, "metadata", meta.raw)
+        if private.get("https_seed"):
+            from media_platform.torrent_seed import acquire_seed
+
+            await acquire_seed(
+                self,
+                row,
+                task,
+                claim,
+                fd,
+                stage,
+                library,
+                meta,
+                private["https_seed"],
+                resource.expires_at,
+            )
+            return None
+        if resource.expires_at.timestamp() <= time.time():
+            raise DownloadError("resource_expired")
+        if not allowed(self.settings.download_operations):
+            raise Deferred()
         engine = Engine(fd, task, meta, self.settings)
         engine.add_peers(peers)
         engine.start()

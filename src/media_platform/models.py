@@ -844,6 +844,9 @@ class AssistantTurn(Identity, Created, Base):
         Index("ix_assistant_actor_created", "actor_id", "created_at"),
     )
     profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))
+    purpose: Mapped[str] = mapped_column(
+        String(24), default="navigation", server_default="navigation"
+    )
     actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth_sessions.id"))
     episode_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("catalogue_episodes.id"))

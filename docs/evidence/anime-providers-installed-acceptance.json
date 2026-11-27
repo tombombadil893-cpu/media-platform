@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-11-27T11:36:37.856879+00:00",
+  "application": "0.18.0",
+  "schema": "0020_search_grouping",
+  "status": "passed",
+  "environment": "MediaPlatform-Dev WSL; installed wheel; isolated PostgreSQL",
+  "installed_wheel": true,
+  "work_directory": "/home/media-dev/media-platform-acceptance/pre-ui-fc145558e365421a",
+  "real_external_services_or_media": false,
+  "harness_hashes": {
+    "acceptance_pre_ui.py": "ee4c0f4d9f4a31c69860c0520899405b1c93caa7b2437f5227df06fbbec2b4a9",
+    "acceptance_guided.py": "d0c214a27da66ceb4f5907fad33321cd769d97725e9056d21fbfb9c563b2e143",
+    "acceptance_sequences.py": "d096bf5ae65926bf4c2f737f85f7ee60d943288cc65884f5ed1cca1a4bf772b1",
+    "acceptance_phase2.py": "f0bab99d4c9c3ae10b6f88a919a47f885e7e436125f24f227815759aebd55670",
+    "acceptance_assistant.py": "6e3e9b693de0843677032cf25efe28dfe924912fb742641870fd440ac9315697",
+    "acceptance_platform.py": "802c7cd7159faecda6563487513b4a9362ac4c8ea48b4912fb8355d8ae654578"
+  },
+  "pre_ui": {
+    "reviewed_preferences": true,
+    "saved_notification_preferences": true,
+    "credential_free_metadata_contract": true,
+    "explicit_source_identity": true,
+    "reviewed_episode_outline": true,
+    "reviewed_english_synopsis": true,
+    "plot_retrieval": true,
+    "attributed_air_dates": true,
+    "assistant_guided_batch": true,
+    "no_implicit_downloads": true,
+    "manual_completion_notifications": true,
+    "notification_restart_deduplication": true,
+    "data_grounded_storage": true,
+    "no_storage_context_to_model": true,
+    "worker_diagnostics": true
+  },
+  "guided": {
+    "title_season_episode_buttons": true,
+    "explicit_release_dub_choice": true,
+    "reviewed_order": true,
+    "no_download_before_confirmation": true,
+    "restart_and_duplicate_confirmation": true,
+    "waiting_status": true,
+    "profile_isolation": true,
+    "private_tokens_cleared": true
+  },
+  "downloads": {
+    "worker_processes": 2,
+    "slots_per_worker": 2,
+    "distinct_generated_assets": 2,
+    "first_import_before_second_http_request": true,
+    "pause_holds_later_without_attempts": true,
+    "actual_range_resume": true,
+    "worker_crash_recovered": true,
+    "parent_death_stopped_child": true,
+    "hashes_and_decode_verified": true
+  },
+  "restore": {
+    "actual_backup_restore": true,
+    "saved_order_and_references_preserved": true,
+    "sequences_suspended": true,
+    "no_runnable_jobs": true,
+    "source_media_untouched": true,
+    "guided_menus_invalidated": true,
+    "metadata_preview_approvals_invalidated": true,
+    "reviewed_metadata_preserved": true,
+    "transfer_notification_receipts_preserved": true,
+    "notification_preferences_preserved": true
+  },
+  "temporary_processes_stopped": true,
+  "duration_seconds": 134.7
+}

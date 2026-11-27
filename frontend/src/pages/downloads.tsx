@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Download, Pause, Play, RefreshCw, SkipForward, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -187,6 +187,8 @@ export function DownloadsPage() {
 }
 
 export function DownloadReview() {
+  const [searchParams] = useSearchParams();
+  const selectedCandidate = searchParams.get("candidate");
   const { id } = useParams(),
     { profile } = useHousehold(),
     navigate = useNavigate();
@@ -221,12 +223,12 @@ export function DownloadReview() {
           <div className="review-layout">
             <div className="stack">
               {data.candidates?.length ? (
-                data.candidates.map((candidate: any) => (
+                data.candidates.filter((candidate: any) => !selectedCandidate || candidate.candidate_id === selectedCandidate).map((candidate: any) => (
                   <article className="panel" key={candidate.candidate_id}>
                     <div className="section-head">
                       <h2>
                         {candidate.provider} ·{" "}
-                        {candidate.quality?.resolution ?? "Original"}p
+                        {candidate.quality?.resolution ? `${candidate.quality.resolution}p` : "Quality checked before import"}
                       </h2>
                       <Status
                         value={candidate.eligible ? "ready" : "blocked"}
@@ -235,7 +237,7 @@ export function DownloadReview() {
                     <SelectionFacts selection={candidate} />
                     {candidate.pending_checks?.length > 0 && (
                       <p className="muted">
-                        Audio stream binding, integrity and decoding are
+                        Video quality, audio stream binding, integrity and decoding are
                         verified after acquisition.
                       </p>
                     )}

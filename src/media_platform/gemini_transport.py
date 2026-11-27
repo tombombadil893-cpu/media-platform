@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from media_platform.anime_grouping import INSTRUCTION as GROUP_INSTRUCTION
+from media_platform.anime_grouping import ModelGroups
 from media_platform.assistant_schemas import ModelProposal
 from media_platform.child_exec import parent_death
 from media_platform.integration_config import GeminiSettings, IntegrationError, credential
@@ -49,7 +51,7 @@ def configured(settings: GeminiSettings) -> None:
         raise IntegrationError("integration_not_configured")
 
 
-def decode(value: Any) -> ModelProposal:
+def decode(value: Any, *, grouping: bool = False) -> Any:
     try:
         if not isinstance(value, dict) or value.get("promptFeedback", {}).get(
             "blockReason"
@@ -78,17 +80,17 @@ def decode(value: Any) -> ModelProposal:
         raw = "".join(texts)
         if not 1 <= len(raw) <= 8192:
             raise ValueError("response length")
-        return ModelProposal.model_validate_json(raw)
+        return (ModelGroups if grouping else ModelProposal).model_validate_json(raw)
     except ValueError, TypeError, KeyError, AttributeError:
         raise IntegrationError("gemini_response_invalid") from None
 
 
-def call(settings: GeminiSettings, data: dict[str, Any]) -> ModelProposal:
+def call(settings: GeminiSettings, data: dict[str, Any], *, grouping: bool = False) -> Any:
     configured(settings)
     key = credential(settings)
-    schema = ModelProposal.model_json_schema()
+    schema = (ModelGroups if grouping else ModelProposal).model_json_schema()
     payload = {
-        "systemInstruction": {"parts": [{"text": INSTRUCTION}]},
+        "systemInstruction": {"parts": [{"text": GROUP_INSTRUCTION if grouping else INSTRUCTION}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps(data, ensure_ascii=True)}]}],
         "generationConfig": {
             "candidateCount": 1,
@@ -137,12 +139,14 @@ def call(settings: GeminiSettings, data: dict[str, Any]) -> ModelProposal:
             body = response.read(65537)
         if len(body) > 65536:
             raise IntegrationError("gemini_response_invalid")
-        return decode(json.loads(body))
+        return decode(json.loads(body), grouping=grouping)
     except OSError, ValueError, TypeError, AttributeError:
         raise IntegrationError("gemini_connection_failed") from None
 
 
-async def generate(settings: GeminiSettings, data: dict[str, Any]) -> ModelProposal:
+async def _generate(
+    settings: GeminiSettings, data: dict[str, Any], *, grouping: bool = False
+) -> Any:
     configured(settings)
     try:
         process = await asyncio.create_subprocess_exec(
@@ -159,7 +163,13 @@ async def generate(settings: GeminiSettings, data: dict[str, Any]) -> ModelPropo
     try:
         output, _ = await asyncio.wait_for(
             process.communicate(
-                json.dumps({"settings": settings.model_dump(mode="json"), "data": data}).encode()
+                json.dumps(
+                    {
+                        "settings": settings.model_dump(mode="json"),
+                        "data": data,
+                        "grouping": grouping,
+                    }
+                ).encode()
             ),
             settings.timeout_seconds + 5,
         )
@@ -186,7 +196,7 @@ async def generate(settings: GeminiSettings, data: dict[str, Any]) -> ModelPropo
                 code = "gemini_unavailable"
             delay = value.get("retry_after", 0)
             raise IntegrationError(code, min(3600, max(0, delay)) if type(delay) is int else 0)
-        return ModelProposal.model_validate(value["proposal"])
+        return (ModelGroups if grouping else ModelProposal).model_validate(value["proposal"])
     except TimeoutError:
         raise IntegrationError("gemini_timeout") from None
     except ValueError, TypeError, KeyError, AttributeError:
@@ -198,11 +208,27 @@ async def generate(settings: GeminiSettings, data: dict[str, Any]) -> ModelPropo
         await process.wait()
 
 
+async def generate(settings: GeminiSettings, data: dict[str, Any]) -> ModelProposal:
+    result = await _generate(settings, data)
+    assert isinstance(result, ModelProposal)
+    return result
+
+
+async def generate_groups(settings: GeminiSettings, data: dict[str, Any]) -> ModelGroups:
+    result = await _generate(settings, data, grouping=True)
+    assert isinstance(result, ModelGroups)
+    return result
+
+
 if __name__ == "__main__":
     parent_death(int(sys.argv[1]))
     try:
         value = json.loads(sys.stdin.buffer.read(65537))
-        result = call(GeminiSettings.model_validate(value["settings"]), value["data"])
+        result = call(
+            GeminiSettings.model_validate(value["settings"]),
+            value["data"],
+            grouping=value.get("grouping") is True,
+        )
         print(json.dumps({"proposal": result.model_dump(mode="json")}))
     except Exception as error:
         code = error.code if isinstance(error, IntegrationError) else "gemini_unavailable"

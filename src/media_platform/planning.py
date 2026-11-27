@@ -117,9 +117,14 @@ class Planning:
             return row
 
     async def set_source(
-        self, provider: str, data: SourcePermissionSet, actor: uuid.UUID | None
+        self,
+        provider: str,
+        data: SourcePermissionSet,
+        actor: uuid.UUID | None,
+        *,
+        transaction: AsyncSession | None = None,
     ) -> AcquisitionSource:
-        async with self.catalogue.write() as session:
+        async with self.catalogue.write(transaction) as session:
             await lock_key(session, "acquisition-source|" + provider)
             row = await session.get(AcquisitionSource, provider, with_for_update=True)
             if (row.version if row else 0) != data.version:

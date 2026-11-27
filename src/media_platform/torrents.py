@@ -13,6 +13,7 @@ from media_platform.config import Settings
 from media_platform.db import Database
 from media_platform.downloads import Downloads
 from media_platform.errors import AppError
+from media_platform.http_transfer import parse_url
 from media_platform.models import (
     Job,
     ReleaseCandidate,
@@ -36,6 +37,7 @@ class Torrents:
     @staticmethod
     def document(data: TorrentResourceCreate) -> dict[str, Any]:
         return {
+            "https_seed": data.https_seed.get_secret_value() if data.https_seed else None,
             "metainfo_base64": data.metainfo_base64.get_secret_value(),
             "peers": [p.model_dump() for p in data.peers],
             "use_trackers": data.use_trackers,
@@ -50,6 +52,17 @@ class Torrents:
         if any(not peer_allowed(host, port, self.settings) for host, port in peers):
             raise DownloadError("torrent_peer_not_allowed")
         trackers = permitted_trackers(meta, self.settings) if value["use_trackers"] else []
+        seed = value.get("https_seed")
+        if seed:
+            if (
+                not self.settings.torrent_https_seed_enabled
+                or len(meta.sizes) != 1
+                or peers
+                or value["use_trackers"]
+            ):
+                raise DownloadError("torrent_https_seed_not_allowed")
+            parse_url(seed, self.settings)
+            return [], []
         if not peers and not trackers:
             raise DownloadError("torrent_peer_source_required")
         return peers, trackers

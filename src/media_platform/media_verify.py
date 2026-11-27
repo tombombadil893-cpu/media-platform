@@ -124,8 +124,16 @@ async def verify(
             else None
         )
         if (
-            v.get("codec_name") != release.video_codec
-            or v.get("height") != release.resolution
+            (
+                v.get("codec_name") != release.video_codec
+                and not (deferred and release.video_codec is None)
+            )
+            or (
+                v.get("height") != release.resolution
+                and not (deferred and release.resolution is None)
+            )
+            or v.get("codec_name") not in effective["rules"]["video_codecs"]
+            or v.get("height") not in effective["rules"]["resolutions"]
             or (
                 hdr != release.hdr
                 and not (deferred and release.hdr is None and effective["rules"]["hdr"] == "allow")

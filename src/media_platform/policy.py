@@ -64,13 +64,19 @@ def evaluate(
         reasons.append("size_unknown")
     elif release.size_bytes > rules.max_size_bytes:
         reasons.append("size_limit")
-    if release.quality_evidence not in MEDIA_EVIDENCE:
+    if release.quality_evidence not in MEDIA_EVIDENCE and not (
+        deferred and release.resolution is None and release.video_codec is None
+    ):
         reasons.append("quality_unverified")
-    if release.resolution not in rules.resolutions:
+    if release.resolution not in rules.resolutions and not (
+        deferred and release.resolution is None
+    ):
         reasons.append(
             "resolution_unknown" if release.resolution is None else "resolution_not_allowed"
         )
-    if release.video_codec not in rules.video_codecs:
+    if release.video_codec not in rules.video_codecs and not (
+        deferred and release.video_codec is None
+    ):
         reasons.append(
             "video_codec_unknown" if release.video_codec is None else "video_codec_not_allowed"
         )

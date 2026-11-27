@@ -28,6 +28,7 @@ from media_platform.models import (
     Job,
     Profile,
     ReleaseCandidate,
+    SourceRecord,
     StorageRoot,
     TorrentResource,
     TorrentTask,
@@ -177,6 +178,13 @@ class Downloads:
             raise DownloadError("plan_stale")
         candidate = await session.get(ReleaseCandidate, plan.candidate_id)
         assert candidate is not None
+        record = await session.get(SourceRecord, candidate.record_id)
+        if (
+            record
+            and record.provider in {"anidub", "anistar", "animevost"}
+            and record.provider not in self.settings.anime_sites
+        ):
+            raise DownloadError("provider_not_configured")
         return candidate
 
     async def resource(

@@ -224,7 +224,7 @@ export function Browse({ kind }: { kind?: string }) {
   const query = useQuery(
     "/web/profiles/" +
       profile!.id +
-      "/titles?" +
+      (queryText.trim().length >= 2 && (!kind || kind === "anime") ? "/anime-search?" : "/titles?") +
       new URLSearchParams({
         q: queryText,
         status: params.get("status") ?? "all",
@@ -329,6 +329,11 @@ export function Browse({ kind }: { kind?: string }) {
               <p className="muted" role="status">
                 More matches may be available. Refine your search to narrow the
                 results.
+              </p>
+            )}
+            {data.providers?.length > 0 && (
+              <p className="muted" role="status">
+                {data.providers.map((p: any) => `${label(p.provider)}: ${p.state === "ready" ? "available" : label(p.state)}`).join(" · ")}
               </p>
             )}
             <div className="section-head">

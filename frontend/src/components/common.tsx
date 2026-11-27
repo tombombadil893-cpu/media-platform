@@ -152,9 +152,10 @@ export function TitleCard({ title }: { title: Title }) {
   return (
     <Link
       to={
-        title.source_release_id
+        title.group_path ??
+        (title.source_release_id
           ? "/sources/" + title.source_release_id
-          : "/titles/" + title.id
+          : "/titles/" + title.id)
       }
       className="title-card"
     >
@@ -176,7 +177,11 @@ export function TitleCard({ title }: { title: Title }) {
       <p>
         {title.year ?? "Year unavailable"} · {label(title.format)}
         {title.downloaded > 0 ? ` · ${title.downloaded} local` : ""}
+        {(title.seasons ?? 0) > 1 ? ` · ${title.seasons} seasons` : ""}
       </p>
+      {title.providers?.length ? (
+        <small className="muted">{title.providers.join(" · ")}</small>
+      ) : null}
     </Link>
   );
 }

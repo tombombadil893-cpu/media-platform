@@ -56,7 +56,19 @@ def search_results(document: Any) -> dict[str, Any]:
         if not titles:
             raise ProviderError("provider_invalid_search")
         results.append(
-            {"release_id": release_id, "titles": titles, "year": year, "acquisition_ready": False}
+            {
+                "release_id": release_id,
+                "titles": titles,
+                "year": year,
+                "acquisition_ready": False,
+                "format": {
+                    "TV": "series",
+                    "MOVIE": "movie",
+                    "OVA": "ova",
+                    "ONA": "ona",
+                    "SPECIAL": "special",
+                }.get(str((item.get("type") or {}).get("value", "")).upper()),
+            }
         )
     return {
         "provider": "aniliberty",

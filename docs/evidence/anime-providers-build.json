@@ -1,0 +1,11 @@
+{
+  "application": "0.18.0",
+  "schema": "0020_search_grouping",
+  "wheel_sha256": "c6fa70ee7451d911c5366c0532689d6425974e330049137e4a11a2db9986ebe0",
+  "source_wheel_installed_files_identical": 117,
+  "typescript_and_frontend_build": "passed",
+  "ruff": "passed",
+  "mypy_modules": 91,
+  "frontend_lint_errors": 0,
+  "existing_frontend_lint_advisories": 9
+}

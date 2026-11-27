@@ -24,11 +24,13 @@ download_attempt_timeout = 21600
 download_verify_timeout = 21600
 # Manifest metadata access is independently allowlisted and permission-reviewed.
 provider_origins = []
+anime_sites = []
 provider_allow_loopback_http = false
 provider_timeout_seconds = 20
 provider_max_bytes = 1048576
 # Torrent support requires separate source/profile approval and reviewed file integrity evidence.
 torrent_enabled = false
+torrent_https_seed_enabled = false
 torrent_allow_public_peers = false
 torrent_allow_loopback_peers = false
 torrent_tracker_origins = []
@@ -63,6 +65,9 @@ binding_days = 30
 
 [gemini]
 enabled = false
+search_grouping = false
+free_project_confirmed = false
+requests_per_day = 50
 timeout_seconds = 20
 max_output_tokens = 512
 requests_per_hour = 20

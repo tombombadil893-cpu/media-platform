@@ -119,6 +119,9 @@ export interface Profile {
   subtitle_language: string | null;
 }
 export interface Title {
+  group_path?: string;
+  seasons?: number;
+  providers?: string[];
   id: string;
   source_release_id?: number | null;
   name: string;

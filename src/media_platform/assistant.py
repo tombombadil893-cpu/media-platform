@@ -241,7 +241,8 @@ class Assistant:
             )
             if previous:
                 if (
-                    previous.session_id != current.session_id
+                    previous.purpose != "navigation"
+                    or previous.session_id != current.session_id
                     or previous.request_fingerprint != request_hash
                 ):
                     raise conflict("idempotency_conflict")
@@ -256,9 +257,15 @@ class Assistant:
                     AssistantTurn.created_at > now - timedelta(hours=1),
                 )
             )
+            daily = await session.scalar(
+                select(func.count())
+                .select_from(AssistantTurn)
+                .where(AssistantTurn.created_at > now - timedelta(days=1))
+            )
             if (
                 control.next_allowed_at > now
                 or (count or 0) >= self.settings.gemini.requests_per_hour
+                or (daily or 0) >= self.settings.gemini.requests_per_day
             ):
                 raise AppError(
                     429, "assistant_rate_limited", "Wait before requesting another proposal."
@@ -343,6 +350,7 @@ class Assistant:
             row = await session.get(AssistantTurn, turn_id, with_for_update=True)
             if (
                 not row
+                or row.purpose != "navigation"
                 or row.profile_id != profile_id
                 or row.actor_id != current.user.id
                 or row.session_id != current.session_id
