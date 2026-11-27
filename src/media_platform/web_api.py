@@ -11,12 +11,13 @@ from typing import Annotated, Any, Literal
 
 from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
-from pydantic import Field
-from sqlalchemy import func, select, text
+from pydantic import Field, ValidationError
+from sqlalchemy import DateTime, Integer, String, cast, column, func, literal, select, text, values
 from starlette.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
 from media_platform import playback
+from media_platform.acquisition_schemas import DiscoverySearch
 from media_platform.batch_schemas import BatchExecute
 from media_platform.catalogue_schedule import calendar
 from media_platform.download_schemas import TransferView
@@ -31,6 +32,7 @@ from media_platform.models import (
     Job,
     LibraryAsset,
     PlaybackSession,
+    SourceRecord,
     StorageRoot,
     TitleAlias,
     TitlePreference,
@@ -42,6 +44,7 @@ from media_platform.planning_schemas import ConfirmPlan
 from media_platform.schemas import Input, Login, UserView
 from media_platform.security import Principal
 from media_platform.storage import DownloadError, Storage, open_file
+from media_platform.web_search import WebSearch
 
 COOKIE = "media_session"
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
@@ -121,6 +124,7 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
     db, security, planning = app.state.db, app.state.security, app.state.planning
     settings = app.state.settings
     storage = Storage(settings)
+    search = WebSearch(settings)
     Current = Annotated[Principal, Depends(principal)]
     prefix = "/api/v1/web"
 
@@ -280,12 +284,60 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
         sort: Literal["name", "newest", "year"] = "name",
         limit: int = Query(default=36, ge=1, le=72),
         offset: int = Query(default=0, ge=0),
+        include_sources: bool = False,
     ) -> Any:
+        remote: dict[str, Any] = {"state": "idle", "results": [], "truncated": False}
+        search_owner = False
+        if include_sources and q.strip() and kind in {None, "anime"}:
+            # Authorize before network/cache access; do not hold DB locks during I/O.
+            async with db.sessions() as session:
+                profile = await planning.profile(session, profile_id, current)
+                search_owner = profile.owner_id == current.user.id
+                if search_owner:
+                    await planning.profile(session, profile_id, current, owner=True)
+            if not search_owner:
+                remote["state"] = "owner_only"
+            else:
+                try:
+                    request = DiscoverySearch(query=q, provider="aniliberty")
+                except ValidationError:
+                    remote["state"] = "invalid_query"
+                else:
+                    remote = await search.search(profile_id, current.session_id, request.query)
         async with db.sessions() as session:
-            await planning.profile(session, profile_id, current)
+            await planning.profile(session, profile_id, current, owner=search_owner)
+            confirmed = set()
+            unlinked = []
+            for entry in remote["results"]:
+                record = await session.scalar(
+                    select(SourceRecord).where(
+                        SourceRecord.provider == "aniliberty",
+                        SourceRecord.source_id == str(entry["release_id"]),
+                    )
+                )
+                resolution = (
+                    await planning.catalogue._resolve(session, record.id) if record else None
+                )
+                if resolution and resolution.status == "confirmed":
+                    confirmed.add(resolution.title_id)
+                else:
+                    unlinked.append((entry["release_id"], entry["titles"][0], entry["year"]))
             episodes, downloaded, completed, saved, marked = counts(profile_id)
             watched = func.coalesce(marked, False) | ((episodes > 0) & (completed == episodes))
-            query = select(CatalogueTitle, episodes, downloaded, completed, saved, watched)
+            query = select(
+                cast(CatalogueTitle.id, String).label("id"),
+                CatalogueTitle.name,
+                CatalogueTitle.kind,
+                CatalogueTitle.format,
+                CatalogueTitle.year,
+                episodes.label("episodes"),
+                downloaded.label("downloaded"),
+                completed.label("completed"),
+                func.coalesce(saved, False).label("saved"),
+                watched.label("watched"),
+                CatalogueTitle.created_at,
+                literal(None, Integer).label("source_release_id"),
+            )
             if q.strip():
                 pattern = (
                     "%"
@@ -297,6 +349,7 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
                     | CatalogueTitle.id.in_(
                         select(TitleAlias.title_id).where(TitleAlias.text.ilike(pattern))
                     )
+                    | CatalogueTitle.id.in_(confirmed)
                 )
             if kind:
                 query = query.where(CatalogueTitle.kind == kind)
@@ -306,36 +359,64 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
                         status
                     ]
                 )
-            total = await session.scalar(select(func.count()).select_from(query.subquery()))
+            # Union before sorting/counting/paging, so a mapped title appears once
+            # even when matched only by the provider's alternative title spelling.
+            # Unconfirmed names never inherit another title's library status.
+            if unlinked and status == "all":
+                source = (
+                    values(
+                        column("release_id", Integer),
+                        column("name", String),
+                        column("year", Integer),
+                    )
+                    .data(unlinked)
+                    .alias("source_matches")
+                )
+                combined = query.union_all(
+                    select(
+                        literal("aniliberty:") + cast(source.c.release_id, String),
+                        source.c.name,
+                        literal("anime"),
+                        literal("anime"),
+                        cast(source.c.year, Integer),
+                        literal(0),
+                        literal(0),
+                        literal(0),
+                        literal(False),
+                        literal(False),
+                        literal(None, DateTime(timezone=True)),
+                        source.c.release_id,
+                    )
+                ).subquery()
+            else:
+                combined = query.subquery()
+            total = await session.scalar(select(func.count()).select_from(combined))
             order = {
-                "name": CatalogueTitle.name,
-                "newest": CatalogueTitle.created_at.desc(),
-                "year": CatalogueTitle.year.desc().nullslast(),
+                "name": func.lower(combined.c.name),
+                "newest": combined.c.created_at.desc().nullslast(),
+                "year": combined.c.year.desc().nullslast(),
             }[sort]
             rows = (
-                await session.execute(
-                    query.order_by(order, CatalogueTitle.id).offset(offset).limit(limit)
+                (
+                    await session.execute(
+                        select(combined)
+                        .order_by(order, func.lower(combined.c.name), combined.c.id)
+                        .offset(offset)
+                        .limit(limit)
+                    )
                 )
-            ).all()
+                .mappings()
+                .all()
+            )
             return {
                 "items": [
-                    {
-                        "id": title.id,
-                        "name": title.name,
-                        "kind": title.kind,
-                        "format": title.format,
-                        "year": title.year,
-                        "episodes": count,
-                        "downloaded": local,
-                        "completed": done,
-                        "saved": bool(favorite),
-                        "watched": bool(watched),
-                    }
-                    for title, count, local, done, favorite, watched in rows
+                    {key: value for key, value in row.items() if key != "created_at"}
+                    for row in rows
                 ],
                 "total": total,
                 "offset": offset,
                 "limit": limit,
+                "online": {"state": remote["state"], "truncated": remote["truncated"]},
             }
 
     @app.get(prefix + "/profiles/{profile_id}/titles/{title_id}")

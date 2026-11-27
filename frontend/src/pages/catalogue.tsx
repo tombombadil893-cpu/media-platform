@@ -217,13 +217,9 @@ export function Browse({ kind }: { kind?: string }) {
   const { profile } = useHousehold();
   const [params, setParams] = useSearchParams();
   const queryText = params.get("q") ?? "";
-  const [input, setInput] = useState(queryText),
-    [provider, setProvider] = useState<any>(null),
-    [providerError, setProviderError] = useState<Error | null>(null);
+  const [input, setInput] = useState(queryText);
   useEffect(() => {
     setInput(queryText);
-    setProvider(null);
-    setProviderError(null);
   }, [queryText, kind]);
   const query = useQuery(
     "/web/profiles/" +
@@ -234,6 +230,7 @@ export function Browse({ kind }: { kind?: string }) {
         status: params.get("status") ?? "all",
         sort: params.get("sort") ?? "name",
         offset: params.get("offset") ?? "0",
+        include_sources: "true",
         ...(kind ? { kind } : {}),
       }),
   );
@@ -266,7 +263,8 @@ export function Browse({ kind }: { kind?: string }) {
           className="search-box"
           onSubmit={(e) => {
             e.preventDefault();
-            update("q", input);
+            if (input.trim() === queryText) query.refresh();
+            else update("q", input.trim());
           }}
         >
           <Search size={18} />
@@ -275,7 +273,7 @@ export function Browse({ kind }: { kind?: string }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Search titles…"
-            maxLength={300}
+            maxLength={160}
           />
           <Button type="submit" variant="ghost">
             Search
@@ -301,44 +299,40 @@ export function Browse({ kind }: { kind?: string }) {
           <option value="year">Newest year</option>
         </select>
       </div>
-      {(!kind || kind === "anime") &&
-        queryText.length >= 2 &&
-        (!params.get("status") || params.get("status") === "all") && (
-          <div className="row search-provider">
-            <p className="muted">
-              Include anime titles from your configured source.
-            </p>
-            <Action
-              action={async () => {
-                setProviderError(null);
-                try {
-                  setProvider(
-                    await api(
-                      `/acquisition/profiles/${profile!.id}/search`,
-                      "POST",
-                      { query: queryText, provider: "aniliberty" },
-                    ),
-                  );
-                } catch (e) {
-                  setProviderError(e as Error);
-                }
-              }}
-            >
-              Search provider too
-            </Action>
-          </div>
-        )}
       <Load query={query}>
         {(data) => (
           <>
+            {data.online?.state === "unavailable" && (
+              <div className="callout" role="status">
+                Some results are temporarily unavailable. Showing available
+                matches; try Search again shortly.
+              </div>
+            )}
+            {data.online?.state === "not_configured" && (
+              <div className="callout" role="status">
+                Connect an anime source in Settings to include new titles in
+                search.
+              </div>
+            )}
+            {data.online?.state === "owner_only" && (
+              <div className="callout" role="status">
+                Additional anime matches are available to this profile’s owner.
+              </div>
+            )}
+            {data.online?.state === "invalid_query" && (
+              <div className="callout" role="status">
+                Use 2–160 characters and a title rather than a link to search
+                all titles.
+              </div>
+            )}
+            {data.online?.truncated && (
+              <p className="muted" role="status">
+                More matches may be available. Refine your search to narrow the
+                results.
+              </p>
+            )}
             <div className="section-head">
-              <small>
-                {data.total} catalogue titles
-                {provider &&
-                (!params.get("status") || params.get("status") === "all")
-                  ? ` · ${provider.results.length} provider matches`
-                  : ""}
-              </small>
+              <small>{data.total} titles</small>
               <div className="legend">
                 <span className="dot" />
                 Downloaded <span className="dot amber" />
@@ -346,43 +340,6 @@ export function Browse({ kind }: { kind?: string }) {
               </div>
             </div>
             <TitleGrid items={data.items} />
-            {provider &&
-              (!params.get("status") || params.get("status") === "all") && (
-                <div className="title-grid space-top">
-                  {provider.results
-                    .filter(
-                      (item: any) =>
-                        !data.items.some(
-                          (local: any) => local.id === item.title_id,
-                        ),
-                    )
-                    .map((item: any) => (
-                      <Link
-                        key={item.release_id}
-                        className="title-card"
-                        to={
-                          item.title_id
-                            ? "/titles/" + item.title_id
-                            : "/sources/" + item.release_id
-                        }
-                      >
-                        <div className="poster">
-                          <Poster
-                            title={{ name: item.titles[0], kind: "anime" }}
-                          />
-                          <div className="poster-badges">
-                            <Badge variant="outline">Source preview</Badge>
-                          </div>
-                        </div>
-                        <h3>{item.titles[0]}</h3>
-                        <p>
-                          {item.year ?? "Year unavailable"} · AniLiberty ·
-                          Review required
-                        </p>
-                      </Link>
-                    ))}
-                </div>
-              )}
             <div className="pagination">
               <Button
                 variant="outline"
@@ -413,7 +370,6 @@ export function Browse({ kind }: { kind?: string }) {
           </>
         )}
       </Load>
-      {providerError && <Failure error={providerError} />}{" "}
       {kind && kind !== "anime" && (
         <div className="callout space-top">
           Movie and TV acquisition is unconfigured. Existing local titles remain

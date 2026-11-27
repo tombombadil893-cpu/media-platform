@@ -772,11 +772,6 @@ details > summary {
   box-shadow: none;
   background: transparent;
 }
-.search-provider {
-  justify-content: space-between;
-  margin: -5px 0 25px;
-  font-size: 12px;
-}
 .legend {
   display: flex;
   align-items: center;
@@ -1516,12 +1511,6 @@ details > summary {
   .browse-tools > select {
     flex: 1;
     font-size: 12px;
-  }
-  .search-provider {
-    align-items: flex-start;
-  }
-  .search-provider button {
-    font-size: 11px;
   }
   .legend {
     display: none;

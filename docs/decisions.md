@@ -75,3 +75,7 @@ The user approved implementing the reviewed website and pushing all project work
 ## 27 November 2026 — Browser playback continuation
 
 The user authorized continuing the project plan after the proposed playback milestone. Application 0.17.0/schema `0019_playback_preparation` adds a private, bounded worker cache for MKV playback copies, exact verified audio selection, optional AAC audio conversion, WebVTT text subtitles and browser preparation/retry states. Video remains stream-copied; originals, DUB evidence and existing progress/security boundaries remain authoritative. No new household acquisition is authorized. The existing episode may be used for playback acceptance. Catalogue polish, library management, household HTTPS/LAN setup and unavailable physical-server acceptance remain subsequent work. See [playback contracts](playback.md) and [evidence](milestone-3-2.md).
+
+## 27 November 2026 — Unified search correction
+
+The user reiterated that finding anime must use one search, with Downloaded labels for titles already in the library. Application 0.17.1 removes the separate provider-search step and combines current canonical matches and transient AniLiberty results before sorting and paging. Current confirmed source-ID mappings establish deduplication; text similarity does not establish ownership or identity. Watched history remains independent of downloaded files. Search preserves source permission/pacing and acquisition review, and does not download anything. See [the web guide](web-client.md#unified-search) and [verification](unified-search.md).

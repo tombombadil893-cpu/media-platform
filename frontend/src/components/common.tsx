@@ -150,7 +150,14 @@ export function Poster({
 }
 export function TitleCard({ title }: { title: Title }) {
   return (
-    <Link to={"/titles/" + title.id} className="title-card">
+    <Link
+      to={
+        title.source_release_id
+          ? "/sources/" + title.source_release_id
+          : "/titles/" + title.id
+      }
+      className="title-card"
+    >
       <div className="poster">
         <Poster title={title} />
         <div className="poster-badges">
@@ -182,8 +189,7 @@ export function TitleGrid({ items }: { items: Title[] }) {
     </div>
   ) : (
     <Empty title="No titles in this selection">
-      Search another title or clear your filters. Provider results appear in
-      this same catalogue when searched.
+      Search another title or clear your filters.
     </Empty>
   );
 }

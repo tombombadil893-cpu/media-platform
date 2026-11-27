@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-27",
+  "application": "0.17.1",
+  "environment": "Installed WSL application; Codex in-app browser",
+  "status": "passed",
+  "single_search_returned_local_and_online_matches": true,
+  "combined_grids": 1,
+  "combined_cards": 3,
+  "downloaded_cards": 1,
+  "separate_provider_search_button": false,
+  "downloaded_filter_cards": 1,
+  "global_search_same_combined_results": true,
+  "new_title_opens_existing_source_review": true,
+  "horizontal_overflow": false,
+  "browser_console_errors": 0,
+  "screenshot_reviewed": true,
+  "live_catalogue_capture_kept_private": true,
+  "new_downloads_requested": false
+}

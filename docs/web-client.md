@@ -1,4 +1,4 @@
-# Mediahouse web client — 0.17.0
+# Mediahouse web client — 0.17.1
 
 The approved website is implemented in `frontend/` and served by the native FastAPI application at `/`. The user approved implementation and pushing all accumulated project changes on 26 November 2026. The earlier static prototype remains in `docs/design/website-prototype/` as a design reference, not the live application.
 
@@ -8,7 +8,7 @@ The approved website is implemented in `frontend/` and served by the native Fast
 |---|---|
 | Sign-in, setup, profiles | Existing household credentials; CLI bootstrap instructions; profile creation and selection; owner-reviewed sharing with existing usernames; access removal |
 | Home | Actual catalogue highlights, continue watching, latest additions and current downloads; useful empty states |
-| Anime, movies, TV and search | One catalogue combining locally known titles and explicitly searched provider results, search/sort/pagination, availability filters; independent Downloaded and Watched badges; movie/TV acquisition remains unconfigured |
+| Anime, movies, TV and search | One search automatically combines locally known titles and AniLiberty matches in one sorted, paginated grid; availability filters and independent Downloaded/Watched badges; movie/TV acquisition remains unconfigured |
 | Title | Large embedded player, part and episode menus, Next, verified media/DUB version selection, download review, title/season batch review, watchlist, explicit watched reset, spoiler-hidden reviewed English synopsis and attribution |
 | Downloads | Named progress and transfer details, pause/resume/cancel/discard-partial review, single-release confirmation, ordered batch review/confirmation and explicit skips |
 | Watchlist and monitoring | Separate saved titles and source monitoring; future/backlog scope, notice choices and reviewed automatic grants |
@@ -20,6 +20,16 @@ The approved website is implemented in `frontend/` and served by the native Fast
 | Operator pages | Effective schedule, integration status, bootstrap and backup/recovery instructions. Private credentials, storage enrollment, native configuration, backups and restores remain operator/CLI actions |
 
 The shared layout uses React, TypeScript, actual shadcn/ui components and Radix primitives. Theme colors are semantic CSS variables in `frontend/src/index.css`; there is only the approved Default theme. Narrow layouts use a navigation sheet and stacked controls. Missing artwork uses title typography and a neutral graphic; fictional prototype artwork and records are not inserted into the household catalogue.
+
+## Unified search
+
+Anime and the global search use the same ordinary Search action. There is no separate provider button or result section. A blank query lists the known catalogue; an anime search of 2–160 characters also searches the configured AniLiberty source. Movie/TV-only searches retain their existing catalogue scope. This does not yet add seasonal/popular discovery browsing.
+
+The browser requests `GET /api/v1/web/profiles/{id}/titles?include_sources=true&q=...`. The server combines matches before sorting, counting and paging. Only current confirmed source-ID mappings merge a provider result with a canonical title, including matches found under a different provider spelling. Multiple mapped releases become one card. Unreviewed names cannot inherit library flags through fuzzy matching. Unmapped cards open the existing source review page; search never enrolls a source, creates a canonical record or queues media.
+
+Downloaded reflects healthy completed media owned by the selected profile. Watched is independent and remains after media loss/removal. Both are computed from current database state on every request, as are mapping status and profile authority. Source discovery keeps its existing owner-only boundary; shared members can still read the known catalogue.
+
+A bounded process-memory cache retains sanitized provider metadata for at most 60 seconds, with at most 64 profile/session/query entries. Concurrent requests coalesce, and filters/pagination reuse the snapshot without bypassing provider pacing. Identity resolutions and library flags are never cached. Failure entries last five seconds; retries use the same Search action. Provider failure leaves available catalogue matches visible with a partial-results notice. No live catalogue dumps are persisted or committed. Provider limits, permission checks, isolated child execution and existing acquisition reviews remain in force.
 
 ## Browser security
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "media-platform"
-version = "0.17.0"
+version = "0.17.1"
 description = "Native Ubuntu media platform provider polling, release tracking and safe downloads"
 requires-python = ">=3.14,<3.15"
 dependencies = [

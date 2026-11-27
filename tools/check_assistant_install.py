@@ -67,7 +67,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    assert __version__ == "0.17.0" and SCHEMA_REVISION == "0019_playback_preparation"
+    assert __version__ == "0.17.1" and SCHEMA_REVISION == "0019_playback_preparation"
     settings = load_settings()
     assert hashlib.sha256(Path("/etc/media-platform/config.toml").read_bytes()).hexdigest() == (
         "f557f5e826075939a8422797d653a1ad326d4bbd37f3644dbc306bf9fa075c51"

@@ -262,7 +262,7 @@ function Shell({ logout }: { logout: () => Promise<void> }) {
               name="query"
               aria-label="Search all titles"
               placeholder="Find something to watch…"
-              maxLength={300}
+              maxLength={160}
             />
           </form>
           <div className="top-actions">

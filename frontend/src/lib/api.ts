@@ -120,6 +120,7 @@ export interface Profile {
 }
 export interface Title {
   id: string;
+  source_release_id?: number | null;
   name: string;
   kind: string;
   format: string;
