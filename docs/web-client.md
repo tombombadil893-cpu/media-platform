@@ -33,6 +33,50 @@ A bounded process-memory cache retains sanitized provider metadata for at most 6
 
 ## Browser security
 
+### Search posters (0.18.3)
+
+Grouped anime search cards display available AniDUB, AniStar and Animevost posters.
+Images are associated with the publisher's exact article/card, never inferred from
+a title match. Missing or failed images retain the Default theme's typographic
+fallback. This does not persist artwork in the catalogue or add AniLiberty artwork.
+
+The browser loads an authenticated same-origin image endpoint bound to its
+profile, login session and expiring search snapshot. The server only fetches
+validated publisher raster paths from configured metadata origins. AniDUB artwork
+also needs `https://static2.statics.life` and `https://static3.statics.life` in
+`provider_origins`; these origins grant no acquisition permission. No raw publisher
+image URL, credential or redirect is sent to the browser, and the CSP stays unchanged.
+
+Image requests use the pinned transport in bounded child processes, with parent-death
+termination, eight-second network deadlines, a 1 MiB limit and JPEG/PNG/WebP
+content-type/signature checks. SVG and HTML are rejected. Artwork loads concurrently
+with at most six child requests overall and four per origin, without the old
+one-second delay. Metadata API pacing is unchanged. Duplicate image fetches coalesce;
+cached images bypass pending downloads. The memory cache holds at most 256 entries
+and 32 MiB, retaining successes for six hours and failures for one minute. At most
+64 distinct image fetches can be pending. Cancelling one viewer does not cancel a
+shared fetch; application shutdown cancels and reaps all pending children.
+Authorization is checked before cached access and after waiting. Browser responses
+remain no-store and nosniff. No image cache is persisted or backed up.
+
+Verification on 30 November 2026: 58 focused artwork/provider/grouped-search/web-search
+tests passed on disposable WSL PostgreSQL, including migration preservation and
+schema drift checks. TypeScript/Vite, Ruff and focused mypy passed; frontend lint
+reported only its nine existing advisories. Native Ubuntu server release 0.18.2
+returned 25/25 Naruto search posters successfully over authenticated LAN HTTPS.
+Browser automation was unavailable, so this live check verified image responses,
+not a rendered browser screenshot. No acquisition or database schema change was needed.
+
+The 0.18.3 performance follow-up passed 72 focused tests, including API regression,
+cache bypass/LRU/byte bounds, parallel origin/global limits, shared-request cancellation
+and shutdown cleanup; Ruff and focused mypy passed. A matching authenticated LAN
+check of 12 uncached posters improved from 13.030 seconds on 0.18.2 to 4.578 seconds
+on 0.18.3, with identical returned byte totals and 12/12 successful responses.
+The subsequent cached pass took 0.392 seconds. These timings measure concurrent
+image HTTP requests after search returns, not search latency or browser rendering.
+The installed API remained active without restarts and peaked at approximately
+418 MiB against its 768 MiB systemd limit during this check.
+
 Browser login sets an HttpOnly, SameSite=Strict cookie. HTTPS adds Secure; remote browser sign-in requires HTTPS, while localhost HTTP is allowed for development. No token is stored in JavaScript, local storage or media URLs. Existing bearer-token APIs remain available to other clients. Cookie-authenticated writes require exact same-origin Origin and `X-Media-Client: web`; cross-origin requests are not enabled. Role, profile ownership, versions and session revocation remain server-enforced. The SPA has a restrictive same-origin CSP; unknown API routes still return errors, never HTML success.
 
 For another LAN device, provide a trusted HTTPS reverse proxy and explicitly configure trusted host/proxy behavior; do not expose the development listener publicly. The native installation still listens on localhost. Private settings remain in native configuration, not frontend build variables.

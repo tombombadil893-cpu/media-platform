@@ -133,9 +133,15 @@ export function Poster({
   title,
   wide = false,
 }: {
-  title: { name: string; kind?: string };
+  title: { name: string; kind?: string; poster_url?: string | null };
   wide?: boolean;
 }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const source = title.poster_url;
+  if (source?.startsWith("/api/v1/web/profiles/") && source !== failed) {
+    return <img className="poster-image" src={source} alt="" loading="lazy"
+      decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(source)} />;
+  }
   return (
     <div
       className={"poster-fallback " + (wide ? "wide" : "")}

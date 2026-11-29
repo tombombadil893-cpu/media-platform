@@ -8,6 +8,7 @@ from time import monotonic
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Query
+from fastapi.responses import Response
 from pydantic import ValidationError
 from sqlalchemy import String, cast, func, select
 
@@ -15,6 +16,8 @@ from media_platform import anime_grouping as grouping
 from media_platform.anime_sites import LABELS
 from media_platform.errors import AppError
 from media_platform.models import CataloguePart, CatalogueTitle, SourceRecord, TitleAlias
+from media_platform.provider_http import image_media_type
+from media_platform.search_artwork import Artwork
 from media_platform.search_grouping import group_results
 from media_platform.site_discovery import discover_site
 
@@ -23,6 +26,7 @@ class GroupedSearch:
     def __init__(self, planning: Any, search: Any, settings: Any):
         self.planning, self.search = planning, search
         self.settings = settings
+        self.artwork = Artwork(settings)
         self.lock = asyncio.Lock()
         self.cache: OrderedDict[tuple[str, str, str], tuple[float, dict[str, Any]]] = OrderedDict()
         self.snapshots: OrderedDict[str, tuple[float, str, str, dict[str, Any]]] = OrderedDict()
@@ -368,6 +372,11 @@ def add_grouped_routes(
                     if first.get("kind") in {"movie", "tv"}
                     else f"/anime/groups/{snapshot}/{index}",
                     "name": grouping.display_name(members),
+                    "poster_url": (
+                        f"/api/v1/web/profiles/{profile_id}/anime-groups/{snapshot}/{index}/poster"
+                        if service.artwork.sources(members)
+                        else None
+                    ),
                     "kind": first.get("kind", "anime"),
                     "format": first.get("format") or "unknown",
                     "year": min((m["year"] for m in members if m.get("year")), default=None),
@@ -405,6 +414,23 @@ def add_grouped_routes(
                 "truncated": remote["truncated"] or local["total"] > 500,
             },
         }
+
+    @app.get("/api/v1/web/profiles/{profile_id}/anime-groups/{snapshot}/{group}/poster")
+    async def poster(
+        profile_id: uuid.UUID, snapshot: str, group: int, current: Any = Depends(principal)
+    ) -> Response:
+        entries = await service.load(profile_id, current, snapshot, group)
+        body = await service.artwork.get(entries)
+        # A request may have waited for another image; recheck current authority.
+        await service.load(profile_id, current, snapshot, group)
+        return Response(
+            body,
+            media_type=image_media_type(body),
+            headers={
+                "Cache-Control": "private, no-store",
+                "Cross-Origin-Resource-Policy": "same-origin",
+            },
+        )
 
     @app.get("/api/v1/web/profiles/{profile_id}/anime-groups/{snapshot}/{group}")
     async def details(

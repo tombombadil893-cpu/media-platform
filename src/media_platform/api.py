@@ -175,6 +175,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise RuntimeError("Database migrations are required")
             yield
         finally:
+            if grouped := getattr(app.state, "grouped_search", None):
+                await grouped.artwork.close()
             await db.close()
 
     app = FastAPI(

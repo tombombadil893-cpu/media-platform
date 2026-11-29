@@ -24,6 +24,16 @@ class Fetch:
     last_modified: str | None
 
 
+def image_media_type(body: bytes) -> str:
+    if body.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if body.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if body.startswith(b"RIFF") and body[8:12] == b"WEBP":
+        return "image/webp"
+    raise ProviderError("provider_content_type")
+
+
 def network_settings(settings: Settings) -> Settings:
     return settings.model_copy(
         update={
@@ -61,9 +71,12 @@ def fetch(
     binary: bool = False,
     allow_chunked: bool = False,
     html: bool = False,
+    image: bool = False,
 ) -> Fetch:
     headers = {
-        "Accept": "application/x-bittorrent, application/octet-stream"
+        "Accept": "image/jpeg, image/png, image/webp"
+        if image
+        else "application/x-bittorrent, application/octet-stream"
         if binary
         else "text/html"
         if html
@@ -88,7 +101,9 @@ def fetch(
             if response.status != 200:
                 raise ProviderError("provider_http_rejected")
             types = (
-                {"application/x-bittorrent", "application/octet-stream"}
+                {"image/jpeg", "image/png", "image/webp"}
+                if image
+                else {"application/x-bittorrent", "application/octet-stream"}
                 if binary
                 else {"text/html"}
                 if html
@@ -119,6 +134,12 @@ def fetch(
                 raise ProviderError("provider_response_too_large")
             if (not chunked and len(body) != length) or not body:
                 raise ProviderError("provider_incomplete_response")
+            if (
+                image
+                and image_media_type(body)
+                != response.getheader("Content-Type", "").split(";")[0].strip()
+            ):
+                raise ProviderError("provider_content_type")
             tag = response.getheader("ETag")
             if tag and not re.fullmatch(r'(W/)?"[\x21\x23-\x7e]{0,500}"', tag):
                 tag = None

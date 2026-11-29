@@ -24,6 +24,39 @@ LABELS = {
 }
 
 
+def poster_url(provider: str, value: Any) -> str | None:
+    """Only public raster artwork at known publisher paths; never arbitrary URLs."""
+    if (
+        provider not in ORIGINS
+        or not isinstance(value, str)
+        or len(value) > 600
+        or any(ord(c) <= 32 for c in value)
+    ):
+        return None
+    try:
+        parsed = urlsplit(value)
+        origin = f"https://{parsed.netloc}" if parsed.netloc else ORIGINS[provider]
+        allowed = {ORIGINS[provider]}
+        if provider == "anidub":
+            allowed.update({"https://static2.statics.life", "https://static3.statics.life"})
+        if (
+            parsed.scheme not in {"", "https"}
+            or origin not in allowed
+            or parsed.fragment
+            or (parsed.query and not re.fullmatch(r"v=?[0-9]{1,10}", parsed.query))
+            or not re.fullmatch(
+                r"/(?:uploads/(?:posts|posters)|tracker/poster|online/poster)/"
+                r"[A-Za-z0-9_/-]+\.(?:jpg|jpeg|png|webp)",
+                parsed.path,
+                re.I,
+            )
+        ):
+            return None
+        return origin + parsed.path + ("?" + parsed.query if parsed.query else "")
+    except ValueError:
+        return None
+
+
 def decode_page(raw: bytes) -> str:
     declaration = re.search(rb"charset\s*=\s*[\"']?\s*([a-zA-Z0-9_-]+)", raw[:8192], re.I)
     encoding = declaration[1].decode("ascii").lower() if declaration else "utf-8"
@@ -40,6 +73,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links: list[dict[str, Any]] = []
         self.words: list[str] = []
+        self.images: list[str] = []
         self.heading = 0
         self.anchor: dict[str, Any] | None = None
         self.hidden = 0
@@ -48,6 +82,13 @@ class Page(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"script", "style"}:
             self.hidden += 1
+        if self.hidden:
+            return
+        if tag == "img":
+            source = dict(attrs).get("src") or ""
+            self.images.append(source)
+            if self.anchor is not None:
+                self.anchor["image"] = source
         if tag in {"h1", "h2", "h3"}:
             self.heading += 1
         if tag == "a":
@@ -146,7 +187,22 @@ def search_page(provider: str, document: str) -> list[dict[str, Any]]:
     if provider == "anistar":
         return anistar_search(document)
     found: dict[str, dict[str, Any]] = {}
-    for link in Page(document).links:
+    page = Page(document)
+    posters = {}
+    for link in page.links:
+        path = article_path(provider, link["href"] or "")
+        image = poster_url(provider, link.get("image"))
+        if path and image:
+            posters[path[0]] = image
+    if provider == "anidub":
+        for block in re.split(r'<div[^>]+class=["\']search_post["\'][^>]*>', document)[1:21]:
+            card = Page(block)
+            card_link = next((a for a in card.links if a["heading"]), None)
+            path = article_path(provider, card_link["href"] or "") if card_link else None
+            image = next((p for i in card.images if (p := poster_url(provider, i))), None)
+            if path and image:
+                posters[path[0]] = image
+    for link in page.links:
         path = article_path(provider, link["href"] or "")
         if (
             not path
@@ -166,6 +222,7 @@ def search_page(provider: str, document: str) -> list[dict[str, Any]]:
                 "titles": titles,
                 "format": media_format(path[1]) or media_format(" ".join(titles)),
                 "year": None,
+                "poster": posters.get(path[0]),
             }
         if len(found) >= 20:
             break
@@ -195,6 +252,7 @@ def anistar_search(document: str) -> list[dict[str, Any]]:
                 "titles": names(link["text"]),
                 "format": kind,
                 "year": int(year[1]) if year else None,
+                "poster": next((p for i in page.images if (p := poster_url("anistar", i))), None),
             }
         )
     return results

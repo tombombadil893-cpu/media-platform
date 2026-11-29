@@ -119,6 +119,7 @@ export interface Profile {
   subtitle_language: string | null;
 }
 export interface Title {
+  poster_url?: string | null;
   group_path?: string;
   seasons?: number;
   providers?: string[];
