@@ -19,6 +19,19 @@ from media_platform.storage import open_directory
 
 NAME = "gemini.json"
 INTERNAL = {"credential_file", "runtime_revision", "allow_loopback_http"}
+GOOGLE_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def google_endpoint_repair(previous: str | None, updated: str | None) -> bool:
+    """Allow only removing a pasted generateContent suffix at the same Google origin."""
+    return bool(
+        updated == GOOGLE_API_BASE
+        and previous
+        and re.fullmatch(
+            re.escape(GOOGLE_API_BASE) + r"/models/[A-Za-z0-9_.-]{1,100}:generateContent",
+            previous,
+        )
+    )
 
 
 class GeminiUpdate(Input):
@@ -193,6 +206,7 @@ def save(settings: Settings, data: GeminiUpdate) -> dict[str, Any]:
             and previous.credential_file
             and not key
             and not data.remove_key
+            and not google_endpoint_repair(previous.base_url, config.base_url)
         ):
             raise IntegrationError("gemini_endpoint_requires_new_key")
         if not key and not data.remove_key and previous.credential_file:

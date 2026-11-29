@@ -597,7 +597,7 @@ function IntegrationsPage() {
                 <Structured data={data[name]} />
                 <p>
                   {name === "gemini"
-                    ? "Manage the private API key, endpoint, model and request limits below."
+                    ? "Paste your Google AI Studio key below. Recommended connection settings are filled in."
                     : "Telegram credentials and endpoint settings belong in private server configuration."}
                 </p>
               </article>

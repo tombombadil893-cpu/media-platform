@@ -294,6 +294,23 @@ def vost_details(document: dict[str, Any], source_id: str) -> dict[str, Any]:
         raise ProviderError("provider_identity_changed")
     row = rows[0]
     year = re.search(r"\b(?:19|20)\d{2}\b", str(row.get("year", "")))
+    count = re.search(r"(?:из|of)\s+(\d{1,4})\b", str(row.get("title", "")), re.I)
+    genres = row.get("genre", [])
+    if isinstance(genres, str):
+        genres = [g.strip() for g in genres.split(",")]
+    rating = row.get("rating")
+    metadata = {
+        "genres": [
+            g for g in genres[:30] if isinstance(g, str) and 0 < len(g) <= 80 and "<" not in g
+        ]
+        if isinstance(genres, list)
+        else [],
+        "total_episodes": int(count[1]) if count else None,
+        "rating": rating if type(rating) in {int, float} and 0 <= rating <= 10 else None,
+        "airing_status": row.get("status")
+        if row.get("status") in {"ongoing", "completed", "upcoming"}
+        else None,
+    }
     return {
         "provider": "animevost",
         "source_id": source_id,
@@ -303,6 +320,7 @@ def vost_details(document: dict[str, Any], source_id: str) -> dict[str, Any]:
         "episodes": literal_series(row["series"]),
         "torrents": [],
         "voice_attested": True,
+        "metadata": metadata,
     }
 
 

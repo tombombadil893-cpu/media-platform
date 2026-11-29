@@ -33,6 +33,27 @@ class Created:
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AnimeDiscovery(Base):
+    __tablename__ = "anime_discovery"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    document: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    search_text: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class DiscoveryCache(Base):
+    __tablename__ = "discovery_cache"
+    key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    document: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class AnimeSearchPreference(Base):
+    __tablename__ = "anime_search_preferences"
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32))
+
+
 class User(Identity, Created, Base):
     __tablename__ = "users"
     __table_args__ = (CheckConstraint("role IN ('admin','member')", name="ck_users_role"),)
@@ -803,6 +824,43 @@ class ChatMenu(Identity, Created, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     options: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     results: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class AnimeStrategy(Identity, Created, Base):
+    __tablename__ = "anime_strategies"
+    __table_args__ = (
+        UniqueConstraint("profile_id", "title_id", name="uq_anime_strategy_title"),
+        CheckConstraint("mode IN ('full','from','watch','single')", name="ck_anime_strategy_mode"),
+    )
+    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id"))
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    title_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("catalogue_titles.id"))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    mode: Mapped[str] = mapped_column(String(16))
+    start_season: Mapped[int] = mapped_column(Integer, default=1)
+    start_cour: Mapped[int] = mapped_column(Integer, default=1)
+    start_episode: Mapped[int] = mapped_column(Integer, default=1)
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    baseline: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    episodes: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    skipped: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    requested: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    next_check_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("jobs.id"))
+
+
+class AnimeReleaseReview(Base):
+    __tablename__ = "anime_release_reviews"
+    candidate_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("release_candidates.id"), primary_key=True
+    )
+    strategy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("anime_strategies.id"))
+    candidate_fingerprint: Mapped[str] = mapped_column(String(64))
 
 
 class AssistantControl(Base):

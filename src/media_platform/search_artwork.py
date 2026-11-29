@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import sys
 from collections import OrderedDict
 from time import monotonic
@@ -20,6 +21,20 @@ MAX_BYTES = 1024 * 1024
 CACHE_BYTES = 32 * 1024 * 1024
 CACHE_ENTRIES = 256
 MAX_PENDING = 64
+
+
+def artwork_url(provider: str, value: Any) -> str | None:
+    if provider == "shikimori":
+        return (
+            value
+            if isinstance(value, str)
+            and re.fullmatch(
+                r"https://shikimori\.io/system/animes/original/\d+\.(?:jpg|png|webp)(?:\?\d+)?",
+                value,
+            )
+            else None
+        )
+    return poster_url(provider, value)
 
 
 async def fetch_image(settings: Settings, provider: str, url: str) -> bytes:
@@ -43,7 +58,13 @@ async def fetch_image(settings: Settings, provider: str, url: str) -> bytes:
                         "url": url,
                         "settings": {
                             "anime_sites": settings.anime_sites,
-                            "provider_origins": settings.provider_origins,
+                            "anime_catalogue_enabled": settings.anime_catalogue_enabled,
+                            "provider_origins": settings.provider_origins
+                            + (
+                                ["https://shikimori.io"]
+                                if settings.anime_catalogue_enabled
+                                else []
+                            ),
                             "provider_timeout_seconds": min(settings.provider_timeout_seconds, 8),
                             "provider_max_bytes": min(settings.provider_max_bytes, MAX_BYTES),
                         },
@@ -173,8 +194,13 @@ def main() -> int:
         value = json.loads(sys.stdin.buffer.read(65537))
         settings = Settings(**value["settings"])
         provider = value["provider"]
-        url = poster_url(provider, value["url"])
-        if provider not in settings.anime_sites or not url:
+        url = artwork_url(provider, value["url"])
+        allowed = (
+            settings.anime_catalogue_enabled
+            if provider == "shikimori"
+            else provider in settings.anime_sites
+        )
+        if not allowed or not url:
             return 1
         result = fetch(url, settings, None, None, image=True, allow_chunked=True)
         if result.body is None:

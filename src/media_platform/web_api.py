@@ -966,9 +966,15 @@ def add_web_routes(app: FastAPI, principal: Any, admin: Any) -> None:
     from media_platform.grouped_search import add_grouped_routes
 
     app.state.grouped_search = add_grouped_routes(app, principal, planning, search, titles, counts)
+    from media_platform.anime_discovery import add_discovery
+
+    add_discovery(app, principal, app.state.grouped_search, titles, counts)
     from media_platform.site_acquisition import add_site_acquisition
 
     add_site_acquisition(app, admin, app.state.grouped_search)
+    from media_platform.anime_library import add_anime_library
+
+    add_anime_library(app, principal, admin, app.state.grouped_search)
 
 
 def add_website(app: FastAPI) -> None:

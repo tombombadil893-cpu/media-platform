@@ -213,6 +213,7 @@ export function HomePage() {
   );
 }
 
+const catalogueSettled = (data: any) => data.online?.state !== "checking";
 export function Browse({ kind }: { kind?: string }) {
   const { profile } = useHousehold();
   const [params, setParams] = useSearchParams();
@@ -224,7 +225,9 @@ export function Browse({ kind }: { kind?: string }) {
   const query = useQuery(
     "/web/profiles/" +
       profile!.id +
-      (queryText.trim().length >= 2 && (!kind || kind === "anime") ? "/anime-search?" : "/titles?") +
+      (queryText.trim().length >= 2 && (!kind || kind === "anime")
+        ? "/anime-discovery?"
+        : "/titles?") +
       new URLSearchParams({
         q: queryText,
         status: params.get("status") ?? "all",
@@ -233,6 +236,8 @@ export function Browse({ kind }: { kind?: string }) {
         include_sources: "true",
         ...(kind ? { kind } : {}),
       }),
+    1500,
+    catalogueSettled,
   );
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -272,7 +277,7 @@ export function Browse({ kind }: { kind?: string }) {
             aria-label="Search titles"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Search titles…"
+            placeholder="English, Japanese or Russian title…"
             maxLength={160}
           />
           <Button type="submit" variant="ghost">
@@ -302,6 +307,17 @@ export function Browse({ kind }: { kind?: string }) {
       <Load query={query}>
         {(data) => (
           <>
+            {data.online?.state === "checking" && (
+              <p className="muted" role="status">
+                Updating catalogue matches… Cached results are ready to open.
+              </p>
+            )}
+            {data.online?.state === "disabled" && (
+              <p className="callout">
+                Online anime catalogue is disabled. Your local library is still
+                searchable.
+              </p>
+            )}
             {data.online?.state === "unavailable" && (
               <div className="callout" role="status">
                 Some results are temporarily unavailable. Showing available
@@ -333,7 +349,12 @@ export function Browse({ kind }: { kind?: string }) {
             )}
             {data.providers?.length > 0 && (
               <p className="muted" role="status">
-                {data.providers.map((p: any) => `${label(p.provider)}: ${p.state === "ready" ? "available" : label(p.state)}`).join(" · ")}
+                {data.providers
+                  .map(
+                    (p: any) =>
+                      `${label(p.provider)}: ${p.state === "ready" ? "available" : label(p.state)}`,
+                  )
+                  .join(" · ")}
               </p>
             )}
             <div className="section-head">
@@ -344,7 +365,14 @@ export function Browse({ kind }: { kind?: string }) {
                 Watched
               </div>
             </div>
-            <TitleGrid items={data.items} />
+            {data.online?.state === "checking" && !data.items.length ? (
+              <div className="empty-state" role="status">
+                <h2>Finding anime…</h2>
+                <p>Checking English, Japanese and Russian titles.</p>
+              </div>
+            ) : (
+              <TitleGrid items={data.items} />
+            )}
             <div className="pagination">
               <Button
                 variant="outline"
@@ -480,17 +508,28 @@ function Player({
         const result = await api("/web/playback/" + session.id + "/status");
         if (cancelled) return;
         setPreparation(result);
-        if (["queued", "running"].includes(result.state)) timer = setTimeout(poll, 2000);
+        if (["queued", "running"].includes(result.state))
+          timer = setTimeout(poll, 2000);
       } catch (e) {
-        if (!cancelled) setPreparation({ state: "failed", error: (e as Error).message, subtitles: [] });
+        if (!cancelled)
+          setPreparation({
+            state: "failed",
+            error: (e as Error).message,
+            subtitles: [],
+          });
       }
     };
     void poll();
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [session]);
   useEffect(() => {
     const tracks = video.current?.textTracks;
-    if (tracks) for (let i = 0; i < tracks.length; i++) tracks[i].mode = String(i) === subtitle ? "showing" : "disabled";
+    if (tracks)
+      for (let i = 0; i < tracks.length; i++)
+        tracks[i].mode = String(i) === subtitle ? "showing" : "disabled";
   }, [subtitle]);
   useEffect(() => {
     const leaving = () => {
@@ -506,7 +545,9 @@ function Player({
         },
         body: JSON.stringify({
           version: active.version,
-          position_ms: video.current ? Math.round(video.current.currentTime * 1000) : lastPosition.current,
+          position_ms: video.current
+            ? Math.round(video.current.currentTime * 1000)
+            : lastPosition.current,
           state: "closed",
         }),
       });
@@ -520,13 +561,33 @@ function Player({
         {session && preparation?.state !== "ready" ? (
           <div className="player-idle" role="status" aria-live="polite">
             <Play size={44} />
-            <h3>{preparation?.state === "failed" || preparation?.state === "cancelled" ? "Playback needs attention" : "Preparing your episode"}</h3>
-            <p>{preparation?.error ?? (preparation?.state === "running" ? "Preparing the selected audio and subtitles. Your original download is preserved." : "Waiting for the playback worker. This page will start the player when it’s ready.")}</p>
-            {(preparation?.state === "failed" || preparation?.state === "cancelled") && <Action action={() => start()}>Retry playback</Action>}
-            <Action variant="outline" action={async () => {
-              await api("/web/playback/" + session.id, "DELETE");
-              live.current = null; setSession(null); setPreparation(null);
-            }}>Close player</Action>
+            <h3>
+              {preparation?.state === "failed" ||
+              preparation?.state === "cancelled"
+                ? "Playback needs attention"
+                : "Preparing your episode"}
+            </h3>
+            <p>
+              {preparation?.error ??
+                (preparation?.state === "running"
+                  ? "Preparing the selected audio and subtitles. Your original download is preserved."
+                  : "Waiting for the playback worker. This page will start the player when it’s ready.")}
+            </p>
+            {(preparation?.state === "failed" ||
+              preparation?.state === "cancelled") && (
+              <Action action={() => start()}>Retry playback</Action>
+            )}
+            <Action
+              variant="outline"
+              action={async () => {
+                await api("/web/playback/" + session.id, "DELETE");
+                live.current = null;
+                setSession(null);
+                setPreparation(null);
+              }}
+            >
+              Close player
+            </Action>
           </div>
         ) : session ? (
           <video
@@ -561,7 +622,15 @@ function Player({
               notice("Playback failed; your download has been preserved.");
             }}
           >
-            {preparation?.subtitles?.map((track: any) => <track key={track.index} kind="subtitles" src={track.url} srcLang={track.language} label={`${track.label} (${track.language})`} />)}
+            {preparation?.subtitles?.map((track: any) => (
+              <track
+                key={track.index}
+                kind="subtitles"
+                src={track.url}
+                srcLang={track.language}
+                label={`${track.label} (${track.language})`}
+              />
+            ))}
           </video>
         ) : (
           <div className="player-idle">
@@ -590,15 +659,35 @@ function Player({
       </div>
       {session && preparation?.state === "ready" && (
         <div className="player-track-controls">
-          <span>Audio: {version?.audio?.language ?? "Selected track"} · {version?.audio?.group?.name ?? "Verified version"}{preparation.audio_copied === false ? " · AAC playback copy" : ""}</span>
-          <label>Subtitles
-            <select aria-label="Subtitles" value={subtitle} onChange={e => setSubtitle(e.target.value)}>
+          <span>
+            Audio: {version?.audio?.language ?? "Selected track"} ·{" "}
+            {version?.audio?.group?.name ?? "Verified version"}
+            {preparation.audio_copied === false ? " · AAC playback copy" : ""}
+          </span>
+          <label>
+            Subtitles
+            <select
+              aria-label="Subtitles"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+            >
               <option value="off">Off</option>
-              {preparation.subtitles.map((track: any, index: number) => <option key={track.index} value={String(index)}>{track.label} ({track.language})</option>)}
+              {preparation.subtitles.map((track: any, index: number) => (
+                <option key={track.index} value={String(index)}>
+                  {track.label} ({track.language})
+                </option>
+              ))}
             </select>
           </label>
-          {!preparation.subtitles.length && <small>No supported text subtitles in this file.</small>}
-          {preparation.unsupported_subtitles > 0 && <small>{preparation.unsupported_subtitles} subtitle track(s) need a native player or exceed the track limit.</small>}
+          {!preparation.subtitles.length && (
+            <small>No supported text subtitles in this file.</small>
+          )}
+          {preparation.unsupported_subtitles > 0 && (
+            <small>
+              {preparation.unsupported_subtitles} subtitle track(s) need a
+              native player or exceed the track limit.
+            </small>
+          )}
         </div>
       )}
       {error && (

@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from sqlalchemy import String, cast, func, select
 
 from media_platform import anime_grouping as grouping
+from media_platform.anime_presentation import presentation
 from media_platform.anime_sites import LABELS
 from media_platform.errors import AppError
 from media_platform.models import CataloguePart, CatalogueTitle, SourceRecord, TitleAlias
@@ -471,7 +472,12 @@ def add_grouped_routes(
                 season["providers"].append(LABELS[entry["provider"]])
         return {
             "name": grouping.display_name(entries),
+            "entries": entries,
+            "poster_url": f"/api/v1/web/profiles/{profile_id}/anime-groups/{snapshot}/{group}/poster"
+            if service.artwork.sources(entries)
+            else None,
             "seasons": sorted(seasons.values(), key=lambda s: tuple(map(int, s["id"].split(":")))),
+            "metadata": await presentation(planning, entries),
         }
 
     @app.get("/api/v1/web/profiles/{profile_id}/anime-groups/{snapshot}/{group}/seasons/{season}")
@@ -515,6 +521,7 @@ def add_grouped_routes(
                     "torrents": preview.get("torrents", []),
                     "torrent_id": preview.get("torrent_id"),
                     "voice_attested": preview.get("voice_attested", False),
+                    "metadata": preview.get("metadata", {}),
                     "truncated": preview.get("truncated", False),
                 }
             except AppError:

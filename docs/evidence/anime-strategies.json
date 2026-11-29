@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-30",
+  "application": "0.19.0",
+  "schema": "0021_anime_strategies",
+  "environment": "MediaPlatform-Dev; Ubuntu 26.04; disposable PostgreSQL 18; generated media",
+  "regression": {
+    "tests": ["test_anime_strategies", "test_grouped_search", "test_planning", "test_backup", "test_aniliberty"],
+    "passed": 78,
+    "failed": 0,
+    "warnings": "Existing libtorrent set_peer_id deprecation"
+  },
+  "final_strategy_suite": {
+    "passed": 19,
+    "failed": 0,
+    "includes": ["sequential verified imports", "new episode admission", "watch/from cutoffs", "duplicate prevention", "cancel/skip", "stop during provider response", "owner authorization", "all four adapters", "no resources for blocked plans", "disabled AniLiberty feed remains blocked", "oversized listing rejected"]
+  },
+  "migration_roundtrip_and_schema_drift": "passed",
+  "existing_foundation_catalogue_planning_download_rows_preserved": true,
+  "populated_restore_quarantines_strategies": true,
+  "typescript_production_build": "passed",
+  "dom_interactions": "passed",
+  "python_ruff": "passed",
+  "python_mypy_changed_modules": "passed",
+  "frontend_lint": "passed with nine existing warnings",
+  "website_wheel_asset_verification": "passed",
+  "graphical_browser_acceptance": "not performed",
+  "live_provider_or_model_requests": false,
+  "household_downloads_created": false,
+  "physical_server_acceptance": false
+}

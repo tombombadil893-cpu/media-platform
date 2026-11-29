@@ -56,7 +56,7 @@ class SiteReview(SitePreview):
     format: Literal["series", "movie", "ova", "ona", "special"]
     season: int = Field(default=1, ge=1, le=1000)
     cour: int | None = Field(default=None, ge=1, le=1000)
-    permission_reason: Reason
+    permission_reason: Reason = "Explicit household download selection"
     trust_publisher_voice: Literal[True]
 
 
@@ -141,52 +141,7 @@ def add_site_acquisition(app: FastAPI, admin: Any, service: Any) -> None:
     @app.post("/api/v1/web/profiles/{profile_id}/site-review")
     async def review(profile_id: uuid.UUID, data: SiteReview, current: Any = Depends(admin)) -> Any:
         entry, preview = await selected(profile_id, data, current)
-        file = next((f for f in preview["files"] if f["index"] == data.file_index), None)
-        if not file or not preview["voice_attested"]:
-            raise conflict("provider_evidence_required")
-        if entry.get("format") and entry["format"] != data.format:
-            raise conflict("provider_format_changed")
-        if entry["provider"] == "animevost":
-            episode = next(
-                (
-                    e
-                    for e in preview["episodes"]
-                    if e["source_episode_id"] == data.source_episode_id
-                    and e["number"] == data.episode
-                ),
-                None,
-            )
-            if not episode or data.torrent_id != data.source_episode_id:
-                raise conflict("provider_episode_changed")
-        else:
-            expected_id = f"torrent-{data.torrent_id}-file-{file['index']}"
-            if entry["provider"] == "anistar" and any(
-                e.get("torrent_id") == data.torrent_id and e["number"] == data.episode
-                for e in preview.get("episodes", [])
-            ):
-                expected_id = f"torrent-{data.torrent_id}"
-            if data.source_episode_id != expected_id or file["episode_hint"] not in {
-                None,
-                data.episode,
-            }:
-                raise conflict("provider_file_selection_changed")
-        if data.format == "movie" and data.episode != 1:
-            raise conflict("invalid_movie_number")
-        selected_torrent = next(
-            (t for t in preview.get("torrents", []) if t["id"] == data.torrent_id), None
-        )
-        if selected_torrent and selected_torrent.get("episode") not in {None, data.episode}:
-            raise conflict("provider_episode_changed")
-        # Validate all network capabilities before presenting a confirmation.
-        private = {
-            "metainfo_base64": preview["metainfo_base64"],
-            "peers": [],
-            "use_trackers": not bool(preview.get("https_seed")),
-            "https_seed": preview.get("https_seed"),
-        }
-        from media_platform.torrent_meta import parse
-
-        torrents.routes(parse(private["metainfo_base64"]), private)
+        file, private = validate_selection(torrents, entry, preview, data)
         async with catalogue.write() as session:
             await authorize(session, profile_id, current)
             await lock_key(session, "dub-registry")
@@ -292,247 +247,324 @@ def add_site_acquisition(app: FastAPI, admin: Any, service: Any) -> None:
             if not resource or resource[0] <= monotonic():
                 raise conflict("provider_review_expired")
             private = resource[1]
-            selection = SiteReview.model_validate(doc["selection"])
-            entry, provider = doc["entry"], doc["entry"]["provider"]
-            if provider not in settings.anime_sites:
-                raise conflict("provider_not_configured")
-            await lock_key(session, f"source|{provider}|{entry['source_id']}")
-            record = await session.scalar(
-                select(SourceRecord)
-                .where(
-                    SourceRecord.provider == provider, SourceRecord.source_id == entry["source_id"]
-                )
-                .with_for_update()
+            result = await apply_selection(
+                planning, settings, session, doc, private, current.user.id
             )
-            if (record.revision if record else 0) != doc["record_revision"]:
-                raise conflict("source_changed")
-            old_mapping = await session.get(TitleMapping, record.id) if record else None
-            if (old_mapping.version if old_mapping else 0) != doc["mapping_version"]:
-                raise conflict("mapping_changed")
-            source = await session.get(AcquisitionSource, provider, with_for_update=True)
-            if (source.version if source else 0) != doc["permission_version"]:
-                raise conflict("source_permission_changed")
-            if source and source.requires_seeding:
-                raise conflict("seeding_required")
-            if not source or not source.allow_torrent:
-                await planning.set_source(
-                    provider,
-                    SourcePermissionSet(
-                        version=doc["permission_version"],
-                        allow_http=source.allow_http if source else False,
-                        allow_torrent=True,
-                        reason=selection.permission_reason,
-                    ),
-                    current.user.id,
-                    transaction=session,
-                )
-            title = (
-                await catalogue.title(session, selection.title_id)
-                if selection.title_id
-                else await catalogue.create_title(
-                    TitleCreate(
-                        name=doc["name"],
-                        kind="anime",
-                        format=selection.format,
-                        year=entry.get("year"),
-                        aliases=[AliasInput(text=t) for t in entry["titles"]],
-                    ),
-                    current.user.id,
-                    transaction=session,
-                )
-            )
-            if selection.title_id and title.version != doc["title_version"]:
-                raise conflict("title_changed")
-            part_kind = (
-                ("cour" if selection.cour else "season")
-                if selection.format == "series"
-                else selection.format
-            )
-            season = selection.season if part_kind in {"season", "cour"} else 0
-            part = await session.scalar(
-                select(CataloguePart).where(
-                    CataloguePart.title_id == title.id,
-                    CataloguePart.kind == part_kind,
-                    CataloguePart.season == season,
-                    CataloguePart.number == (selection.cour or 1),
-                )
-            )
-            if not part:
-                part = await catalogue.create_part(
-                    title.id,
-                    PartCreate(
-                        kind=part_kind,
-                        season=season,
-                        number=selection.cour or 1,
-                        name=f"Season {season}" if season else selection.format.title(),
-                    ),
-                    current.user.id,
-                    transaction=session,
-                )
-            if old_mapping and (
-                old_mapping.title_id != title.id or old_mapping.part_id not in {None, part.id}
-            ):
-                raise conflict("existing_mapping_must_be_preserved")
-            episode = await session.scalar(
-                select(CatalogueEpisode).where(
-                    CatalogueEpisode.part_id == part.id,
-                    CatalogueEpisode.number == selection.episode,
-                )
-            )
-            if not episode:
-                episode = await catalogue.create_episode(
-                    part.id,
-                    EpisodeCreate(number=selection.episode),
-                    current.user.id,
-                    transaction=session,
-                )
-            source_episode = next(
-                e
-                for e in doc["episode_index"]
-                if e["source_episode_id"] == selection.source_episode_id
-            )
-            if record:
-                _, observation = await catalogue.snapshot(session, record.id, lock=True)
-                episodes = {e["source_episode_id"]: e for e in observation["episodes"]}
-            else:
-                observation = {
-                    "titles": [{"text": t, "language": "und"} for t in entry["titles"]],
-                    "kind": "anime",
-                    "format": selection.format,
-                    "year": entry.get("year"),
-                }
-                episodes = {}
-            # Never discard earlier observations to make room for another pack.
-            # Existing source revisions still fence actual publisher evidence changes.
-            if selection.source_episode_id not in episodes and len(episodes) >= 200:
-                raise conflict("provider_episode_limit")
-            episodes[selection.source_episode_id] = source_episode
-            for observed in doc["episode_index"]:
-                if observed["source_episode_id"] in episodes or len(episodes) < 200:
-                    episodes[observed["source_episode_id"]] = observed
-            observation.update(
-                provider=provider,
-                source_id=entry["source_id"],
-                observed_at=now,
-                episodes=sorted(episodes.values(), key=lambda e: e["source_episode_id"]),
-            )
-            record = await catalogue.ingest(
-                ObservationInput.model_validate(observation), current.user.id, transaction=session
-            )
-            if not old_mapping:
-                mapping = await catalogue.set_mapping(
-                    record.id,
-                    MappingSet(
-                        state="confirmed",
-                        title_id=title.id,
-                        part_id=part.id,
-                        observation_revision=record.revision,
-                        reason="User reviewed the exact provider title and episode selection.",
-                    ),
-                    current.user.id,
-                    transaction=session,
-                )
-            else:
-                mapping = old_mapping
-                resolution = await catalogue._resolve(session, record.id)
-                if resolution.status != "confirmed":
-                    raise conflict("manual_identity_review_required")
-            existing = await session.get(EpisodeMapping, (record.id, selection.source_episode_id))
-            if existing and existing.episode_id != episode.id:
-                raise conflict("existing_episode_mapping_must_be_preserved")
-            bound = (
-                existing
-                if (
-                    existing
-                    and existing.mapping_version == mapping.version
-                    and existing.episode_fingerprint
-                    == episode_fingerprint(SourceEpisode.model_validate(source_episode))
-                )
-                else await catalogue.set_episode_mapping(
-                    record.id,
-                    selection.source_episode_id,
-                    EpisodeMappingSet(
-                        episode_id=episode.id,
-                        version=existing.version if existing else 0,
-                        mapping_version=mapping.version,
-                        observation_revision=record.revision,
-                        reason="User reviewed this exact episode and torrent file.",
-                    ),
-                    current.user.id,
-                    transaction=session,
-                )
-            )
-            file = doc["file"]
-            release_id = f"torrent-{selection.torrent_id}-file-{file['index']}"
-            previous = await session.scalar(
-                select(ReleaseCandidate).where(
-                    ReleaseCandidate.record_id == record.id,
-                    ReleaseCandidate.source_episode_id == selection.source_episode_id,
-                    ReleaseCandidate.release_id == release_id,
-                )
-            )
-            release = ReleaseInput(
-                record_id=record.id,
-                source_episode_id=selection.source_episode_id,
-                release_id=release_id,
-                observation_revision=record.revision,
-                mapping_version=mapping.version,
-                episode_mapping_version=bound.version,
-                version=previous.version if previous else 0,
-                observed_at=now,
-                valid_until=now + timedelta(hours=1),
-                availability="available",
-                protocol="torrent",
-                verification_mode="torrent_probe",
-                torrent_info_hash=doc["info_hash"],
-                torrent_file_index=file["index"],
-                container=file["container"],
-                size_bytes=file["size_bytes"],
-                audio=[
-                    AudioTrack.model_validate(
-                        {
-                            "track_id": "publisher-voice",
-                            "language": "ru",
-                            "language_evidence": "trusted_metadata",
-                            "kind": "dub",
-                            "kind_evidence": "trusted_metadata",
-                            "group_label": LABELS[provider],
-                            "group_evidence": "trusted_metadata",
-                        }
-                    )
-                ],
-            )
-            if (
-                previous
-                and previous.valid_until > now
-                and ReleaseInput.model_validate(previous.payload).model_dump(
-                    exclude={"version", "observed_at", "valid_until"}
-                )
-                == release.model_dump(exclude={"version", "observed_at", "valid_until"})
-            ):
-                candidate = previous
-            else:
-                candidate = await planning.ingest_release(
-                    release, current.user.id, transaction=session
-                )
-            await torrents.add_resource(
-                TorrentResourceCreate(
-                    candidate_id=candidate.id,
-                    candidate_version=candidate.version,
-                    metainfo_base64=SecretStr(private["metainfo_base64"]),
-                    https_seed=SecretStr(private["https_seed"])
-                    if private.get("https_seed")
-                    else None,
-                    use_trackers=private["use_trackers"],
-                    expires_at=now + timedelta(hours=1),
-                ),
-                current.user.id,
-                transaction=session,
-            )
-            result = {
-                "episode_id": str(episode.id),
-                "candidate_id": str(candidate.id),
-                "title_id": str(title.id),
-            }
             row.document = {**doc, "result": result}
             return result
+
+
+def validate_selection(
+    torrents: Any, entry: dict[str, Any], preview: dict[str, Any], data: SiteReview
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    file = next((f for f in preview["files"] if f["index"] == data.file_index), None)
+    if not file or not preview["voice_attested"]:
+        raise conflict("provider_evidence_required")
+    if entry.get("format") and entry["format"] != data.format:
+        raise conflict("provider_format_changed")
+    if entry["provider"] in {"animevost", "aniliberty"}:
+        episode = next(
+            (
+                e
+                for e in preview["episodes"]
+                if e["source_episode_id"] == data.source_episode_id and e["number"] == data.episode
+            ),
+            None,
+        )
+        if not episode or (
+            entry["provider"] == "animevost" and data.torrent_id != data.source_episode_id
+        ):
+            raise conflict("provider_episode_changed")
+    else:
+        expected_id = f"torrent-{data.torrent_id}-file-{file['index']}"
+        if entry["provider"] == "anistar" and any(
+            e.get("torrent_id") == data.torrent_id and e["number"] == data.episode
+            for e in preview.get("episodes", [])
+        ):
+            expected_id = f"torrent-{data.torrent_id}"
+        if data.source_episode_id != expected_id or file["episode_hint"] not in {
+            None,
+            data.episode,
+        }:
+            raise conflict("provider_file_selection_changed")
+    if data.format == "movie" and data.episode != 1:
+        raise conflict("invalid_movie_number")
+    selected_torrent = next(
+        (t for t in preview.get("torrents", []) if t["id"] == data.torrent_id), None
+    )
+    if selected_torrent and selected_torrent.get("episode") not in {None, data.episode}:
+        raise conflict("provider_episode_changed")
+    # Validate all network capabilities before presenting a confirmation.
+    private = {
+        "metainfo_base64": preview["metainfo_base64"],
+        "peers": [],
+        "use_trackers": not bool(preview.get("https_seed")),
+        "https_seed": preview.get("https_seed"),
+    }
+    from media_platform.torrent_meta import parse
+
+    torrents.routes(parse(private["metainfo_base64"]), private)
+    return file, private
+
+
+async def apply_selection(
+    planning: Any,
+    settings: Any,
+    session: Any,
+    doc: dict[str, Any],
+    private: dict[str, Any],
+    actor_id: uuid.UUID,
+    *,
+    create_resource: bool = True,
+) -> dict[str, Any]:
+    """Internal helper; caller holds current owner/profile authority and registry locks."""
+    catalogue = planning.catalogue
+    torrents = Torrents(planning.db, settings)
+    now = await session.scalar(select(func.clock_timestamp()))
+    selection = SiteReview.model_validate(doc["selection"])
+    entry, provider = doc["entry"], doc["entry"]["provider"]
+    if provider not in {*settings.anime_sites, "aniliberty"}:
+        raise conflict("provider_not_configured")
+    await lock_key(session, f"source|{provider}|{entry['source_id']}")
+    record = await session.scalar(
+        select(SourceRecord)
+        .where(SourceRecord.provider == provider, SourceRecord.source_id == entry["source_id"])
+        .with_for_update()
+    )
+    if (record.revision if record else 0) != doc["record_revision"]:
+        raise conflict("source_changed")
+    old_mapping = await session.get(TitleMapping, record.id) if record else None
+    if (old_mapping.version if old_mapping else 0) != doc["mapping_version"]:
+        raise conflict("mapping_changed")
+    source = await session.get(AcquisitionSource, provider, with_for_update=True)
+    if (source.version if source else 0) != doc["permission_version"]:
+        raise conflict("source_permission_changed")
+    if source and source.requires_seeding:
+        raise conflict("seeding_required")
+    if not source or not source.allow_torrent:
+        await planning.set_source(
+            provider,
+            SourcePermissionSet(
+                version=doc["permission_version"],
+                allow_http=source.allow_http if source else False,
+                allow_torrent=True,
+                reason=selection.permission_reason,
+            ),
+            actor_id,
+            transaction=session,
+        )
+    title = (
+        await catalogue.title(session, selection.title_id)
+        if selection.title_id
+        else await catalogue.create_title(
+            TitleCreate(
+                name=doc["name"],
+                kind="anime",
+                format=selection.format,
+                year=entry.get("year"),
+                aliases=[AliasInput(text=t) for t in entry["titles"]],
+            ),
+            actor_id,
+            transaction=session,
+        )
+    )
+    if selection.title_id and title.version != doc["title_version"]:
+        raise conflict("title_changed")
+    part_kind = (
+        ("cour" if selection.cour else "season")
+        if selection.format == "series"
+        else selection.format
+    )
+    season = selection.season if part_kind in {"season", "cour"} else 0
+    part = await session.scalar(
+        select(CataloguePart).where(
+            CataloguePart.title_id == title.id,
+            CataloguePart.kind == part_kind,
+            CataloguePart.season == season,
+            CataloguePart.number == (selection.cour or 1),
+        )
+    )
+    if not part:
+        part = await catalogue.create_part(
+            title.id,
+            PartCreate(
+                kind=part_kind,
+                season=season,
+                number=selection.cour or 1,
+                name=f"Season {season}" if season else selection.format.title(),
+            ),
+            actor_id,
+            transaction=session,
+        )
+    if old_mapping and (
+        old_mapping.title_id != title.id or old_mapping.part_id not in {None, part.id}
+    ):
+        raise conflict("existing_mapping_must_be_preserved")
+    episode = await session.scalar(
+        select(CatalogueEpisode).where(
+            CatalogueEpisode.part_id == part.id,
+            CatalogueEpisode.number == selection.episode,
+        )
+    )
+    if not episode:
+        episode = await catalogue.create_episode(
+            part.id,
+            EpisodeCreate(number=selection.episode),
+            actor_id,
+            transaction=session,
+        )
+    source_episode = next(
+        e for e in doc["episode_index"] if e["source_episode_id"] == selection.source_episode_id
+    )
+    if record:
+        _, observation = await catalogue.snapshot(session, record.id, lock=True)
+        episodes = {e["source_episode_id"]: e for e in observation["episodes"]}
+    else:
+        observation = {
+            "titles": [{"text": t, "language": "und"} for t in entry["titles"]],
+            "kind": "anime",
+            "format": selection.format,
+            "year": entry.get("year"),
+        }
+        episodes = {}
+    # Never discard earlier observations to make room for another pack.
+    # Existing source revisions still fence actual publisher evidence changes.
+    if selection.source_episode_id not in episodes and len(episodes) >= 200:
+        raise conflict("provider_episode_limit")
+    episodes[selection.source_episode_id] = source_episode
+    for observed in doc["episode_index"]:
+        if observed["source_episode_id"] in episodes or len(episodes) < 200:
+            episodes[observed["source_episode_id"]] = observed
+    observation.update(
+        provider=provider,
+        source_id=entry["source_id"],
+        observed_at=now,
+        episodes=sorted(episodes.values(), key=lambda e: e["source_episode_id"]),
+    )
+    record = await catalogue.ingest(
+        ObservationInput.model_validate(observation), actor_id, transaction=session
+    )
+    if not old_mapping:
+        mapping = await catalogue.set_mapping(
+            record.id,
+            MappingSet(
+                state="confirmed",
+                title_id=title.id,
+                part_id=part.id,
+                observation_revision=record.revision,
+                reason="User reviewed the exact provider title and episode selection.",
+            ),
+            actor_id,
+            transaction=session,
+        )
+    else:
+        mapping = old_mapping
+        resolution = await catalogue._resolve(session, record.id)
+        if resolution.status != "confirmed":
+            raise conflict("manual_identity_review_required")
+    existing = await session.get(EpisodeMapping, (record.id, selection.source_episode_id))
+    if existing and existing.episode_id != episode.id:
+        raise conflict("existing_episode_mapping_must_be_preserved")
+    bound = (
+        existing
+        if (
+            existing
+            and existing.mapping_version == mapping.version
+            and existing.episode_fingerprint
+            == episode_fingerprint(SourceEpisode.model_validate(source_episode))
+        )
+        else await catalogue.set_episode_mapping(
+            record.id,
+            selection.source_episode_id,
+            EpisodeMappingSet(
+                episode_id=episode.id,
+                version=existing.version if existing else 0,
+                mapping_version=mapping.version,
+                observation_revision=record.revision,
+                reason="User reviewed this exact episode and torrent file.",
+            ),
+            actor_id,
+            transaction=session,
+        )
+    )
+    file = doc["file"]
+    release_id = f"torrent-{selection.torrent_id}-file-{file['index']}"
+    previous = await session.scalar(
+        select(ReleaseCandidate).where(
+            ReleaseCandidate.record_id == record.id,
+            ReleaseCandidate.source_episode_id == selection.source_episode_id,
+            ReleaseCandidate.release_id == release_id,
+        )
+    )
+    release = ReleaseInput(
+        record_id=record.id,
+        source_episode_id=selection.source_episode_id,
+        release_id=release_id,
+        observation_revision=record.revision,
+        mapping_version=mapping.version,
+        episode_mapping_version=bound.version,
+        version=previous.version if previous else 0,
+        observed_at=now,
+        valid_until=now + timedelta(hours=1),
+        availability="available",
+        protocol="torrent",
+        verification_mode="torrent_probe",
+        torrent_info_hash=doc["info_hash"],
+        torrent_file_index=file["index"],
+        container=file["container"],
+        size_bytes=file["size_bytes"],
+        audio=[
+            AudioTrack.model_validate(
+                {
+                    "track_id": "publisher-voice",
+                    "language": "ru",
+                    "language_evidence": "trusted_metadata",
+                    "kind": "dub",
+                    "kind_evidence": "trusted_metadata",
+                    "group_label": LABELS[provider],
+                    "group_evidence": "trusted_metadata",
+                }
+            )
+        ],
+    )
+    if (
+        previous
+        and previous.valid_until > now
+        and ReleaseInput.model_validate(previous.payload).model_dump(
+            exclude={"version", "observed_at", "valid_until"}
+        )
+        == release.model_dump(exclude={"version", "observed_at", "valid_until"})
+    ):
+        candidate = previous
+    else:
+        candidate = await planning.ingest_release(release, actor_id, transaction=session)
+    if create_resource:
+        await store_resource(torrents, session, candidate, private, actor_id, now)
+    result = {
+        "episode_id": str(episode.id),
+        "candidate_id": str(candidate.id),
+        "title_id": str(title.id),
+    }
+    return result
+
+
+async def store_resource(
+    torrents: Any,
+    session: Any,
+    candidate: Any,
+    private: dict[str, Any],
+    actor_id: uuid.UUID,
+    now: Any,
+) -> Any:
+    return await torrents.add_resource(
+        TorrentResourceCreate(
+            candidate_id=candidate.id,
+            candidate_version=candidate.version,
+            metainfo_base64=SecretStr(private["metainfo_base64"]),
+            https_seed=SecretStr(private["https_seed"]) if private.get("https_seed") else None,
+            use_trackers=private["use_trackers"],
+            expires_at=min(now + timedelta(hours=1), candidate.valid_until),
+        ),
+        actor_id,
+        transaction=session,
+    )

@@ -6,16 +6,16 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import {
+  ChevronRight,
   ArrowDown,
   ArrowUp,
   Bell,
   Check,
   Plus,
-  Settings,
-  Shield,
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { personalSettings, adminSettings } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,94 +110,85 @@ export function ProfilesPage() {
 
 export function SettingsPage() {
   const { session } = useHousehold();
-  const personal = [
-    [
-      "/settings/profile",
-      "Profile & appearance",
-      "Name, languages and the Default theme.",
-    ],
-    [
-      "/settings/audio",
-      "Audio & quality",
-      "DUB choices, quality and download rules.",
-    ],
-    [
-      "/settings/notifications",
-      "Notifications",
-      "Manage monitoring notices for your titles.",
-    ],
-    [
-      "/settings/account",
-      "Account & security",
-      "Change your password and revoke sessions.",
-    ],
-    ["/devices", "Devices & players", "Inspect active browser players."],
-    ["/profiles", "Household profiles", "Choose or create a profile."],
-  ];
-  const admin = [
-    ["accounts", "Accounts", "Create and disable household accounts."],
-    ["providers", "Providers", "Permissions, feed status and enrollment."],
-    [
-      "metadata",
-      "Metadata",
-      "Review identities, episodes and English synopses.",
-    ],
-    ["storage", "Storage", "Capacity, health and library scans."],
-    [
-      "schedules",
-      "Download schedule",
-      "Effective download windows and bandwidth.",
-    ],
-    [
-      "integrations",
-      "Integrations",
-      "Optional Telegram and Gemini connections.",
-    ],
-    [
-      "backups",
-      "Backups & recovery",
-      "Private metadata backups and restore workflow.",
-    ],
-    ["system", "System", "Readiness, workers and jobs."],
-    ["audit", "Activity log", "Administrative and account audit events."],
+  const health = useQuery<{ status: string }>("/health/ready", 30000);
+  const groups = [
+    {
+      name: "People & sources",
+      paths: ["/admin/accounts", "/admin/providers", "/admin/metadata"],
+    },
+    {
+      name: "Storage & downloads",
+      paths: ["/admin/storage", "/admin/schedules", "/admin/integrations"],
+    },
+    {
+      name: "Maintenance",
+      paths: ["/admin/backups", "/admin/system", "/admin/audit"],
+    },
   ];
   return (
-    <>
-      <Heading
-        title="Settings"
-        description="A few thoughtful defaults. Everything else is yours to choose."
-      />
-      <div className="settings-grid">
-        {personal.map(([path, title, text]) => (
-          <Link className="panel settings-link" key={path} to={path}>
-            <Settings />
-            <h2>{title}</h2>
-            <p>{text}</p>
-          </Link>
-        ))}
+    <div className="settings-overview">
+      <div className="section-head">
+        <h1>Settings</h1>
+        <span
+          className={
+            "server-indicator " +
+            (health.data?.status === "ready" ? "ready" : "")
+          }
+        >
+          <span />
+          {health.loading
+            ? "Checking server…"
+            : health.data?.status === "ready"
+              ? "Server ready"
+              : "Server unavailable"}
+        </span>
       </div>
+      <p className="settings-intro">A few thoughtful defaults.</p>
+      <p className="muted">
+        Signed in as <strong>{session.user.username}</strong> (
+        {session.user.role === "admin" ? "Administrator" : "Member"}) using the
+        Default theme.
+      </p>
+      <section aria-labelledby="personal-heading" className="settings-section">
+        <h2 id="personal-heading">Personal preferences</h2>
+        <div className="settings-personal">
+          {personalSettings.map(({ path, label, description, icon: Icon }) => (
+            <Link className="settings-row" key={path} to={path}>
+              <Icon size={20} aria-hidden="true" />
+              <span>
+                <strong>{label}</strong>
+                <small>{description}</small>
+              </span>
+              <ChevronRight size={17} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
       {session.user.role === "admin" && (
-        <>
-          <h2 className="space-top">Server administration</h2>
-          <p className="muted">
-            Household-wide controls and operational status.
-          </p>
-          <div className="settings-grid space-top">
-            {admin.map(([path, title, text]) => (
-              <Link
-                className="panel settings-link"
-                key={path}
-                to={"/admin/" + path}
-              >
-                <Shield />
-                <h2>{title}</h2>
-                <p>{text}</p>
-              </Link>
+        <section aria-labelledby="server-heading" className="settings-section">
+          <h2 id="server-heading">Server administration</h2>
+          <p className="muted">Household-wide controls grouped by area.</p>
+          <div className="settings-admin">
+            {groups.map((group) => (
+              <div key={group.name}>
+                <h3>{group.name}</h3>
+                {adminSettings
+                  .filter((item) => group.paths.includes(item.path))
+                  .map(({ path, label }) => (
+                    <Link key={path} to={path}>
+                      {label}
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </Link>
+                  ))}
+              </div>
             ))}
           </div>
-        </>
+        </section>
       )}
-    </>
+      <footer className="settings-footer">
+        Mediahouse · Your collection, at home.
+      </footer>
+    </div>
   );
 }
 
@@ -975,7 +966,13 @@ export function AccountSettings() {
 }
 
 export function PersonalPage({ page }: { page: string }) {
-  const { profile, notice } = useHousehold();
+  const { profile, notice, session } = useHousehold();
+  const strategies = useQuery(
+    page === "watchlist" && profile?.owner_id === session.user.id
+      ? `/web/profiles/${profile.id}/anime-strategies`
+      : null,
+    10000,
+  );
   const [offset, setOffset] = useState(0),
     [unread, setUnread] = useState(false),
     [stop, setStop] = useState<any>(null);
@@ -998,7 +995,9 @@ export function PersonalPage({ page }: { page: string }) {
       ? "Notification preferences"
       : page === "devices"
         ? "Devices & players"
-        : label(page);
+        : page === "history"
+          ? "Listory"
+          : label(page);
   return (
     <>
       <Heading
@@ -1026,6 +1025,38 @@ export function PersonalPage({ page }: { page: string }) {
           if (page === "watchlist")
             return (
               <>
+                {!!strategies.data?.items?.length && (
+                  <section className="space-top">
+                    <h2>Anime strategies</h2>
+                    <div className="stack">
+                      {strategies.data.items.map((item: any) => (
+                        <Link
+                          className="settings-row"
+                          key={item.id}
+                          to={`/anime/series/${item.id}`}
+                        >
+                          <span>
+                            <strong>{item.name}</strong>
+                            <small>
+                              {item.enabled
+                                ? item.mode === "watch"
+                                  ? "Watching new releases"
+                                  : item.mode === "from"
+                                    ? `From episode ${item.start_episode}`
+                                    : item.mode === "single"
+                                      ? "Individual downloads"
+                                      : "Full series"
+                                : "Monitoring stopped"}{" "}
+                              · {item.provider_label} · {item.completed}{" "}
+                              downloaded
+                            </small>
+                          </span>
+                          <ChevronRight size={17} />
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 <TitleGrid items={data.items} />
                 <div className="pagination">
                   <Button

@@ -151,7 +151,17 @@ async def run_search(
                     binary=True,
                     allow_chunked=True,
                 )
-                return browse_preview(details, metainfo.body, browse["torrent_id"])
+                assert metainfo.body
+                result = browse_preview(details, metainfo.body, browse["torrent_id"])
+                if browse.get("operation") == "strategy":
+                    # Internal worker-only evidence. Browser preview routes never request this.
+                    import base64
+
+                    from media_platform.anime_sites import torrent_files
+
+                    result.update(torrent_files(metainfo.body))
+                    result["metainfo_base64"] = base64.b64encode(metainfo.body).decode("ascii")
+                return result
             response = fetch(
                 API + "/app/search/releases?" + urlencode({"query": query}),
                 settings,

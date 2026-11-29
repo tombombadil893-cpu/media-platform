@@ -68,3 +68,7 @@ Unknown resolution/video codec remain unknown in deferred torrent candidates. Th
 After all pieces, SHA-256, fsync and the existing durable `TorrentTask.network_complete` receipt precede media probing/decoding and non-overwriting publication. Completed recovery remains offline; verification failure retains owned recovery files. The existing import journal commits library state before owned torrent metadata/staging cleanup. The sequential episode queue, schedule/bandwidth controls, cancellation, capacity reservations and profile/session boundaries remain authoritative.
 
 Verification uses generated media and local simulated HTTP/model services. Live publisher validation reads metadata/torrent metainfo only; no new household episode or Gemini request is authorized by the implementation acceptance. Physical-server acceptance remains deferred.
+
+## Persistent strategy UI (0.19.0)
+
+The [anime details flow](anime-library.md) replaces the manual per-file form for explicitly reviewed provider/title strategies. Full Series, From Episode and future-only Watch persist their scope and use isolated discovery to select only unambiguous episode files. The legacy review endpoints remain compatible. Existing disabled source permissions, manual identity decisions, policy restrictions, private transport resources and verification/import checks still apply. Read [Milestone 3.4](milestone-3-4.md) for current acceptance evidence.

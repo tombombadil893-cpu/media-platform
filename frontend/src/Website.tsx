@@ -2,29 +2,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   BrowserRouter,
   Link,
-  NavLink,
   Navigate,
   Route,
   Routes,
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import {
-  Bell,
-  Bookmark,
-  CalendarDays,
-  Download,
-  Film,
-  History,
-  Home,
-  Menu,
-  MonitorPlay,
-  Search,
-  Settings,
-  Sparkles,
-  Tv,
-  X,
-} from "lucide-react";
+import { Bell, Menu, MonitorPlay, Search, X } from "lucide-react";
+import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +25,7 @@ import { api, type Profile, useQuery } from "@/lib/api";
 import { Empty, Failure, Heading, Loading } from "@/components/common";
 import { Browse, HomePage, TitlePage, SourcePreview } from "@/pages/catalogue";
 import { AnimeGroup } from "@/pages/anime-group";
+import { AnimeDiscoveryPage } from "@/pages/anime-discovery";
 import {
   BatchPage,
   DownloadReview,
@@ -57,18 +43,6 @@ import {
   MonitorPage,
 } from "@/pages/personal";
 import { AdminPage, ProviderSetup, MetadataPage } from "@/pages/admin";
-
-const navigation = [
-  ["/", "Home", Home],
-  ["/anime", "Anime", Film],
-  ["/movies", "Movies", Film],
-  ["/tv", "TV shows", Tv],
-  ["/watchlist", "Watchlist", Bookmark],
-  ["/downloads", "Downloads", Download],
-  ["/calendar", "Calendar", CalendarDays],
-  ["/history", "History", History],
-  ["/assistant", "Assistant", Sparkles],
-] as const;
 
 function Login({ signedIn }: { signedIn: (session: Session) => void }) {
   const [error, setError] = useState<Error | null>(null),
@@ -159,55 +133,6 @@ function Login({ signedIn }: { signedIn: (session: Session) => void }) {
         </p>
       </div>
     </main>
-  );
-}
-
-function Navigation({ close }: { close?: () => void }) {
-  const { session } = useHousehold();
-  return (
-    <>
-      <Link className="brand" to="/" onClick={close}>
-        <span className="brand-mark">
-          <MonitorPlay size={20} />
-        </span>
-        Mediahouse
-      </Link>
-      <div className="nav-label">Your collection</div>
-      <nav aria-label="Main navigation">
-        {navigation.map(([path, name, Icon]) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            className={({ isActive }) =>
-              "nav-link " + (isActive ? "active" : "")
-            }
-            onClick={close}
-          >
-            <Icon size={18} />
-            {name}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="sidebar-bottom">
-        <NavLink to="/settings" className="nav-link" onClick={close}>
-          <Settings size={18} />
-          Settings
-        </NavLink>
-        <Link to="/help" className="nav-link" onClick={close}>
-          Help & playback
-        </Link>
-        <div className="server-mini">
-          Private household server
-          <br />
-          <span>
-            {session.user.role === "admin"
-              ? "Administrator"
-              : "Household member"}
-          </span>
-        </div>
-      </div>
-    </>
   );
 }
 
@@ -341,7 +266,15 @@ function Shell({ logout }: { logout: () => Promise<void> }) {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/anime" element={<Browse kind="anime" />} />
                 <Route
+                  path="/anime/discover/:discoveryId"
+                  element={<AnimeDiscoveryPage />}
+                />
+                <Route
                   path="/anime/groups/:snapshot/:group"
+                  element={<AnimeGroup />}
+                />
+                <Route
+                  path="/anime/series/:strategyId"
                   element={<AnimeGroup />}
                 />
                 <Route path="/movies" element={<Browse kind="movie" />} />

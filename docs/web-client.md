@@ -21,6 +21,38 @@ The approved website is implemented in `frontend/` and served by the native Fast
 
 The shared layout uses React, TypeScript, actual shadcn/ui components and Radix primitives. Theme colors are semantic CSS variables in `frontend/src/index.css`; there is only the approved Default theme. Narrow layouts use a navigation sheet and stacked controls. Missing artwork uses title typography and a neutral graphic; fictional prototype artwork and records are not inserted into the household catalogue.
 
+### Hierarchical navigation (0.18.4)
+
+The shared desktop/mobile navigation has collapsible Watch (Anime, Movies, TV Shows),
+Library (Watchlist, Downloads, Calendar, Listory), and Settings groups. Listory keeps
+the existing `/history` route and viewing data. Settings links to its existing overview,
+all six personal sections, and the nine administration sections for administrators.
+The Settings overview and navigation share section definitions in
+`frontend/src/lib/navigation.ts`; adding a section there keeps their labels, icons
+and destinations aligned. Existing routes and backend authorization are unchanged.
+
+Radix Collapsible and the existing Button/Sheet components provide keyboard-operable
+group buttons, expanded/control attributes, chevrons and mobile focus handling.
+The current link uses `aria-current="page"` and the Default theme's selected colors.
+Direct links, nested pages and history navigation expand their parent; users can
+still collapse the active group until navigating again. A child link closes the
+mobile sheet, while expanding a group leaves it open. Both sidebars scroll when
+expanded settings exceed the viewport; the mobile width remains bounded by the
+screen and reduced-motion preferences disable chevron transitions.
+
+Verification: TypeScript/Vite build and lint passed (nine existing lint advisories).
+Isolated React rendering checked all 26 navigation destinations against the existing
+route declarations, five nested routes, selected links, initial expansion, and member
+versus administrator visibility. DOM interaction checks exercised the 22 grouped child
+routes, manual collapse, reopening after navigation, browser-history transitions, and
+the actual mobile Sheet's open/toggle/navigate/close/reopen behavior. Browser automation
+was denied by this chat's app permissions, so rendered desktop/mobile screenshots
+were not verified; DOM checks do not establish visual layout acceptance.
+Native LAN installation on 30 November 2026 serves 0.18.4 with both core services
+active. All 26 deep links returned the new website build, its two static assets
+loaded, and existing administrator sign-in/profile access passed. A verified
+pre-upgrade metadata backup was retained; no schema or account-data changes were made.
+
 ## Unified search
 
 Anime and the global search use the same ordinary Search action. There is no separate provider button or result section. A blank query lists the known catalogue; an anime search of 2–160 characters also searches the configured AniLiberty source. Movie/TV-only searches retain their existing catalogue scope. This does not yet add seasonal/popular discovery browsing.
@@ -124,6 +156,14 @@ The approved inventory also describes future enhancements: rich poster metadata,
 The unified search now includes optional AniDUB, AniStar and Animevost adapters alongside AniLiberty. Matching entries open season and episode selectors, followed by provider availability and an explicit provider choice. Downloaded/Watched state remains current and profile-scoped; existing library titles retain their player page. First-use source selection reviews publisher trust, exact episode/file and canonical mapping before the normal download review. Movies, OVA/ONA and specials remain separate. Gemini is optional and currently unconfigured; ordinary title matching is active. See [provider, matching, security and cache contracts](anime-providers.md).
 
 
-## Gemini settings editor (0.18.1)
+## Gemini settings editor (0.18.5)
 
-Settings > Optional connections lets an administrator replace/remove the private Gemini key, edit its API base URL and model, opt into grouping and adjust bounded request limits. Values take effect without rebuilding the website; saved keys are never returned. Enabling requires an explicit billing-disabled/free-tier confirmation; saving sends no model request. [Details and restore behavior](gemini-settings.md).
+Settings > Integrations lets an administrator paste a Google AI Studio key and save with recommended API/model settings already filled in. Existing keys are retained when the password field is blank. Advanced settings retain custom URL/model editing, removal and bounded request limits; grouping remains an explicit optional checkbox. Values take effect without rebuilding the website; saved keys are never returned. Enabling requires an explicit billing-disabled/free-tier confirmation; opening or saving the form sends no model request. [Details and restore behavior](gemini-settings.md).
+
+## Anime details and Settings overview (0.19.0)
+
+Version 0.20.0 replaces provider-first title search with [multilingual catalogue-first discovery](anime-discovery.md). Public title cards remain available independently of download-source health; source checks run progressively on the detail page, and provider preferences are profile-scoped. The existing acquisition review and local-library player routes remain in use.
+
+The [anime strategy page](anime-library.md) supersedes the grouped-search enrollment UI described above. It offers reviewed Full Series, From Episode and future-only Watch modes, individual episode requests, current progress, cancellation and stop/change controls. The permission input is removed. Saved strategies have permanent detail routes and Watchlist entries. Backend source controls and verified import remain in force.
+
+Settings Overview follows the supplied calm row layout: six personal preferences, People & sources, Storage & downloads, and Maintenance groups. Its readiness badge comes from the server and administration links remain role-gated. Watch, Library and Settings navigation parents use consistent icons, chevrons and active-child expansion across desktop and mobile.

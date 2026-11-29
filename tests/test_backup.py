@@ -13,6 +13,7 @@ from test_planning import setup as setup
 
 from media_platform import SCHEMA_REVISION
 from media_platform.backup import create, pg, restore_database, sql, validate
+from media_platform.models import AnimeDiscovery, AnimeSearchPreference, AnimeStrategy
 from media_platform.operations import Operations
 from media_platform.storage import DownloadError
 
@@ -34,6 +35,30 @@ async def test_private_metadata_backup_restores_fresh_db_without_media_or_automa
     d = download
     await run_direct(d, db)
     await Operations(db, d.settings).request_scan()
+    async with db.sessions.begin() as session:
+        from datetime import UTC, datetime
+
+        session.add(
+            AnimeDiscovery(
+                id=123,
+                document={"name": "Generated metadata", "aliases": ["Generated metadata"]},
+                search_text="generated metadata",
+                updated_at=datetime.now(UTC),
+            )
+        )
+        session.add(AnimeSearchPreference(profile_id=d.s.profile, provider="anidub"))
+        session.add(
+            AnimeStrategy(
+                profile_id=d.s.profile,
+                owner_id=d.s.current.user.id,
+                title_id=d.s.title.id,
+                mode="watch",
+                sources=[],
+                requested=["1:1:1"],
+                episodes={"1:1:1": {"number": 1}},
+                baseline={"1:1": 0},
+            )
+        )
     config, parent = config_for(d, tmp_path)
     receipt = create(d.settings, config, parent)
     bundle = Path(receipt["backup"])
@@ -57,6 +82,25 @@ async def test_private_metadata_backup_restores_fresh_db_without_media_or_automa
         result = restore_database(bundle, target)
         assert result["counts"]["assets"] == 1 and result["counts"]["profiles"] == 1
         assert result["counts"]["runnable_jobs"] == 0
+        assert sql(target, "SELECT count(*) FROM anime_discovery WHERE id=123;") == "1"
+        assert (
+            sql(target, "SELECT count(*) FROM anime_search_preferences WHERE provider='anidub';")
+            == "1"
+        )
+        assert (
+            sql(
+                target,
+                "SELECT count(*) FROM anime_strategies WHERE enabled OR requested != '[]'::jsonb;",
+            )
+            == "0"
+        )
+        assert (
+            sql(
+                target,
+                "SELECT count(*) FROM anime_strategies WHERE error_code = 'restore_review_required' AND episodes != '{}'::jsonb;",
+            )
+            == "1"
+        )
         assert sql(target, "SELECT count(*) FROM auth_sessions WHERE revoked_at IS NULL;") == "0"
         assert sql(target, "SELECT count(*) FROM auth_sessions;") != "0"
         assert sql(target, "SELECT password_hash FROM users ORDER BY username LIMIT 1;") == sql(

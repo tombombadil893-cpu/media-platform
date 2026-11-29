@@ -413,19 +413,25 @@ class Planning:
         release = ReleaseInput.model_validate(candidate.payload)
         now = (await session.execute(select(func.clock_timestamp()))).scalar_one()
         if record.provider == "aniliberty" and release.verification_mode == "torrent_probe":
-            from media_platform.models import ProviderFeed
+            from media_platform.models import AnimeReleaseReview, ProviderFeed
 
             feed = await session.scalar(
                 select(ProviderFeed).where(ProviderFeed.record_id == record.id)
             )
+            review = await session.get(AnimeReleaseReview, candidate.id) if feed is None else None
             if (
                 feed is None
-                or feed.adapter != "aniliberty_v1"
-                or not feed.enabled
-                or not feed.trust_release_metadata
-                or feed.permission_expires_at <= now
-                or not feed.last_success_at
-                or feed.error_code
+                and (review is None or review.candidate_fingerprint != candidate.fingerprint)
+            ) or (
+                feed is not None
+                and (
+                    feed.adapter != "aniliberty_v1"
+                    or not feed.enabled
+                    or not feed.trust_release_metadata
+                    or feed.permission_expires_at <= now
+                    or not feed.last_success_at
+                    or feed.error_code
+                )
             ):
                 hard.append("provider_review_or_health_required")
         if not accepted and candidate.valid_until <= now:
@@ -604,9 +610,14 @@ class Planning:
         data: PlanCreate,
         key: str,
         actor: uuid.UUID,
+        *,
+        selected_candidate: uuid.UUID | None = None,
     ) -> DownloadPlan:
         # Internal transaction helper. Caller holds the owner/profile authorization locks.
-        request_hash = fingerprint(data.model_dump(mode="json"))
+        request_values = data.model_dump(mode="json")
+        if selected_candidate is not None:
+            request_values["strategy_candidate"] = str(selected_candidate)
+        request_hash = fingerprint(request_values)
         previous = await session.scalar(
             select(DownloadPlan).where(
                 DownloadPlan.profile_id == profile.id,
@@ -623,7 +634,9 @@ class Planning:
             raise AppError(404, "not_found", "Episode not found.")
         title = await self.catalogue.title(session, episode.title_id)
         effective = await self.effective_policy(session, profile, title)
-        choices = await self._choices(session, episode.id, effective, data.candidate_id)
+        choices = await self._choices(
+            session, episode.id, effective, selected_candidate or data.candidate_id
+        )
         selected = next((c for c in choices if c["eligible"]), None)
         reasons = []
         if data.mode == "automatic" and not effective["rules"]["automatic_enabled"]:

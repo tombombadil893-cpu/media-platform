@@ -139,8 +139,17 @@ export function Poster({
   const [failed, setFailed] = useState<string | null>(null);
   const source = title.poster_url;
   if (source?.startsWith("/api/v1/web/profiles/") && source !== failed) {
-    return <img className="poster-image" src={source} alt="" loading="lazy"
-      decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(source)} />;
+    return (
+      <img
+        className="poster-image"
+        src={source}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(source)}
+      />
+    );
   }
   return (
     <div
@@ -291,8 +300,8 @@ export function Confirm({
           </Button>
           <Action
             action={async () => {
-              await action();
-              setOpen(false);
+              // Multi-step reviews can keep the dialog open for the final confirmation.
+              if ((await action()) !== false) setOpen(false);
             }}
           >
             {button}

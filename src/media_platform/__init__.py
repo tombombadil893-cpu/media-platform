@@ -1,4 +1,4 @@
 """Media Platform backend."""
 
-__version__ = "0.18.3"
-SCHEMA_REVISION = "0020_search_grouping"
+__version__ = "0.20.0"
+SCHEMA_REVISION = "0022_anime_discovery"

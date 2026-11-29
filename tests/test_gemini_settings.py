@@ -105,6 +105,54 @@ def test_key_rotation_fences_old_snapshot_and_endpoint_reuse(settings):
     assert OTHER not in gemini_settings.location(settings).read_text()
 
 
+def test_google_endpoint_repair_keeps_key_and_fences_previous_snapshot(settings):
+    base = gemini_settings.GOOGLE_API_BASE
+    first = gemini_settings.save(
+        settings,
+        gemini_settings.GeminiUpdate(
+            **payload(
+                base_url=base + "/models/gemini-flash-latest:generateContent",
+                model="auto",
+            )
+        ),
+    )
+    snapshot = gemini_settings.effective(settings).model_copy(update={"enabled": True})
+    repair = payload(
+        revision=first["revision"], base_url=base, model="gemini-3.5-flash-lite", enabled=True
+    )
+    repair.pop("api_key")
+    with pytest.raises(IntegrationError):
+        gemini_settings.save(settings, gemini_settings.GeminiUpdate(**repair))
+    assert gemini_settings.public(settings)["revision"] == first["revision"]
+    repair["free_project_confirmed"] = True
+    updated = gemini_settings.save(settings, gemini_settings.GeminiUpdate(**repair))
+    assert updated["has_key"] and updated["enabled"] and updated["base_url"] == base
+    assert KEY not in json.dumps(updated)
+    assert credential(gemini_settings.effective(settings)) == KEY
+    with pytest.raises(IntegrationError, match="gemini_configuration_changed"):
+        credential(snapshot)
+
+
+@pytest.mark.parametrize(
+    "previous",
+    [
+        "https://generativelanguage.googleapis.com.evil.invalid/v1beta/models/x:generateContent",
+        "https://other.invalid/v1beta/models/x:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/other",
+        "https://generativelanguage.googleapis.com/v1/models/x:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/x:other",
+    ],
+)
+def test_google_endpoint_repair_does_not_bypass_other_endpoint_key_fences(settings, previous):
+    first = gemini_settings.save(
+        settings, gemini_settings.GeminiUpdate(**payload(base_url=previous))
+    )
+    changed = payload(revision=first["revision"], base_url=gemini_settings.GOOGLE_API_BASE)
+    changed.pop("api_key")
+    with pytest.raises(IntegrationError, match="gemini_endpoint_requires_new_key"):
+        gemini_settings.save(settings, gemini_settings.GeminiUpdate(**changed))
+
+
 @pytest.mark.parametrize("unsafe", ["symlink", "hardlink", "permissions", "corrupt"])
 def test_unsafe_private_storage_fails_closed(settings, tmp_path, unsafe):
     gemini_settings.save(settings, gemini_settings.GeminiUpdate(**payload()))

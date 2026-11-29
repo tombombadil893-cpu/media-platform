@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     download_verify_timeout: int = Field(default=21600, ge=10, le=86400)
     provider_origins: list[str] = []
     anime_sites: list[Literal["anidub", "anistar", "animevost"]] = []
+    anime_catalogue_enabled: bool = False
     provider_allow_loopback_http: bool = False
     provider_timeout_seconds: int = Field(default=20, ge=2, le=60)
     provider_max_bytes: int = Field(default=1048576, ge=1024, le=2097152)

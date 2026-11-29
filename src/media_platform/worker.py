@@ -21,6 +21,18 @@ logger = logging.getLogger(__name__)
 
 
 async def dispatch(claim: Claim, settings: Settings | None = None) -> dict[str, Any]:
+    if claim.kind == "anime.reconcile":
+        from media_platform.anime_library import AnimeLibrary
+
+        if settings is None:
+            raise ValueError("Anime settings required")
+        db = Database(settings)
+        try:
+            return await AnimeLibrary(db, settings).reconcile(
+                uuid.UUID(claim.payload["strategy_id"]), claim
+            )
+        finally:
+            await db.close()
     if claim.kind == "torrent.cleanup":
         from media_platform.torrents import Torrents
 
@@ -209,6 +221,10 @@ class Worker:
             raise RuntimeError("Database migrations are required")
         await self.queue.worker_seen(self.id)
         tracking = Tracking(self.db, self.settings)
+        from media_platform.anime_library import AnimeLibrary
+
+        anime = AnimeLibrary(self.db, self.settings)
+        await anime.schedule()
         await tracking.schedule()
         await collect_download_notices(self.db)
         await Torrents(self.db, self.settings).schedule_cleanup()
@@ -221,6 +237,7 @@ class Worker:
                     try:
                         await self.queue.worker_seen(self.id)
                         await tracking.schedule()
+                        await anime.schedule()
                         await collect_download_notices(self.db)
                         await Torrents(self.db, self.settings).schedule_cleanup()
                     except Exception:

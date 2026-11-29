@@ -309,6 +309,7 @@ UPDATE playback_sessions SET closed_at=clock_timestamp(), state='closed', versio
 UPDATE viewing_progress SET active_session_id=NULL;
 UPDATE provider_feeds SET enabled=false, version=version+1;
 UPDATE watches SET enabled=false, version=version+1;
+UPDATE anime_strategies SET enabled=false, requested='[]'::jsonb, version=version+1, error_code='restore_review_required';
 UPDATE job_attempts SET outcome='interrupted', error_code='restore_review_required', finished_at=clock_timestamp() WHERE outcome='running';
 UPDATE jobs SET state='cancelled', lease_token=NULL, lease_until=NULL, worker_id=NULL, error_code='restore_review_required', finished_at=clock_timestamp() WHERE state IN ('queued','running');
 UPDATE transfers SET state='paused', version=version+1, bytes_per_second=0, reservation_bytes=0, error_code='restore_review_required' WHERE state NOT IN ('completed','cancelled');

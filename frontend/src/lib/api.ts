@@ -45,7 +45,11 @@ export async function api<T = any>(
   }
   return data as T;
 }
-export function useQuery<T = any>(path: string | null, interval = 0) {
+export function useQuery<T = any>(
+  path: string | null,
+  interval = 0,
+  settled?: (data: T) => boolean,
+) {
   const [revision, setRevision] = useState(0);
   const key = path + ":" + revision;
   const [result, setResult] = useState<{
@@ -58,6 +62,7 @@ export function useQuery<T = any>(path: string | null, interval = 0) {
     const controller = new AbortController();
     if (!path) return;
     let pending = false;
+    let finished = false;
     const run = () => {
       if (pending) return;
       pending = true;
@@ -65,6 +70,7 @@ export function useQuery<T = any>(path: string | null, interval = 0) {
         .then((value) => {
           if (!controller.signal.aborted) {
             setResult({ key, data: value, error: null });
+            finished = settled?.(value) ?? false;
           }
         })
         .catch((e) => {
@@ -78,14 +84,14 @@ export function useQuery<T = any>(path: string | null, interval = 0) {
     void run();
     const timer = interval
       ? window.setInterval(() => {
-          if (document.visibilityState === "visible") void run();
+          if (!finished && document.visibilityState === "visible") void run();
         }, interval)
       : undefined;
     return () => {
       controller.abort();
       if (timer) window.clearInterval(timer);
     };
-  }, [path, key, interval]);
+  }, [path, key, interval, settled]);
   return {
     data: path && result.key === key ? result.data : null,
     error: path && result.key === key ? result.error : null,
